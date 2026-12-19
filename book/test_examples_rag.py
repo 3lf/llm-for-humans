@@ -1,22 +1,23 @@
 """Keyless regression tests of the README's RAG code, using real LCEL and SDK HTTP.
 
-Chroma and the splitter are small fakes. A local HTTP transport supplies SDK
-responses; no request reaches a model or demonstrates model quality/security.
+The lifecycle test uses in-memory Chroma with deterministic local embeddings.
+Other tests use a fake store. A local HTTP transport supplies SDK responses.
 """
 
 import ast
 import json
 import os
-import socket
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
+from uuid import uuid4
 
 import httpx2
-from langchain_core.documents import Document
+from langchain_core.embeddings import DeterministicFakeEmbedding
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnableLambda, RunnablePassthrough
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 from openai import APIConnectionError, AuthenticationError, InternalServerError, RateLimitError
 
 from example_source import execute_definitions, find_python_block
@@ -31,15 +32,7 @@ def no_network(*args, **kwargs):
 
 
 def source_namespace(code, state, *, response_errors=(), retrieval_error=None):
-    """Run actual snippet setup, replacing storage/splitting and HTTP only."""
-    class Splitter:
-        def __init__(self, **kwargs):
-            state["splitter"] = kwargs
-
-        def create_documents(self, texts, metadatas=None):
-            return [Document(page_content=text, metadata=metadata)
-                    for text, metadata in zip(texts, metadatas or [{} for _ in texts])]
-
+    """Run actual snippet setup, replacing storage and HTTP only."""
     class Store:
         @classmethod
         def from_documents(cls, docs, embeddings, **kwargs):
@@ -53,14 +46,8 @@ def source_namespace(code, state, *, response_errors=(), retrieval_error=None):
                 state["retrieval_attempts"] += 1
                 if retrieval_error is not None:
                     raise retrieval_error
-                chosen = state["documents"]
-                filters = kwargs.get("search_kwargs", {}).get("filter", {})
-                return [doc for doc in chosen
-                        if all(doc.metadata.get(k) == v for k, v in filters.items())][:2]
+                return state["documents"][:2]
             return RunnableLambda(retrieve)
-
-        def delete(self, *, ids):
-            state["deleted_ids"] = ids
 
     pending_errors = iter(response_errors)
 
@@ -99,7 +86,7 @@ def source_namespace(code, state, *, response_errors=(), retrieval_error=None):
         "APIConnectionError": APIConnectionError, "InternalServerError": InternalServerError,
         "RateLimitError": RateLimitError, "ChatOpenAI": chat_model,
         "OpenAIEmbeddings": OpenAIEmbeddings, "Chroma": Store,
-        "RecursiveCharacterTextSplitter": Splitter,
+        "RecursiveCharacterTextSplitter": RecursiveCharacterTextSplitter,
         "ChatPromptTemplate": ChatPromptTemplate, "StrOutputParser": StrOutputParser,
         "RunnablePassthrough": RunnablePassthrough,
     }
@@ -149,6 +136,7 @@ class RAGExamplesTests(unittest.TestCase):
             {"type": "rate_limit_error", "code": "billing_hard_limit_reached"},
             {"type": "billing_limit_reached", "code": "rate_limit_exceeded"},
             {"type": None, "code": "unknown_429"},
+            {"type": "rate_limit_error", "code": "unknown_429"},
         ]
         for details in fixtures:
             with self.subTest(details=details):
@@ -202,6 +190,10 @@ class RAGExamplesTests(unittest.TestCase):
         self.assertFalse(predicate(ValueError("Not transient")))
         unknown = RateLimitError("Synthetic", response=response, body={"type": [], "code": {}})
         self.assertFalse(predicate(unknown))
+        type_only = RateLimitError("Synthetic", response=response, body={"type": "rate_limit_error"})
+        self.assertTrue(predicate(type_only))
+        conflict = {"code": "rate_limit_exceeded", "error": {"code": "insufficient_quota"}}
+        self.assertFalse(predicate(RateLimitError("Synthetic", response=response, body=conflict)))
 
     def test_retrieval_failure_stays_outside_model_retry(self):
         request = httpx2.Request("POST", "https://example.invalid/local")
@@ -220,7 +212,22 @@ class RAGExamplesTests(unittest.TestCase):
         self.assertNotIn("First unique question", json.dumps(observed["requests"][1]))
         self.assertIn("Second unique question", json.dumps(observed["requests"][1]))
 
-    def test_first_rag_metadata_ids_boundaries_and_educational_filter_delete(self):
+    def test_capstone_requires_exact_fallback_without_invented_price(self):
+        ns, _ = self.build()
+        fallback = ns["fallback"]
+        messages = ns["prompt"].invoke({"context": "", "question": "?"}).to_messages()
+        self.assertIn(fallback, messages[0].content)
+        code = find_python_block("قیمت پیتزا چنده؟")
+        for answer, expected in [(fallback, True), (fallback + " احتمالاً ۲۰۰ هزار تومنه.", False),
+                                 ("اطلاعاتی ندارم، ولی احتمالاً ۲۰۰ هزار تومنه.", False)]:
+            with self.subTest(answer=answer), patch("builtins.print"):
+                ns["chain"] = Mock()
+                ns["chain"].invoke.side_effect = ("شنبه", "تنظیمات", answer)
+                exec(code, ns)
+                self.assertEqual(ns["chain"].invoke.call_args.args, ("قیمت پیتزا چنده؟",))
+                self.assertEqual(ns["passed"], expected)
+
+    def test_first_rag_metadata_ids_boundaries(self):
         ns, observed = self.build(FIRST_RAG)
         self.assertEqual(ns["rag_chain"].invoke("Hours?"), "Local fake answer")
         self.assertEqual(ns["chunk_ids"], ["hours:v1:0", "returns:v1:0", "address:v1:0", "support:v1:0"])
@@ -232,11 +239,37 @@ class RAGExamplesTests(unittest.TestCase):
         self.assertIn("داده", messages[0].content)
         self.assertIn("<context>\nUNTRUSTED DATA\n</context>", messages[1].content)
         # This tests data placement only; it proves no prompt-injection protection.
+
+    def test_rag_duplicate_source_version_rejected(self):
+        ns, _ = self.build(FIRST_RAG)
+        with self.assertRaises(ValueError):
+            ns["prepare_chunks"]([("hours", "v1", "اول"), ("hours", "v1", "دوم")])
+
+    @patch.dict(os.environ, {"ANONYMIZED_TELEMETRY": "False"})
+    def test_chroma_keeps_new_version_after_reordered_input_and_deletion(self):
+        from langchain_chroma import Chroma
+
+        ns, _ = self.build(FIRST_RAG)
+        new_text = "تا ۱۴ روز وقت داری."
+        docs = [("returns", "v2", new_text), *reversed(ns["docs"])]
+        chunks, ids = ns["prepare_chunks"](docs)
+        store = Chroma.from_documents(chunks, DeterministicFakeEmbedding(size=8),
+                                      ids=ids, collection_name=f"rag-test-{uuid4().hex}")
+        self.addCleanup(store.delete_collection)
+        expected = {f"{source}:{version}:0": text for source, version, text in docs}
+
+        def contents():
+            saved = store.get()
+            return dict(zip(saved["ids"], saved["documents"], strict=True))
+
+        self.assertEqual(contents(), expected)
+        ns.update(vectorstore=store, chunk_ids=ids)
         with patch("builtins.print"):
             exec(find_python_block('old_ids = [chunk_id'), ns)
-        self.assertEqual(observed["deleted_ids"], ["returns:v1:0"])
+        del expected["returns:v1:0"]
+        self.assertEqual(contents(), expected)
         filtered = ns["hours_retriever"].invoke("Hours?")
-        self.assertEqual([doc.metadata["source"] for doc in filtered], ["hours"])
+        self.assertEqual([doc.page_content for doc in filtered], [expected["hours:v1:0"]])
 
 
 if __name__ == "__main__":

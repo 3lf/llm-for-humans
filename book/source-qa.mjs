@@ -266,7 +266,7 @@ function decodeFragment(fragment) {
 export function validateInternalAnchors(source) {
   const headings = [];
   const links = [];
-  const explicitAnchors = new Set();
+  const explicitAnchors = [];
   const occupied = new Set();
   const nextSuffix = new Map();
   let nearestHeading = null;
@@ -275,7 +275,7 @@ export function validateInternalAnchors(source) {
     if (entry.inFence) continue;
 
     for (const match of maskInlineCode(entry.line).matchAll(/^ {0,3}<a\s+[^>]*\b(?:id|name)=["']([^"']+)["'][^>]*>/giu)) {
-      explicitAnchors.add(decodeHtmlEntities(match[1]));
+      explicitAnchors.push(decodeHtmlEntities(match[1]));
     }
 
     const heading = extractHeading(entry.line);
@@ -307,10 +307,10 @@ export function validateInternalAnchors(source) {
   }
 
   const mismatches = links
-    .filter((link) => !occupied.has(link.target) && !explicitAnchors.has(link.target))
+    .filter((link) => !occupied.has(link.target) && !explicitAnchors.includes(link.target))
     .map(({ fragment, line, nearestHeading }) => ({ fragment, line, nearestHeading }));
 
-  return { headings, links, mismatches };
+  return { headings, links, mismatches, explicitAnchors };
 }
 
 export function validateGitHubReadmeVisibility(source) {
@@ -329,6 +329,23 @@ export function validateGitHubReadmeVisibility(source) {
 
   if (exceedsRenderLimit && (!fullTextUrl || !noticeIsVisible)) {
     throw new Error('README exceeds GitHub\'s render limit; add a visible full-text notice with a Raw main link before the table of contents.');
+  }
+  if (exceedsRenderLimit) {
+    // A heading can exist in the full file but be missing from GitHub's preview.
+    const preview = Buffer.from(source).subarray(0, GITHUB_README_RENDER_LIMIT_BYTES).toString();
+    const lines = sourceLines(preview);
+    const hasFallback = (entry) => !entry.inFence
+      && maskInlineCode(entry.line).includes(`](${fullTextUrl})`);
+    const tocFallback = lines.find((entry) => entry.lineNumber > toc?.line
+      && entry.line.startsWith('> ') && hasFallback(entry));
+    const broken = validateInternalAnchors(preview).mismatches.filter(({ line, nearestHeading }) => {
+      if (hasFallback(lines[line - 1])) return false;
+      return !(nearestHeading === toc?.text && tocFallback?.lineNumber < line);
+    });
+    if (broken.length) {
+      throw new Error('Links beyond GitHub preview without a full-text fallback on lines: '
+        + broken.map(({ line }) => line).join(', '));
+    }
   }
   return { byteLength, exceedsRenderLimit, fullTextUrl, noticeLine };
 }

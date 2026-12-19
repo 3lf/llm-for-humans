@@ -25,8 +25,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: readme-qa-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  # Repeated PR events for the same commit must report independently.
+  group: readme-qa-${{ github.event_name == 'pull_request' && github.run_id || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'pull_request' && github.ref != 'refs/heads/main' }}
 
 jobs:
   source-and-metadata:

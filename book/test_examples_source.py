@@ -1,8 +1,10 @@
-"""Check that README extraction respects Markdown display/code boundaries."""
+"""Check README example boundaries and the first runnable request."""
 
+from contextlib import redirect_stdout
+from io import StringIO
 from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import example_source
 from example_source import execute_definitions, find_python_block
@@ -62,6 +64,42 @@ class ExampleSourceTests(unittest.TestCase):
         self.assertEqual(namespace["example"](), 5)
         with self.assertRaises(ValueError):
             execute_definitions(code, ["missing"], {})
+
+
+class ReaderSetupTests(unittest.TestCase):
+    def test_todo_schema_distinguishes_invalid_shape_from_valid_but_wrong_priority(self):
+        definition = find_python_block("class AddTodoItem(BaseModel)")
+        validation = find_python_block("item = AddTodoItem.model_validate(data)")
+        namespace = {}
+        with redirect_stdout(StringIO()):
+            exec(definition, namespace)
+        schema = namespace["AddTodoItem"].model_json_schema()
+        self.assertEqual(set(schema["required"]), {"title", "priority"})
+        with redirect_stdout(StringIO()) as output:
+            exec(validation, namespace)
+        self.assertEqual(output.getvalue().splitlines(), ["enum", "missing", "low"])
+
+    def test_token_limit_example_sends_only_one_request_and_shows_why_it_ended(self):
+        setup = find_python_block("from openai import OpenAI\nclient = OpenAI()")
+        example = find_python_block("max_completion_tokens=50,")
+        for reason, text in [("stop", "پایان داستان."), ("length", "گربه رفت تا")]:
+            with self.subTest(reason=reason):
+                client = Mock()
+                create = client.chat.completions.create
+                message = SimpleNamespace(content=text, refusal=None)
+                choice = SimpleNamespace(message=message, finish_reason=reason)
+                create.return_value = SimpleNamespace(choices=[choice])
+                sdk = SimpleNamespace(OpenAI=Mock(return_value=client))
+                namespace = {}
+                output = StringIO()
+                with patch.dict("sys.modules", openai=sdk), redirect_stdout(output):
+                    exec(setup, namespace)
+                    sdk.OpenAI.assert_called_once_with()
+                    self.assertFalse(client.mock_calls)
+                    exec(example, namespace)
+                create.assert_called_once()
+                self.assertIn(text, output.getvalue())
+                self.assertIn(reason, output.getvalue())
 
 
 if __name__ == "__main__":
