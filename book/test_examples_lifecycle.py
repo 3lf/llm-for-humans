@@ -5,11 +5,14 @@ HTTP fixtures exercise the real SDK integration; no live API calls are allowed.
 """
 
 import ast
+import base64
 import contextlib
 from copy import deepcopy
 import io
 import json
 import socket
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace as NS
 import unittest
 from unittest.mock import Mock, patch
@@ -155,6 +158,15 @@ class HistoryExamples(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.ask("x" * 8001)
         self.assertEqual(self.fake.calls, [])
+
+    def test_empty_input_is_rejected_before_billing(self):
+        for prompt in ("", "  ", "\t", None):
+            with self.subTest(prompt=prompt), self.assertRaises(ValueError):
+                self.ask(prompt)
+        self.assertEqual(self.fake.calls, [])
+        for history in ([], self.chat.messages):
+            with self.subTest(history=history), self.assertRaises(ValueError):
+                self.ns["split_history"](history, 2)
 
     def test_summary_size_guard_preserves_committed_state(self):
         self.populate(3)
@@ -368,6 +380,14 @@ class RealLangChainOutput(unittest.TestCase):
                     self.run_example(self.book_code, reply)
                 self.assertEqual(self.stdout.getvalue(), "")
 
+    def test_tool_choice_only_applies_to_the_first_request(self):
+        for choice in ("auto", "required"):
+            with self.subTest(choice=choice):
+                code = self.weather_code.replace('tool_choice="auto"', f'tool_choice="{choice}"')
+                self.run_example(code, ("completed", [weather_call()]), message("۲۸ درجه"))
+                self.assertEqual([r["tool_choice"] for r in self.requests], [choice, "none"])
+                self.assertIn("جواب نهایی: ۲۸ درجه", self.stdout.getvalue())
+
     def test_weather_only_complete_text_can_be_final_with_or_without_a_tool(self):
         for first in [(), (("completed", [weather_call()]),)]:
             with self.subTest(tool=bool(first)):
@@ -400,27 +420,127 @@ class RealLangChainOutput(unittest.TestCase):
                 self.assertEqual(len(self.requests), 1)
                 self.assertNotIn("نتیجه ابزار", self.stdout.getvalue())
 
-    def test_actual_sdk_responses_blocks_print_as_clean_text_in_both_agents(self):
+    def test_unknown_currency_is_not_a_rate_even_when_the_tool_succeeds(self):
+        from langchain_core.messages import ToolMessage
+        from langchain_core.tools import tool
+
+        code = find_python_block("def get_exchange_rate(currency: str)")
+        ns = execute_definitions(code, ["get_exchange_rate", "show_result"], {"tool": tool})
+        reply = self.run_example(self.weather_code, message("نمونه"))["reply"]
+        for currency, valid in [("USD", True), ("JPY", False)]:
+            rate = ns["get_exchange_rate"].invoke({"currency": currency})
+            result = ToolMessage(name="get_exchange_rate", content=str(rate),
+                                 tool_call_id="rate", status="success")
+            with self.subTest(currency=currency), contextlib.redirect_stdout(io.StringIO()) as out:
+                ns["show_result"]([result, reply])
+                self.assertEqual("جواب نهایی" in out.getvalue(), valid)
+                self.assertEqual("نرخی نداریم" in out.getvalue(), not valid)
+
+    def test_agents_distinguish_tool_status_from_a_complete_text_reply(self):
+        from langchain_core.messages import ToolMessage
+
         text = "متن فارسی با نیم‌فاصله"
         reply = self.run_example(self.weather_code, message(text))["reply"]
         self.assertIsInstance(reply.content, list)
-        self.assertEqual(reply.text, text)
-        markers = ['print(f"ابزارهای اجراشده: {tools_used}")',
-                   "def get_exchange_rate(currency: str)"]
-        for marker in markers:
+        failed = ToolMessage(name="multiply", content="bad input", tool_call_id="a", status="error")
+        success = ToolMessage(name="multiply", content="105", tool_call_id="b")
+        raw_response = (
+            "from langchain_openai import ChatOpenAI\n"
+            'reply = ChatOpenAI(model="gpt-6-astra", output_version="responses/v1").invoke("نمونه")'
+        )
+        invalid = [
+            self.run_example(raw_response, reply_data)["reply"]
+            for reply_data in [message("partial", status="incomplete"), message("refused", refused=True),
+                               message(" "), ("completed", [weather_call()])]
+        ]
+        for marker in ["tools=[multiply, add]", "def get_exchange_rate(currency: str)"]:
             code = find_python_block(marker)
-            expressions = [node for node in ast.parse(code).body
-                           if isinstance(node, ast.Expr) and isinstance(node.value, ast.Call)
-                           and isinstance(node.value.func, ast.Name) and node.value.func.id == "print"
-                           and any(isinstance(child, ast.Attribute) and child.attr == "text"
-                                   for child in ast.walk(node))]
-            self.assertEqual(len(expressions), 1)
-            module = ast.Module(body=expressions, type_ignores=[])
-            output = io.StringIO()
-            with contextlib.redirect_stdout(output):
-                exec(compile(module, "README-print", "exec"), {"result": {"messages": [reply]}})
-            self.assertIn(text, output.getvalue())
-            self.assertNotIn("{'type':", output.getvalue())
+            namespace = execute_definitions(code, ["show_result"], {})
+            for history in ([reply], [success, reply]):
+                with self.subTest(marker=marker), contextlib.redirect_stdout(io.StringIO()) as out:
+                    namespace["show_result"](history)
+                    self.assertIn(f"جواب نهایی: {text}", out.getvalue())
+                    self.assertNotIn("{'type':", out.getvalue())
+                    if len(history) == 2:
+                        self.assertIn("multiply success 105", out.getvalue())
+            for history in [[failed, reply], [success], *[[item] for item in invalid]]:
+                with self.subTest(marker=marker, history=history), contextlib.redirect_stdout(io.StringIO()) as out:
+                    namespace["show_result"](history)
+                    self.assertNotIn("جواب نهایی", out.getvalue())
+                    self.assertTrue(out.getvalue().strip())
+
+
+class AdditionalExamples(unittest.TestCase):
+    def test_gemini_displays_only_normal_text(self):
+        code = find_python_block("client.models.generate_content(")
+        generate = Mock()
+        google = NS(genai=NS(Client=lambda: NS(models=NS(generate_content=generate))))
+        for finish, text, expected in [
+            ("STOP", "نمونه", "نمونه"),
+            ("MAX_TOKENS", "partial", "شعر کاملی نگرفتیم."),
+            ("STOP", "   ", "مدل متنی برنگردوند."),
+            (None, None, "شعر کاملی نگرفتیم."),
+        ]:
+            candidates = [] if finish is None else [NS(finish_reason=finish)]
+            generate.return_value = NS(candidates=candidates, text=text)
+            with (self.subTest(finish=finish, text=text), patch.dict("sys.modules", google=google),
+                  contextlib.redirect_stdout(io.StringIO()) as out):
+                exec(code, {})
+                self.assertEqual(out.getvalue().strip(), expected)
+
+    def test_menu_reads_only_the_image_next_to_the_script_and_requires_a_complete_reply(self):
+        code = find_python_block('with_name("menu.jpg")')
+        client = Mock()
+        send = client.chat.completions.create
+        with TemporaryDirectory() as folder, patch("openai.OpenAI", return_value=client):
+            script = Path(folder) / "read_menu.py"
+            with self.assertRaises(FileNotFoundError):
+                exec(code, {"__file__": str(script)})
+            send.assert_not_called()
+            (script.parent / "menu.jpg").write_bytes(b"fixture")
+            send.return_value = response("عدسی")
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                exec(code, {"__file__": str(script)})
+            self.assertEqual(out.getvalue(), "عدسی\n")
+            content = send.call_args.kwargs["messages"][0]["content"]
+            url = content[1]["image_url"]["url"]
+            self.assertEqual(base64.b64decode(url.split(",", 1)[1]), b"fixture")
+            for item in [response("partial", finish="length"), response("no", refusal="no"),
+                         response(" "), response(None), NS(choices=[])]:
+                send.return_value = item
+                with self.subTest(item=item), contextlib.redirect_stdout(io.StringIO()) as out:
+                    with self.assertRaises(ValueError):
+                        exec(code, {"__file__": str(script)})
+                    self.assertFalse(out.getvalue())
+
+    def test_blank_titles_extra_fields_and_negative_ages_are_rejected(self):
+        from pydantic import ValidationError
+
+        ns = {}
+        with contextlib.redirect_stdout(io.StringIO()):
+            exec(find_python_block("class AddTodoItem(BaseModel)"), ns)
+        todo = ns["AddTodoItem"]
+        self.assertEqual(todo(title="  خرید  ", priority="high").title, "خرید")
+        with self.assertRaises(ValidationError):
+            todo(title="   ", priority="low")
+        with self.assertRaises(ValidationError):
+            todo(title="خرید", priority="low", colour="red")
+
+        code = find_python_block("class UserInfo(BaseModel)")
+
+        def local_model(**kwargs):
+            def bind(schema):
+                return NS(invoke=lambda _: schema(name="علی", age=age, skills=["پایتون"]))
+            return NS(with_structured_output=bind)
+
+        for age in [0, 30, None]:
+            with (self.subTest(age=age), patch("langchain_openai.ChatOpenAI", side_effect=local_model),
+                  contextlib.redirect_stdout(io.StringIO()) as out):
+                exec(code, {})
+                self.assertIn(f"سن: {age}", out.getvalue())
+        age = -1
+        with patch("langchain_openai.ChatOpenAI", side_effect=local_model), self.assertRaises(ValidationError):
+            exec(code, {})
 
 
 if __name__ == "__main__":
