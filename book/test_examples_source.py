@@ -2,6 +2,7 @@
 
 from contextlib import redirect_stdout
 from io import StringIO
+import re
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
@@ -67,6 +68,26 @@ class ExampleSourceTests(unittest.TestCase):
 
 
 class ReaderSetupTests(unittest.TestCase):
+    def test_litellm_example_matches_the_price_table_and_sample_costs(self):
+        source = example_source.README.read_text(encoding="utf-8")
+        example = find_python_block("from litellm import cost_per_token")
+        row, = (line for line in source.splitlines()
+                if line.startswith("| مدل GPT-6 Astra ") and "$" in line)
+        input_rate, output_rate = map(float, re.findall(r"\$([0-9]+\.[0-9]+)", row))
+        costs = (1000 * input_rate / 1_000_000, 500 * output_rate / 1_000_000)
+        sdk = SimpleNamespace(cost_per_token=Mock(return_value=costs))
+        with patch.dict("sys.modules", litellm=sdk), redirect_stdout(StringIO()) as output:
+            exec(example, {})
+        sdk.cost_per_token.assert_called_once_with(
+            model="gpt-6-astra", prompt_tokens=1000, completion_tokens=500,
+        )
+        amounts = [f"${cost:.4f}" for cost in (*costs, sum(costs))]
+        self.assertEqual(output.getvalue().splitlines(), [
+            f"ورودی: {amounts[0]}", f"خروجی: {amounts[1]}", f"کل: {amounts[2]}",
+        ])
+        note = source.split(example, 1)[1].split("\n### ", 1)[0]
+        self.assertEqual(re.findall(r"`(\$[0-9]+\.[0-9]+)`", note), amounts)
+
     def test_todo_schema_distinguishes_invalid_shape_from_valid_but_wrong_priority(self):
         definition = find_python_block("class AddTodoItem(BaseModel)")
         validation = find_python_block("item = AddTodoItem.model_validate(data)")

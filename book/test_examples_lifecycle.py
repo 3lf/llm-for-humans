@@ -12,7 +12,7 @@ import json
 import socket
 from types import SimpleNamespace as NS
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from example_source import execute_definitions, find_python_block
 
@@ -195,6 +195,35 @@ class HistoryExamples(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.ask("NEW")
                 self.assertEqual(self.snapshot(), before)
+
+
+class ResponsesExample(unittest.TestCase):
+    code = find_python_block("client.responses.create(")
+
+    def display(self, status, text):
+        create = Mock(return_value=NS(status=status, output_text=text))
+        client = NS(responses=NS(create=create))
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            exec(compile(self.code, "README Responses", "exec"), {"client": client})
+        create.assert_called_once()
+        self.assertFalse(create.call_args.kwargs.get("tools"))
+        return output.getvalue()
+
+    def test_completed_response_prints_the_answer(self):
+        self.assertEqual(self.display("completed", "سلام دنیا"), "سلام دنیا\n")
+
+    def test_unfinished_response_never_prints_partial_text(self):
+        for status in ("queued", "in_progress", "incomplete", "failed", "cancelled", None):
+            with self.subTest(status=status):
+                output = self.display(status, "PARTIAL_ANSWER")
+                self.assertNotIn("PARTIAL_ANSWER", output)
+                self.assertRegex(output, "جواب|پاسخ|متن")
+
+    def test_completed_but_empty_response_explains_the_missing_text(self):
+        for text in ("", "  \t\n"):
+            with self.subTest(text=text):
+                self.assertRegex(self.display("completed", text), "جواب|پاسخ|متن")
 
 
 def chunk(text=None, finish=None, refusal=None):
