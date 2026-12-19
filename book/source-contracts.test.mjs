@@ -25,6 +25,19 @@ test('derives mixed-direction context tokens from the README model table', () =>
   }
 });
 
+test('model rows stop at the table boundary with CRLF or padded blank lines', () => {
+  for (const altered of [source.replace(/\r?\n/gu, '\r\n'), source.replace(/\r?\n\r?\n/gu, '\n  \n')]) {
+    assert.deepEqual(extractModelContextTokens(altered), ['1M', '262K', '10M']);
+  }
+});
+
+test('a valid context cannot hide a missing or extra model column', () => {
+  for (const row of ['| بسته | 1M | extra |', '| بسته | 1M ']) {
+    const altered = source.replace('| بسته | 1M |', row);
+    assert.throws(() => extractModelContextTokens(altered), /Expected 6 columns/u);
+  }
+});
+
 test('rejects one malformed model row even when other rows have valid tokens', () => {
   for (const context of ['', 'یک میلیون', '1M?', '1M extra', '1M / 2M']) {
     const altered = source.replace('| بسته | 1M |', `| بسته | ${context} |`);
