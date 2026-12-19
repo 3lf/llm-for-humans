@@ -16,6 +16,9 @@ export function parseReleaseVersion(value) {
   }
 
   const prerelease = match[4] ?? null;
+  if (prerelease?.split('.').some((part) => /^0\d+$/.test(part))) {
+    throw new Error(`Invalid release version: ${value}. Numeric prerelease identifiers cannot have leading zeros.`);
+  }
   const major = Number(match[1]);
   const editionLabel = EDITION_LABELS.get(major);
   if (!editionLabel) {

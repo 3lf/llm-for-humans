@@ -24,7 +24,7 @@ const juneSnapshot = '<!-- volatile-data-reviewed: 2026-06 -->\n'
   + '| مدل [Gemini 4 Neon](price)<br>۴ تیر ۱۴۰۵ | $3.00 | $15.00 |\n\n'
   + '| مدل | ارائه‌دهنده | نوع | کانتکست | ورودی و خروجی | نکته کلیدی |\n'
   + '|---|---|---|---|---|---|\n'
-  + '| مدل نمونه | Google | بسته | 1M | متن | نمونه |\n'
+  + '| مدل نمونه | Google | بسته | 262K | متن | نمونه |\n'
   + '| مدل [Gemini 4 Neon](model) | Google | بسته | 1M | متن | (۴ تیر ۱۴۰۵) |\n';
 
 test('both Neon rows need the same valid date, independently of the general review', () => {
@@ -39,6 +39,12 @@ test('both Neon rows need the same valid date, independently of the general revi
   }
   assert.throws(() => check(juneSnapshot.replace(' | $15.00', '')), /Expected 3 columns/u);
   assert.throws(() => check(juneSnapshot.replace(' | Google', '')), /Expected 6 columns/u);
+});
+
+test('a row date may be today but not tomorrow, even if both dates agree', () => {
+  // 4 Tir 1405 is June 25, 2026.
+  assert.throws(() => validateVolatileData(juneSnapshot, new Date('2026-06-24T23:59:59Z')), /Neon.*future/u);
+  assert.doesNotThrow(() => validateVolatileData(juneSnapshot, new Date('2026-06-25T00:00:00Z')));
 });
 
 test('the README marker agrees with all six reader-visible snapshot dates', () => {
@@ -78,6 +84,14 @@ test('a mismatched reader-visible date is rejected', () => {
     () => validateVolatileData(juneSnapshot.replace('خرداد', 'تیر'), new Date('2026-08-24T00:00:00Z')),
     /all 6 reader-visible snapshot dates/,
   );
+});
+
+test('dates inside HTML comments are not visible snapshot or model dates', () => {
+  const check = (source) => validateVolatileData(source, new Date('2026-08-24T00:00:00Z'));
+  const label = 'خرداد ۱۴۰۵ (ژوئن ۲۰۲۶)';
+  assert.throws(() => check(juneSnapshot.replace(label, `<!-- ${label} -->`)), /found 5\/5/);
+  assert.throws(() => check(juneSnapshot.replace('۴ تیر ۱۴۰۵', '<!-- ۴ تیر ۱۴۰۵ -->')), /one Gemini 4 Neon date/);
+  assert.doesNotThrow(() => check(`${juneSnapshot}<!--\n${label}\n-->\n`));
 });
 
 test('a mismatched sixth snapshot date is rejected', () => {
@@ -133,14 +147,31 @@ test('context-window qualifiers must live in the table note', () => {
 });
 
 test('context-window cells are extracted from the snapshot table', () => {
-  assert.deepEqual(extractContextWindowCells(readme), [
+  assert.deepEqual(extractContextWindowCells(readme).sort(), [
     '1M توکن',
     '1M توکن',
     '1M توکن',
     '10M توکن',
     '1M توکن',
     '262K توکن',
-  ]);
+  ].sort());
+});
+
+test('the two tables agree for matching models, including both names on a shared row', () => {
+  const check = (source) => validateVolatileData(source, new Date('2026-08-24T00:00:00Z'));
+  const grouped = juneSnapshot
+    .replace('مدل نمونه | 262K توکن', 'مدل Claude Opus 5.5 / Sonnet 5.5 (Anthropic) | 262K توکن')
+    .replace('| مدل نمونه | Google', '| مدل Claude Opus 5.5 | Anthropic')
+    + '| مدل Claude Sonnet 5.5 | Anthropic | بسته | 262K | متن | نمونه |\n';
+  assert.doesNotThrow(() => check(grouped));
+  for (const model of ['Claude Opus 5.5', 'Claude Sonnet 5.5']) {
+    const row = `${model} | Anthropic | بسته | `;
+    const mismatch = grouped.replace(`${row}262K`, `${row}1M`);
+    assert.throws(() => check(mismatch), (error) =>
+      error.message.includes(model) && /262K.*1M/u.test(error.message));
+  }
+  const family = juneSnapshot.replace('مدل نمونه | Google | بسته | 262K', 'مدل نمونه Pro | Google | بسته | 1M');
+  assert.doesNotThrow(() => check(family));
 });
 
 test('reader-visible labels are derived from the marker month', () => {

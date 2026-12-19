@@ -49,6 +49,15 @@ test('preserves the intentionally narrow release-version wire format', () => {
   }
 });
 
+test('only numeric prerelease identifiers reject leading zeros', () => {
+  for (const suffix of ['0', 'rc.0', 'rc.1', 'rc01', '01beta']) {
+    assert.equal(parseReleaseVersion(`v1.2.3-${suffix}`).prerelease, suffix);
+  }
+  for (const suffix of ['00', 'rc.01', '01.beta', 'beta.00.1']) {
+    assert.throws(() => parseReleaseVersion(`v1.2.3-${suffix}`), /Invalid release version/);
+  }
+});
+
 test('rejects release majors without an explicit edition label', () => {
   for (const releaseVersion of ['v0.1.0', 'v3.0.0']) {
     assert.throws(
