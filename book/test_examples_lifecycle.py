@@ -93,6 +93,27 @@ class HistoryExamples(unittest.TestCase):
         self.assertEqual(self.chat.messages[1]["content"], "USER_1")
         self.assertNotIn("خلاصه", str(self.chat.messages))
 
+    def test_default_turn_reuses_saved_summary_and_recent_only_explicitly_drops_it(self):
+        self.populate(4)
+        before = self.snapshot()
+        self.fake.main_result = response("partial", finish="length")
+        with self.assertRaises(ValueError):
+            self.chat.chat("FAILED")
+        self.assertEqual(self.snapshot(), before)
+        self.fake.main_result = None
+        self.chat.chat("NEW")
+        request = self.fake.calls[-1]["messages"]
+        summary = before[1]
+        self.assertTrue(summary)
+        self.assertEqual(str(request).count(summary), 1)
+        self.assertEqual([m["role"] for m in request if summary in m["content"]], ["user"])
+        self.assertEqual(request[-1]["content"], "NEW")
+        self.assertEqual(self.chat.summary, summary)
+        self.assertNotIn(summary, str(self.chat.messages))
+        self.chat.chat("RESET", prepare_history=self.ns["get_recent_messages"])
+        self.assertNotIn(summary, str(self.fake.calls[-1]["messages"]))
+        self.assertEqual(self.chat.summary, "")
+
     def test_summary_failure_leaves_committed_state_unchanged(self):
         self.populate(3)
         before = self.snapshot()
@@ -206,6 +227,12 @@ class StreamingExamples(unittest.TestCase):
                             [chunk("سلام"), chunk(finish="stop"), NS(choices=[])])
         self.assertEqual(text, "سلام")
 
+    def test_openai_whitespace_is_preserved_but_does_not_count_as_text(self):
+        display = self.ns["print_openai_stream"]
+        stop = chunk(finish="stop")
+        self.assertIn("کامل نشد", self.capture(display, [chunk("   "), stop]))
+        self.assertEqual(self.capture(display, [chunk("سلام"), chunk(" "), stop]), "سلام ")
+
     def test_openai_incomplete_missing_refusal_and_nontext_endings(self):
         cases = [[chunk("partial"), chunk(finish="length")],
                  [chunk("partial")], [chunk(refusal="no", finish="stop")],
@@ -245,62 +272,124 @@ class StreamingExamples(unittest.TestCase):
         self.assertNotIn("hidden", output)
 
 
+def message(text, *, status="completed", refused=False):
+    content = [{"type": "output_text", "text": text, "annotations": []}]
+    if refused:
+        content.append({"type": "refusal", "refusal": "Cannot comply"})
+    return status, [{"id": "msg_local", "type": "message", "role": "assistant",
+                     "status": status, "content": content}]
+
+
+def weather_call(city="تهران", call_id="a", name="get_weather"):
+    return {"id": f"fc_{call_id}", "type": "function_call", "name": name,
+            "call_id": call_id, "arguments": json.dumps({"city": city})}
+
+
 class RealLangChainOutput(unittest.TestCase):
-    def test_actual_sdk_responses_blocks_print_as_clean_text_in_all_four_examples(self):
+    book_code = find_python_block('response_format={"type": "json_object"}')
+    weather_code = find_python_block("def get_weather(city: str)")
+    book = {"title": "بوف کور", "author": "صادق هدایت", "year": 1315}
+
+    def run_example(self, code, *responses):
+        """Run the entire fence with the real model adapter and a local transport."""
         import httpx2 as httpx
         from langchain_openai import ChatOpenAI
 
-        text = "متن فارسی با نیم‌فاصله"
-        paths = []
+        self.requests = []
+        self.stdout = io.StringIO()
 
         def fixture(request):
-            paths.append(request.url.path)
             self.assertEqual(request.url.path, "/v1/responses")
-            self.assertIn("tools", json.loads(request.content))
+            self.requests.append(json.loads(request.content))
+            self.assertLessEqual(len(self.requests), len(responses))
+            status, output = responses[len(self.requests) - 1]
             return httpx.Response(200, json={
                 "id": "resp_local", "object": "response", "created_at": 0,
-                "status": "completed", "error": None, "incomplete_details": None,
-                "model": "gpt-6-astra", "metadata": {}, "usage": None,
-                "output": [{"id": "msg_local", "type": "message", "status": "completed",
-                            "role": "assistant", "content": [
-                                {"type": "output_text", "text": text, "annotations": []}]}],
+                "status": status, "model": "gpt-6-astra", "output": output,
             })
 
-        def forbid_network(*args, **kwargs):
-            raise AssertionError("Live network is forbidden in README examples tests")
+        def local_model(**kwargs):
+            return ChatOpenAI(**kwargs, api_key="unused-keyless-test-value",
+                              http_client=client, http_socket_options=(), max_retries=0)
 
-        with patch.object(socket.socket, "connect", forbid_network):
-            with httpx.Client(transport=httpx.MockTransport(fixture)) as http_client:
-                llm = ChatOpenAI(model="gpt-6-astra", api_key="unused-keyless-test-value",
-                                 http_client=http_client, http_socket_options=(), max_retries=0)
-                message = llm.bind_tools([{
-                    "type": "function", "function": {
-                        "name": "add", "description": "Add integers", "parameters": {
-                            "type": "object", "properties": {}, "required": []}}}]).invoke("test")
-        self.assertEqual(paths, ["/v1/responses"])
-        self.assertIsInstance(message.content, list)
-        self.assertEqual(message.text, text)
-        expressions = []
-        markers = ["def multiply(a: int, b: int)", "def get_weather(city: str)",
+        namespace = {}
+        with (patch.object(socket.socket, "connect", side_effect=AssertionError("Live network")),
+              httpx.Client(transport=httpx.MockTransport(fixture)) as client,
+              patch("langchain_openai.ChatOpenAI", side_effect=local_model),
+              contextlib.redirect_stdout(self.stdout)):
+            exec(compile(code, "README", "exec"), namespace)
+        self.assertEqual(len(self.requests), len(responses))
+        return namespace
+
+    def test_book_json_validates_message_before_parsing_and_checks_fields(self):
+        valid = json.dumps(self.book)
+        self.run_example(self.book_code, message(valid))
+        self.assertEqual(self.requests[0]["text"]["format"]["type"], "json_object")
+        self.assertEqual(ast.literal_eval(self.stdout.getvalue()), self.book)
+        for reply in [
+            message(valid, status="incomplete"), message(valid, refused=True),
+            message("  "), message('{"title": "بوف کور", "author":'),
+            message(valid[:-1]), message('{"title": "بوف کور"}'), message("[]"),
+            message(json.dumps(dict(self.book, author=" "))),
+            message(json.dumps(dict(self.book, year=True))),
+            message(json.dumps(dict(self.book, extra=1))),
+        ]:
+            with self.subTest(reply=reply):
+                with self.assertRaises(ValueError):
+                    self.run_example(self.book_code, reply)
+                self.assertEqual(self.stdout.getvalue(), "")
+
+    def test_weather_only_complete_text_can_be_final_with_or_without_a_tool(self):
+        for first in [(), (("completed", [weather_call()]),)]:
+            with self.subTest(tool=bool(first)):
+                self.run_example(self.weather_code, *first, message("آفتابی"))
+                self.assertIn("جواب نهایی: آفتابی", self.stdout.getvalue())
+                for reply in [message("  "), message("متن", status="incomplete"),
+                              message("متن", refused=True)]:
+                    with self.subTest(reply=reply), self.assertRaises(ValueError):
+                        self.run_example(self.weather_code, *first, reply)
+                    self.assertNotIn("جواب نهایی", self.stdout.getvalue())
+
+    def test_weather_links_both_results_and_stops_before_a_second_round(self):
+        calls = [weather_call(), weather_call("اصفهان", "b")]
+        self.run_example(self.weather_code, ("completed", calls),
+                         ("completed", [weather_call("شیراز", "c")]))
+        self.assertEqual(self.requests[0]["tools"][0]["name"], "get_weather")
+        results = [(b["call_id"], b["output"]) for b in self.requests[1]["input"]
+                   if b["type"] == "function_call_output"]
+        self.assertEqual(results, [("a", "آفتابی، ۲۸ درجه"), ("b", "ابری، ۲۲ درجه")])
+        self.assertIn("ناتمام", self.stdout.getvalue())
+        self.assertNotIn("جواب نهایی", self.stdout.getvalue())
+
+    def test_weather_skips_incomplete_unknown_or_malformed_tool_calls(self):
+        for reply in [("incomplete", [weather_call()]),
+                      ("completed", [weather_call(name="unknown")]),
+                      ("completed", [dict(weather_call(), arguments="{")])]:
+            with self.subTest(reply=reply):
+                with self.assertRaises(ValueError):
+                    self.run_example(self.weather_code, reply)
+                self.assertEqual(len(self.requests), 1)
+                self.assertNotIn("نتیجه ابزار", self.stdout.getvalue())
+
+    def test_actual_sdk_responses_blocks_print_as_clean_text_in_both_agents(self):
+        text = "متن فارسی با نیم‌فاصله"
+        reply = self.run_example(self.weather_code, message(text))["reply"]
+        self.assertIsInstance(reply.content, list)
+        self.assertEqual(reply.text, text)
+        markers = ['print(f"ابزارهای اجراشده: {tools_used}")',
                    "def get_exchange_rate(currency: str)"]
-        # The multiply marker exists in two examples, so select the first by its result print.
-        markers[0] = 'print(f"ابزارهای اجراشده: {tools_used}")'
         for marker in markers:
             code = find_python_block(marker)
-            for node in ast.walk(ast.parse(code)):
-                if (isinstance(node, ast.Expr) and isinstance(node.value, ast.Call)
-                        and isinstance(node.value.func, ast.Name) and node.value.func.id == "print"
-                        and any(isinstance(child, ast.Attribute) and child.attr == "text"
-                                for child in ast.walk(node))):
-                    expressions.append(node)
-        self.assertEqual(len(expressions), 4)
-        for expression in expressions:
-            namespace = {"final_response": message, "ai_response": message,
-                         "result": {"messages": [message]}}
-            module = ast.fix_missing_locations(ast.Module(body=[expression], type_ignores=[]))
+            expressions = [node for node in ast.parse(code).body
+                           if isinstance(node, ast.Expr) and isinstance(node.value, ast.Call)
+                           and isinstance(node.value.func, ast.Name) and node.value.func.id == "print"
+                           and any(isinstance(child, ast.Attribute) and child.attr == "text"
+                                   for child in ast.walk(node))]
+            self.assertEqual(len(expressions), 1)
+            module = ast.Module(body=expressions, type_ignores=[])
             output = io.StringIO()
             with contextlib.redirect_stdout(output):
-                exec(compile(module, "README-print", "exec"), namespace)
+                exec(compile(module, "README-print", "exec"), {"result": {"messages": [reply]}})
             self.assertIn(text, output.getvalue())
             self.assertNotIn("{'type':", output.getvalue())
 

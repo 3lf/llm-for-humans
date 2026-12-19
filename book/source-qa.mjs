@@ -330,6 +330,23 @@ export function validateGitHubReadmeVisibility(source) {
   if (exceedsRenderLimit && (!fullTextUrl || !noticeIsVisible)) {
     throw new Error('README exceeds GitHub\'s render limit; add a visible full-text notice with a Raw main link before the table of contents.');
   }
+  if (exceedsRenderLimit) {
+    // A heading can exist in the full file but be missing from GitHub's preview.
+    const preview = Buffer.from(source).subarray(0, GITHUB_README_RENDER_LIMIT_BYTES).toString();
+    const lines = sourceLines(preview);
+    const hasFallback = (entry) => !entry.inFence
+      && maskInlineCode(entry.line).includes(`](${fullTextUrl})`);
+    const tocFallback = lines.find((entry) => entry.lineNumber > toc?.line
+      && entry.line.startsWith('> ') && hasFallback(entry));
+    const broken = validateInternalAnchors(preview).mismatches.filter(({ line, nearestHeading }) => {
+      if (hasFallback(lines[line - 1])) return false;
+      return !(nearestHeading === toc?.text && tocFallback?.lineNumber < line);
+    });
+    if (broken.length) {
+      throw new Error('Links beyond GitHub preview without a full-text fallback on lines: '
+        + broken.map(({ line }) => line).join(', '));
+    }
+  }
   return { byteLength, exceedsRenderLimit, fullTextUrl, noticeLine };
 }
 
