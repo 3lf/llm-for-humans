@@ -6,9 +6,9 @@ from pathlib import Path
 import sys
 from types import ModuleType
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 import example_source
 from example_source import execute_definitions, find_python_block
@@ -23,23 +23,25 @@ class JudgeExampleTests(unittest.TestCase):
         self.namespace = execute_definitions(
             self.code,
             ["CriterionScore", "JudgeScore", "llm_judge"],
-            {"BaseModel": BaseModel, "Field": Field},
+            {"BaseModel": BaseModel, "ConfigDict": ConfigDict, "Field": Field},
         )
         self.Score = self.namespace["JudgeScore"]
         self.Criterion = self.namespace["CriterionScore"]
 
-    def invoke(self, values=(5, 4, 3), reference="Checked reference", points=None):
+    def invoke(self, values=(5, 4, 3), reference="Checked reference", points=None,
+               accuracy_reason="Evidence for accuracy"):
         payload = {
             name: {"score": value, "reason": f"Evidence for {name}"}
             for name, value in zip(("accuracy", "completeness", "clarity"), values)
         }
-        score = self.Score.model_validate(payload)
+        payload["accuracy"]["reason"] = accuracy_reason
+        schema = self.Score
         captured = {}
 
         class FakeJudge:
             def invoke(self, prompt):
                 captured["prompt"] = prompt
-                return score
+                return schema.model_validate(payload)
 
         self.namespace["judge"] = FakeJudge()
         result = self.namespace["llm_judge"](
@@ -63,11 +65,29 @@ class JudgeExampleTests(unittest.TestCase):
                 self.assertEqual(score.clarity.score, values[2])
 
     def test_empty_reference_overrides_fabricated_accuracy_but_preserves_clarity(self):
-        score, average, _ = self.invoke(reference=" \n ")
-        self.assertIsNone(score.accuracy.score)
-        self.assertEqual(score.completeness.score, 4)
-        self.assertEqual(score.clarity.score, 3)
-        self.assertIsNone(average)
+        for reference in (None, "", " \n "):
+            with self.subTest(reference=reference):
+                score, average, prompt = self.invoke(reference=reference)
+                self.assertIn("مرجع: \n", prompt)
+                self.assertIsNone(score.accuracy.score)
+                self.assertEqual(score.completeness.score, 4)
+                self.assertEqual(score.clarity.score, 3)
+                self.assertIsNone(average)
+
+    def test_missing_response_skips_judge_and_average(self):
+        judge = self.namespace["judge"] = Mock()
+        for answer in (None, "", " \t\n "):
+            with self.subTest(answer=answer):
+                result = self.namespace["llm_judge"]("Question", "Reference", ["Fact"], answer)
+                judge.invoke.assert_not_called()
+                self.assertEqual(result, (None, None))
+
+    def test_valid_answer_with_blank_judge_reason_is_rejected(self):
+        for reason in ("", " \t\n "):
+            with self.subTest(reason=reason), self.assertRaises(ValidationError):
+                self.invoke(accuracy_reason=reason)
+        score, _, _ = self.invoke(accuracy_reason=" Evidence ")
+        self.assertEqual(score.accuracy.reason, "Evidence")
 
     def test_missing_required_points_blocks_completeness_only(self):
         score, average, _ = self.invoke(points=[])
