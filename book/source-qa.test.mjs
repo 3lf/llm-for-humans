@@ -245,6 +245,21 @@ test('a notice below the TOC or beyond the byte cutoff does not fix truncation',
   assert.throws(() => validateGitHubReadmeVisibility(`\`\`\`md\n${fullReadmeNotice}\`\`\`\n${padding}`), /visible full-text notice/u);
 });
 
+test('late targets need a nearby full-source route in the TOC and in prose', () => {
+  const full = '[متن کامل](https://raw.githubusercontent.com/3lf/llm-for-humans/main/README.md)';
+  const source = [
+    fullReadmeNotice, '# فهرست مطالب', '> 📚 ' + full, '[پایان](#پایان)',
+    '# اول', '[پایان](#پایان) ' + full, 'م'.repeat(GITHUB_README_RENDER_LIMIT_BYTES / 2),
+    '# پایان',
+  ].join('\n');
+  assert.deepEqual(validateInternalAnchors(source).mismatches, []);
+  assert.doesNotThrow(() => validateGitHubReadmeVisibility(source));
+  for (const hidden of ['', `<!-- > 📚 ${full} -->`, `~~~md\n> 📚 ${full}\n~~~`, '> `' + full + '`']) {
+    assert.throws(() => validateGitHubReadmeVisibility(source.replace('> 📚 ' + full, hidden)), /without a full-text fallback/u);
+  }
+  assert.throws(() => validateGitHubReadmeVisibility(source.replace(' ' + full + '\nم', '\nم')), /without a full-text fallback/u);
+});
+
 test('current README retains a visible and complete-source fallback', () => {
   const source = readFileSync(join(import.meta.dirname, '..', 'README.md'), 'utf8');
   const result = validateGitHubReadmeVisibility(source);
@@ -297,7 +312,7 @@ test('current README keeps the rendered heading and internal-link baseline', () 
   const source = readFileSync(join(import.meta.dirname, '..', 'README.md'), 'utf8');
   const result = validateInternalAnchors(source);
   assert.equal(result.headings.length, 362);
-  assert.equal(result.links.length, 213);
+  assert.equal(result.links.length, 214);
   assert.deepEqual(result.mismatches, []);
 });
 
@@ -312,4 +327,38 @@ test('a deliberately altered current README fragment fails validation', () => {
   assert.deepEqual(result.mismatches, [
     { line: alteredLine, fragment: '#deliberately-missing', nearestHeading: 'فهرست مطالب ✨' },
   ]);
+});
+
+test('every renamed or consolidated section keeps its previous GitHub destination exactly once', () => {
+  // Published heading fragments from bd349d7, including ZWNJ and variation selectors.
+  const legacy = [
+    'مقدار-temperature-دمای-خلاقیت--دقت-️',
+    '۳-زنجیره-تفکر-chain-of-thought-prompting---cot-',
+    '۴-درخت-تفکر-tree-of-thoughts---tot-',
+    '۵-استدلال-و-عمل-react---reasoning-and-acting-️',
+    'ب-ابزارهای-سمت-سرور-server-side-tools--code-execution-️',
+    '۵-هندل-کردن-خطاها-وقتی-مدل-خراب‌کاری-می‌کنه-',
+    '1-دی‌بایاس-کردن-با-پرامپت-debiasing-prompt-',
+    '2-ارائه-مثال‌های-متنوع',
+    '3-پس‌پردازش-post-processing',
+    '4-آموزش-مجدد-fine-tuning',
+    '۸-عدم-درک-مفاهیم-عمیق-یا-حالات-احساسی-️‍',
+    '۵-به‌روزرسانی-دوره‌ای-regular-fine-tuning-',
+    'د-مقایسه-جفتی-و-امتیازدهی-elo-',
+    '-جستجوی-کلمه‌ای-keyword-search--bm25',
+    '-جستجوی-برداری-dense--vector-retrieval',
+    'مدل‌های-فارسی‌زبان-متن‌باز-',
+    'یه-نگاه-سریع-به-مدل‌های-محبوب-اسنپ‌شات-',
+    'دسترسی-رایگان-به-api-برای-استفاده-از-llmها-',
+    '۵-مقایسه-گزینه‌های-رایگان-یه-نگاه-کلی-',
+    '۳-طبقه‌بندی-چندبرچسبی-classification-️',
+    '۳-قاطی-کردن-زبان‌ها-بدون-دلیل-',
+  ];
+  const source = readFileSync(join(import.meta.dirname, '..', 'README.md'), 'utf8');
+  const { headings, explicitAnchors } = validateInternalAnchors(source);
+  const destinations = [...headings.map(({ slug }) => slug), ...explicitAnchors];
+  for (const id of legacy) {
+    assert.equal(destinations.filter((target) => target === id).length, 1, id);
+  }
+  assert.equal(new Set(destinations).size, destinations.length);
 });
