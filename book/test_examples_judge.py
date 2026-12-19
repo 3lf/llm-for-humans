@@ -2,16 +2,25 @@
 
 from contextlib import redirect_stdout
 from io import StringIO
+import json
 from pathlib import Path
 import sys
-from types import ModuleType
+from types import ModuleType, SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
+import httpx2
+from langchain_openai import ChatOpenAI
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 import example_source
 from example_source import execute_definitions, find_python_block
+
+
+def structured_result(parsed):
+    raw = SimpleNamespace(response_metadata={"finish_reason": "stop"},
+                          additional_kwargs={}, tool_calls=[])
+    return {"raw": raw, "parsed": parsed, "parsing_error": None}
 
 
 class JudgeExampleTests(unittest.TestCase):
@@ -41,7 +50,7 @@ class JudgeExampleTests(unittest.TestCase):
         class FakeJudge:
             def invoke(self, prompt):
                 captured["prompt"] = prompt
-                return schema.model_validate(payload)
+                return structured_result(schema.model_validate(payload))
 
         self.namespace["judge"] = FakeJudge()
         result = self.namespace["llm_judge"](
@@ -128,21 +137,59 @@ class JudgeExampleTests(unittest.TestCase):
             with self.subTest(value=value), self.assertRaises(ValidationError):
                 self.Criterion(score=value, reason="Invalid numeric score")
 
+    def test_sdk_completion_status_and_failures_are_reported_separately(self):
+        valid = json.dumps({name: {"score": 4, "reason": "Evidence"}
+                            for name in ("accuracy", "completeness", "clarity")})
+        cases = [
+            ("stop", valid, None, True),
+            ("length", valid, None, False),
+            ("tool_calls", valid, None, False),
+            ("stop", None, "Refused", False),
+            ("stop", "", None, False),
+            ("stop", "{}", None, False),
+        ]
+        for finish, content, refusal, ok in cases:
+            def fixture(request):
+                self.assertEqual(request.url.path, "/v1/chat/completions")
+                return httpx2.Response(200, json={
+                    "id": "judge", "object": "chat.completion", "created": 0,
+                    "model": "gpt-6-astra", "choices": [{
+                        "index": 0, "finish_reason": finish,
+                        "message": {"role": "assistant", "content": content, "refusal": refusal},
+                    }],
+                })
+
+            def chat(**kwargs):
+                return ChatOpenAI(api_key="local", http_client=client, http_socket_options=(),
+                                  max_retries=0, **kwargs)
+
+            output = StringIO()
+            with (self.subTest(finish=finish, content=content),
+                  patch("socket.socket.connect", side_effect=AssertionError("network disabled")),
+                  httpx2.Client(transport=httpx2.MockTransport(fixture)) as client,
+                  patch("langchain_openai.ChatOpenAI", side_effect=chat),
+                  redirect_stdout(output)):
+                exec(compile(self.code, "README judge example", "exec"), {})
+                result = output.getvalue()
+                self.assertEqual("میانگین کلی:" in result, ok)
+                self.assertEqual("داوری انجام نشد" in result, not ok)
+                self.assertNotIn("پاسخی دریافت نشد", result)
+
     def test_complete_example_prints_abstention_without_formatting_none_as_number(self):
         class FakeChatOpenAI:
             def __init__(self, **kwargs):
                 pass
 
-            def with_structured_output(self, schema):
+            def with_structured_output(self, schema, *, include_raw):
                 self.schema = schema
                 return self
 
             def invoke(self, prompt):
-                return self.schema.model_validate({
+                return structured_result(self.schema.model_validate({
                     "accuracy": {"score": None, "reason": "Insufficient reference"},
                     "completeness": {"score": 4, "reason": "One required point missing"},
                     "clarity": {"score": 5, "reason": "Clear answer"},
-                })
+                }))
 
         fake_module = ModuleType("langchain_openai")
         fake_module.ChatOpenAI = FakeChatOpenAI
