@@ -1,5 +1,6 @@
 """Check README example boundaries and the first runnable request."""
 
+import ast
 from contextlib import redirect_stdout
 from io import StringIO
 import re
@@ -52,6 +53,15 @@ class ExampleSourceTests(unittest.TestCase):
         namespace = execute_definitions(code, ["real_example"], {})
         self.assertEqual(namespace["real_example"](), 4)
 
+    def test_all_python_snippets_parse_including_quoted_examples(self):
+        # README Press currently checks only fences beginning at column zero.
+        source = example_source.README.read_text(encoding="utf-8")
+        blocks = example_source._python_blocks(source)
+        self.assertIn(find_python_block("client.responses.create("), blocks)
+        for index, code in enumerate(blocks, 1):
+            with self.subTest(block=index):
+                ast.parse(code, filename=f"README.md (example {index})")
+
     def test_duplicate_markers_fail_instead_of_picking_an_arbitrary_example(self):
         source = "```python\nmarker = 1\n```\n```python\nmarker = 2\n```\n"
         with self.assertRaisesRegex(ValueError, "found 2"):
@@ -68,6 +78,22 @@ class ExampleSourceTests(unittest.TestCase):
 
 
 class ReaderSetupTests(unittest.TestCase):
+    def test_travel_examples_run_independently_and_match_printed_conversations(self):
+        source = example_source.README.read_text(encoding="utf-8")
+        examples = [block for block in example_source._python_blocks(source)
+                    if 'rules = "تو راهنمای سفری.' in block]
+        self.assertEqual(len(examples), 2)
+        for code, roles in zip(examples, [["system", "user"], ["system", "user", "assistant", "user"]]):
+            with self.subTest(roles=roles):
+                section = source.split(code, 1)[1].split("\n### ", 1)[0]
+                expected = re.search(r"```text\n(.*?)\n```", section, re.DOTALL)
+                self.assertIsNotNone(expected)
+                with redirect_stdout(StringIO()) as output:
+                    exec(code, {})
+                lines = output.getvalue().splitlines()
+                self.assertEqual([line.split()[0] for line in lines], roles)
+                self.assertEqual(lines, expected.group(1).splitlines())
+
     def test_litellm_example_matches_the_price_table_and_sample_costs(self):
         source = example_source.README.read_text(encoding="utf-8")
         example = find_python_block("from litellm import cost_per_token")
