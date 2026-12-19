@@ -245,6 +245,21 @@ test('a notice below the TOC or beyond the byte cutoff does not fix truncation',
   assert.throws(() => validateGitHubReadmeVisibility(`\`\`\`md\n${fullReadmeNotice}\`\`\`\n${padding}`), /visible full-text notice/u);
 });
 
+test('late targets need a nearby full-source route in the TOC and in prose', () => {
+  const full = '[متن کامل](https://raw.githubusercontent.com/3lf/llm-for-humans/main/README.md)';
+  const source = [
+    fullReadmeNotice, '# فهرست مطالب', '> 📚 ' + full, '[پایان](#پایان)',
+    '# اول', '[پایان](#پایان) ' + full, 'م'.repeat(GITHUB_README_RENDER_LIMIT_BYTES / 2),
+    '# پایان',
+  ].join('\n');
+  assert.deepEqual(validateInternalAnchors(source).mismatches, []);
+  assert.doesNotThrow(() => validateGitHubReadmeVisibility(source));
+  for (const hidden of ['', `<!-- > 📚 ${full} -->`, `~~~md\n> 📚 ${full}\n~~~`, '> `' + full + '`']) {
+    assert.throws(() => validateGitHubReadmeVisibility(source.replace('> 📚 ' + full, hidden)), /without a full-text fallback/u);
+  }
+  assert.throws(() => validateGitHubReadmeVisibility(source.replace(' ' + full + '\nم', '\nم')), /without a full-text fallback/u);
+});
+
 test('current README retains a visible and complete-source fallback', () => {
   const source = readFileSync(join(import.meta.dirname, '..', 'README.md'), 'utf8');
   const result = validateGitHubReadmeVisibility(source);
@@ -297,7 +312,7 @@ test('current README keeps the rendered heading and internal-link baseline', () 
   const source = readFileSync(join(import.meta.dirname, '..', 'README.md'), 'utf8');
   const result = validateInternalAnchors(source);
   assert.equal(result.headings.length, 362);
-  assert.equal(result.links.length, 213);
+  assert.equal(result.links.length, 214);
   assert.deepEqual(result.mismatches, []);
 });
 
