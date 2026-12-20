@@ -330,9 +330,11 @@ test('a deliberately altered current README fragment fails validation', () => {
 });
 
 test('every renamed or consolidated section keeps its previous GitHub destination exactly once', () => {
-  // Published heading fragments from bd349d7, including ZWNJ and variation selectors.
+  // Previous heading fragments, including ZWNJ and variation selectors.
   const legacy = [
     'مقدار-temperature-دمای-خلاقیت--دقت-️',
+    'مقدار-frequency-penalty-جریمه-تکرار-کلمه-',
+    'مقدار-presence-penalty-جریمه-تکرار-موضوعتوکن-',
     '۳-زنجیره-تفکر-chain-of-thought-prompting---cot-',
     '۴-درخت-تفکر-tree-of-thoughts---tot-',
     '۵-استدلال-و-عمل-react---reasoning-and-acting-️',
@@ -347,6 +349,7 @@ test('every renamed or consolidated section keeps its previous GitHub destinatio
     'د-مقایسه-جفتی-و-امتیازدهی-elo-',
     '-جستجوی-کلمه‌ای-keyword-search--bm25',
     '-جستجوی-برداری-dense--vector-retrieval',
+    'مشکل-توکن-فارسی-چرا-بیشتر-پول-می‌دیم-',
     'مدل‌های-فارسی‌زبان-متن‌باز-',
     'یه-نگاه-سریع-به-مدل‌های-محبوب-اسنپ‌شات-',
     'دسترسی-رایگان-به-api-برای-استفاده-از-llmها-',

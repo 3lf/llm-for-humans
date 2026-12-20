@@ -80,19 +80,43 @@ class ExampleSourceTests(unittest.TestCase):
 class ReaderSetupTests(unittest.TestCase):
     def test_travel_examples_run_independently_and_match_printed_conversations(self):
         source = example_source.README.read_text(encoding="utf-8")
-        examples = [block for block in example_source._python_blocks(source)
-                    if 'rules = "تو راهنمای سفری.' in block]
-        self.assertEqual(len(examples), 2)
-        for code, roles in zip(examples, [["system", "user"], ["system", "user", "assistant", "user"]]):
+        # Prompts also contain lines starting with '# '. Real chapter titles are centered.
+        chapters = source.split('\n<div align="center">\n\n# ')
+        chapter, = (part for part in chapters if "(System Prompt)" in part.split("\n", 1)[0])
+        examples = [(section, code) for section in chapter.split("\n### ")
+                    for code in example_source._python_blocks(section)
+                    if re.search(r"(?m)^messages\s*=\s*\[", code)]
+        expected_roles = [["system", "user"], ["system", "user", "assistant", "user"]]
+        self.assertEqual(len(examples), len(expected_roles))
+        for (section, code), roles in zip(examples, expected_roles):
             with self.subTest(roles=roles):
-                section = source.split(code, 1)[1].split("\n### ", 1)[0]
-                expected = re.search(r"```text\n(.*?)\n```", section, re.DOTALL)
+                expected = re.search(r"```text\n(.*?)\n```", section.split(code, 1)[1], re.DOTALL)
                 self.assertIsNotNone(expected)
+                namespace = {}
                 with redirect_stdout(StringIO()) as output:
-                    exec(code, {})
+                    exec(code, namespace)
+                messages = namespace["messages"]
+                self.assertEqual([message["role"] for message in messages], roles)
                 lines = output.getvalue().splitlines()
-                self.assertEqual([line.split()[0] for line in lines], roles)
+                self.assertEqual(lines, [f"{m['role']} {m['content']}" for m in messages])
                 self.assertEqual(lines, expected.group(1).splitlines())
+
+    def test_copied_few_shot_prompts_end_with_unanswered_fields(self):
+        source = example_source.README.read_text(encoding="utf-8")
+        prompts = re.findall(r"^```text\n(.*?)^```$", source, re.MULTILINE | re.DOTALL)
+        for label, fields, solved in [
+            ("متن", ["رنگ", "مزه"], 2),
+            ("تیکت", ["بخش", "اولویت", "حس"], 3),
+        ]:
+            with self.subTest(label=label):
+                marker = f"\n{label}: "
+                prompt, = (p for p in prompts if marker in p and f"\n{fields[0]}: " in p)
+                inputs = prompt.split(marker)[1:]
+                self.assertEqual(len(inputs), solved + 1)
+                for example in inputs[:-1]:
+                    for field in fields:
+                        self.assertRegex(example, rf"(?m)^{field}: [^؟\s]")
+                self.assertEqual(inputs[-1].splitlines()[1:], [f"{field}: ؟" for field in fields])
 
     def test_litellm_example_matches_the_price_table_and_sample_costs(self):
         source = example_source.README.read_text(encoding="utf-8")
