@@ -210,20 +210,58 @@ class HistoryExamples(unittest.TestCase):
 
 
 class ResponsesExample(unittest.TestCase):
+    setup = find_python_block("from openai import OpenAI\nclient = OpenAI()")
     code = find_python_block("client.responses.create(")
 
-    def display(self, status, text):
-        create = Mock(return_value=NS(status=status, output_text=text))
-        client = NS(responses=NS(create=create))
-        output = io.StringIO()
-        with contextlib.redirect_stdout(output):
-            exec(compile(self.code, "README Responses", "exec"), {"client": client})
-        create.assert_called_once()
-        self.assertFalse(create.call_args.kwargs.get("tools"))
+    def first_call(self, code, path, payload):
+        import httpx2
+        from openai import OpenAI
+
+        requests = []
+
+        def fixture(request):
+            requests.append(request)
+            return httpx2.Response(200, json={"id": "local", "model": "gpt-6-astra", **payload})
+
+        namespace = {}
+        with (patch.object(socket.socket, "connect", side_effect=AssertionError("Live network")),
+              httpx2.Client(transport=httpx2.MockTransport(fixture)) as http,
+              patch("openai.OpenAI", return_value=OpenAI(api_key="local", http_client=http,
+                                                         max_retries=0)) as factory,
+              contextlib.redirect_stdout(io.StringIO()) as output):
+            exec(self.setup, namespace)
+            factory.assert_called_once_with()
+            self.assertEqual(requests, [])
+            exec(compile(code, "first_call.py", "exec"), namespace)
+        self.assertEqual([r.url.path for r in requests], [path])
+        self.assertFalse(json.loads(requests[0].content).get("tools"))
         return output.getvalue()
+
+    def test_chat_completions_alternative_sends_only_one_request(self):
+        code = find_python_block("def print_openai_message(")
+        payload = {"object": "chat.completion", "created": 0, "choices": [{
+            "index": 0, "finish_reason": "stop",
+            "message": {"role": "assistant", "content": "سلام دنیا"},
+        }]}
+        self.assertEqual(self.first_call(code, "/v1/chat/completions", payload), "سلام دنیا\n")
+
+    def display(self, status, text, *, refused=False):
+        _, output = message(text, refused=refused)
+        if text is None:
+            output[0]["content"].pop(0)
+        return self.first_call(self.code, "/v1/responses", {
+            "object": "response", "created_at": 0, "status": status, "output": output,
+        })
 
     def test_completed_response_prints_the_answer(self):
         self.assertEqual(self.display("completed", "سلام دنیا"), "سلام دنیا\n")
+
+    def test_refusal_is_reported_even_alongside_text(self):
+        for text in (None, "PARTIAL_ANSWER"):
+            with self.subTest(text=text):
+                output = self.display("completed", text, refused=True)
+                self.assertIn("رد کرد", output)
+                self.assertNotIn("PARTIAL_ANSWER", output)
 
     def test_unfinished_response_never_prints_partial_text(self):
         for status in ("queued", "in_progress", "incomplete", "failed", "cancelled", None):

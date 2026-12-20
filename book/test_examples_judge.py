@@ -19,7 +19,7 @@ from example_source import execute_definitions, find_python_block
 
 def structured_result(parsed):
     raw = SimpleNamespace(response_metadata={"finish_reason": "stop"},
-                          additional_kwargs={}, tool_calls=[])
+                          additional_kwargs={}, tool_calls=[], invalid_tool_calls=[])
     return {"raw": raw, "parsed": parsed, "parsing_error": None}
 
 
@@ -140,23 +140,29 @@ class JudgeExampleTests(unittest.TestCase):
     def test_sdk_completion_status_and_failures_are_reported_separately(self):
         valid = json.dumps({name: {"score": 4, "reason": "Evidence"}
                             for name in ("accuracy", "completeness", "clarity")})
+
+        def choices(finish="stop", content=valid, **extra):
+            return [{"index": 0, "finish_reason": finish,
+                     "message": {"role": "assistant", "content": content, **extra}}]
+
+        invalid_call = {"type": "function", "id": "call_1",
+                        "function": {"name": "unexpected", "arguments": "bad JSON"}}
         cases = [
-            ("stop", valid, None, True),
-            ("length", valid, None, False),
-            ("tool_calls", valid, None, False),
-            ("stop", None, "Refused", False),
-            ("stop", "", None, False),
-            ("stop", "{}", None, False),
+            (choices(), True),
+            (choices("length"), False),
+            (choices("tool_calls"), False),
+            (choices(content=None, refusal="Refused"), False),
+            (choices(content=""), False),
+            (choices(content="{}"), False),
+            ([], False),
+            (choices(tool_calls=[invalid_call]), False),
         ]
-        for finish, content, refusal, ok in cases:
+        for replies, ok in cases:
             def fixture(request):
                 self.assertEqual(request.url.path, "/v1/chat/completions")
                 return httpx2.Response(200, json={
                     "id": "judge", "object": "chat.completion", "created": 0,
-                    "model": "gpt-6-astra", "choices": [{
-                        "index": 0, "finish_reason": finish,
-                        "message": {"role": "assistant", "content": content, "refusal": refusal},
-                    }],
+                    "model": "gpt-6-astra", "choices": replies,
                 })
 
             def chat(**kwargs):
@@ -164,13 +170,14 @@ class JudgeExampleTests(unittest.TestCase):
                                   max_retries=0, **kwargs)
 
             output = StringIO()
-            with (self.subTest(finish=finish, content=content),
+            with (self.subTest(choices=replies),
                   patch("socket.socket.connect", side_effect=AssertionError("network disabled")),
                   httpx2.Client(transport=httpx2.MockTransport(fixture)) as client,
                   patch("langchain_openai.ChatOpenAI", side_effect=chat),
                   redirect_stdout(output)):
                 exec(compile(self.code, "README judge example", "exec"), {})
                 result = output.getvalue()
+                self.assertEqual("accuracy:" in result, ok)
                 self.assertEqual("میانگین کلی:" in result, ok)
                 self.assertEqual("داوری انجام نشد" in result, not ok)
                 self.assertNotIn("پاسخی دریافت نشد", result)
