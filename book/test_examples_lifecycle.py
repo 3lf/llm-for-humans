@@ -10,6 +10,7 @@ import contextlib
 from copy import deepcopy
 import io
 import json
+import re
 import socket
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -17,7 +18,7 @@ from types import SimpleNamespace as NS
 import unittest
 from unittest.mock import Mock, patch
 
-from example_source import execute_definitions, find_python_block
+from example_source import README, execute_definitions, find_python_block
 
 
 def response(text="ANSWER", finish="stop", refusal=None):
@@ -405,6 +406,18 @@ class RealLangChainOutput(unittest.TestCase):
             exec(compile(code, "README", "exec"), namespace)
         self.assertEqual(len(self.requests), len(responses))
         return namespace
+
+    def test_book_sample_keeps_python_order_when_copied(self):
+        source = README.read_text(encoding="utf-8")
+        section = source.split(self.book_code, 1)[1].split("\n---", 1)[0]
+        self.assertIn("**خروجی نمونه**", section)
+        sample = re.search(r'<pre\b[^>]*\sdir="ltr"[^>]*>(.*?)</pre>', section, re.DOTALL)
+        self.assertIsNotNone(sample)
+        self.assertEqual(list(ast.literal_eval(sample[1]).items()), list(self.book.items()))
+        # PDF viewers can reorder keys and commas on lines containing Persian.
+        lines = [line.strip() for line in sample[1].splitlines()]
+        for key in ("title", "author"):
+            self.assertIn(repr(self.book[key]), lines)
 
     def test_book_json_validates_message_before_parsing_and_checks_fields(self):
         valid = json.dumps(self.book)
