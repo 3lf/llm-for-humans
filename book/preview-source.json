@@ -1,8 +1,8 @@
 {
   "source_pdf": "book/dist/llm-for-humans-book.pdf",
-  "source_pdf_sha256": "bcbd9d00a865b94366ee42c46b8c61bec7242d44e2b51896ad8120f261474c1d",
-  "source_commit": "227b2c3027d65f91aed842e56ca37bd75d8fb6f6",
-  "source_readme_sha256": "bc41b56c01063e17afc3ec433884e8fdb185461183360d9b7a2b7614e7de7a51",
+  "source_pdf_sha256": "d5c519d40f043b4ba4d2082851e55f50116ced1202bbf21c8c23d2971e07ec8c",
+  "source_commit": "0f14f5aae03d18b5db6c909c7b1df6c4f27d5735",
+  "source_readme_sha256": "50a7304399abeb62f4facf8e696d58d62fc4526657f93bb4456cb3b577ffa505",
   "selections": [
     {
       "kind": "intro",
@@ -14,7 +14,7 @@
         1607
       ],
       "dpi": 170,
-      "sha256": "e4bd8fe6dcca2718c722d37bc69435f3cfe036d9df2611c895083396e365ab51",
+      "sha256": "499bcc9ea5723a36a98db462a1761f2b4a115c07ea61e32154974df924b0670b",
       "export": "pdftoppm -f PAGE -l PAGE -r 170 -png -singlefile; inspected PNG bytes copied without cropping, drawing or resizing"
     },
     {
@@ -27,11 +27,11 @@
         1607
       ],
       "dpi": 170,
-      "sha256": "a22c0e8f7b7cd433cdbbf9c0f2bd234152fbe2a0b1b0ee6d0eb3688f30ead69f",
+      "sha256": "a16139e3915be2a23b3e6af2e14216b4703e0206f7b3b70dcb02b6ff94547d9e",
       "export": "pdftoppm -f PAGE -l PAGE -r 170 -png -singlefile; inspected PNG bytes copied without cropping, drawing or resizing"
     }
   ],
-  "manual_inspection": "Both pages viewed. Intro is actual preface, concepts is stable embedding/semantic-map explanation. Neither is cover/colophon nor shows CI version, price/free-tier/date-sensitive claims or fixed Persian-token ratio. Text and illustrative diagram fit without clipping.",
-  "publication": "Sample internal pages of currently built text; not a newly published release.",
-  "source_pdf_availability": "Local validation artifact; regenerated with the locked engine and release metadata. The hash identifies the inspected source, not a published release."
+  "manual_inspection": "Physical pages counted from the cover. Both exports show the book text, without release metadata. The introductory page and the semantic map were reviewed at the final layout.",
+  "publication": "Excerpts from the reviewed text. The release link still points to the latest published edition.",
+  "source_pdf_availability": "Local normal edition built with the locked engine, version v1.0.0-ci and release date 2026-08-02. The digest identifies this build."
 }
