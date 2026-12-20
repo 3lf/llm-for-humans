@@ -2362,15 +2362,15 @@ with client.messages.stream(
 - **تکنیک ReAct** معمولاً در سیستم‌هایی پیاده‌سازی می‌شه که مدل به ابزارهای خارجی (مثل موتور جست‌وجو، ماشین حساب، APIهای مختلف) دسترسی داره.
 - توی محصول واقعی، بهتره به جای نمایش «روند فکری»، فقط **نتیجه ابزارها** و **جواب نهایی** (و در صورت نیاز، یک توضیح کوتاه) رو به کاربر نشون بدی.
 
-**مثال واقعی با LangChain (ساختن یه ایجنت ساده با ابزار):**
+**یه ایجنت ساده با LangChain می‌سازیم.** واسه اجرا کلید `OPENAI_API_KEY` لازم داری. ایجنت ممکنه سوالت و نتیجه ابزارهای جمع و ضرب رو چند بار واسه OpenAI بفرسته. هر درخواست می‌تونه هزینه داشته باشه.
 
 ```python
 # pip install "langchain>=1,<2" "langchain-openai>=1.6.3,<2" "langchain-core>=1.7.4,<2"
 from langchain.agents import create_agent
 from langchain_core.tools import tool
 from langchain_openai import ChatOpenAI
+from langgraph.errors import GraphRecursionError
 
-# تعریف دو تا ابزار ساده
 @tool
 def multiply(a: int, b: int) -> int:
     """دو عدد رو در هم ضرب می‌کنه."""
@@ -2381,14 +2381,8 @@ def add(a: int, b: int) -> int:
     """دو عدد رو با هم جمع می‌کنه."""
     return a + b
 
-# ساخت ایجنت (مدل + ابزارها)
 llm = ChatOpenAI(model="gpt-6-astra", output_version="responses/v1")
 agent = create_agent(llm, tools=[multiply, add])
-
-# اجرا - ایجنت خودش تصمیم می‌گیره از کدوم ابزار استفاده کنه
-result = agent.invoke(
-    {"messages": [{"role": "user", "content": "۱۵ ضربدر ۷ چند می‌شه؟ بعد جوابش رو با ۱۰ جمع کن."}]}
-)
 
 def show_result(messages):
     for msg in messages:
@@ -2405,12 +2399,18 @@ def show_result(messages):
         return
     print(f"جواب نهایی: {reply.text}")
 
-show_result(result["messages"])
+question = "۱۵ ضربدر ۷ چند می‌شه؟ بعد جوابش رو با ۱۰ جمع کن."
+try:
+    result = agent.invoke({"messages": [("user", question)]}, config={"recursion_limit": 6})
+except GraphRecursionError:
+    print("به سقف قدم‌ها رسیدیم. محاسبه ناتمام موند.")
+else:
+    show_result(result["messages"])
 ```
 
-خودت هم یه بار حساب کن. ۱۵ ضربدر ۷ می‌شه ۱۰۵. با ۱۰ تا دیگه می‌رسیم به ۱۱۵. اگه ابزارها رو به کار گرفته باشه، کنار اسم هر کدوم وضعیت و نتیجه‌شو می‌بینی. اگه فقط جواب نهایی رو دیدی، یعنی توی این تاریخچه پیام ابزاری ثبت نشده. حالا ۱۰ رو عوض کن و نتیجه رو دوباره چک کن.
+خودت هم یه بار حساب کن. ۱۵ ضربدر ۷ می‌شه ۱۰۵. با ۱۰ تا دیگه می‌رسیم به ۱۱۵. اگه ایجنت از ابزار کمک گرفته باشه، کنار اسمش وضعیت و نتیجه‌ش رو می‌بینی. با `recursion_limit` تعداد قدم‌ها رو محدود کردیم تا اگه مدل هی ابزار خواست، برنامه متوقف بشه. حالا ۱۰ رو عوض کن و جواب رو چک کن.
 
-> 💡 **نکته نسخه‌ها:** دنیای LangChain تند عوض می‌شه! این کد با LangChain نسخه ۱ به بالا کار می‌کنه (تابع `create_agent`). برای مثال‌های GPT-6، بسته `langchain-openai` نسخه `1.6.3` یا بالاتر و `langchain-core` نسخه `1.7.4` یا بالاتر رو هم نصب کن تا فراخوانی ابزار از مسیر Responses API انجام بشه. محتوای جواب ممکنه لیست بلوک‌ها باشه؛ `.text` متن ساده رو جدا می‌کنه. تو آموزش‌های قدیمی‌تر بیشتر تابع `create_react_agent` رو می‌بینی که از `langgraph.prebuilt` میاد و در مسیر بازنشستگیه؛ اگه ارور deprecation دیدی، داک رسمی رو چک کن.
+> 💡 **نکته نسخه‌ها:** اینجا از `create_agent` توی LangChain نسخه ۱ استفاده کردیم. توی آموزش‌های قدیمی‌تر ممکنه `create_react_agent` رو ببینی. واسه فراخوانی ابزارهای GPT-6 از مسیر Responses API، نسخه بسته‌ها رو طبق خط اول کد انتخاب کن. محتوا ممکنه لیستی از بلوک‌ها باشه. با `.text` متن ساده رو می‌گیریم.
 
 ---
 
@@ -2743,17 +2743,16 @@ for data in [
 
 ### مثال عملی: استخراج ساختاریافته با LangChain 🐍
 
-خب، بریم سراغ کد! می‌خوایم با LangChain و Pydantic اسم، سن و مهارت‌های علی رو از توی پیامش دربیاریم.
+علی نوشته «سلام، من علی هستم. ۳۰ سالمه و پایتون و جاوا اسکریپت کار می‌کنم.» اگه بخوای اسم، سن و مهارت‌هاش رو توی یه فرم بنویسی، هر کدوم رو از کجای پیام برمی‌داری؟
 
-برای اینکه این مثال رو اجرا کنی:
-1.  اول پکیج‌ها رو نصب کن.
+اول پکیج‌ها رو نصب کن.
 
 ```bash
 python -m pip install "langchain>=1,<2" \
   "langchain-openai>=1.6.3,<2" "langchain-core>=1.7.4,<2" pydantic
 ```
 
-2.  بعد کلید OpenAI رو توی متغیر محیطی `OPENAI_API_KEY` قرار بده.
+کلید OpenAI رو توی متغیر محیطی `OPENAI_API_KEY` بذار. این کد متن معرفی علی رو به OpenAI می‌فرسته و ممکنه هزینه داشته باشه. واسه تمرین از همین پیام ساختگی استفاده کن.
 
 ```python
 from typing import Optional
@@ -2815,24 +2814,25 @@ print(f"مهارت‌ها: {response.skills}") # خروجی: مثلاً ['پای
 
 </div>
 
-خب، بریم سراغ کد! سه تا شهر و دماشون رو توی یه جدول کوچیک گذاشتیم. تابع هواشناسی این جدول رو می‌خونه. دماها **ساختگی‌ان**، ولی فرستادن پیام به مدل کلید API می‌خواد و ممکنه هزینه داشته باشه.
+از مدل پرسیدی «هوای تهران چطوره؟» از کجا بفهمی دمایی که گفته از جدول خودمونه؟ بیا ردش رو توی خروجی ابزار پیدا کنیم. با `@tool` تابع هواشناسی رو به ابزار تبدیل می‌کنیم.
 
-موقع خوندن کد به `@tool` دقت کن. با همین یه خط، تابع هواشناسی رو به ابزاری تبدیل می‌کنیم که می‌تونیم به مدل معرفی کنیم.
+دماها **ساختگی‌ان**. واسه اجرا کلید `OPENAI_API_KEY` لازم داری. سوالت رو به OpenAI می‌فرستیم. اگه ابزار اجرا بشه، نتیجه‌ش رو هم می‌فرستیم. هر درخواست ممکنه هزینه داشته باشه.
 
 ```python
 from langchain_openai import ChatOpenAI
 from langchain_core.tools import tool
 from langchain_core.messages import HumanMessage, ToolMessage
 
-# ۱. تعریف ابزار (Tool) - اینجا یه تابع ساده آب‌وهوا می‌سازیم
+# ۱. تعریف جدول و ابزار هواشناسی
+weather_data = {
+    "تهران": "آفتابی، ۲۸ درجه",
+    "اصفهان": "ابری، ۲۲ درجه",
+    "شیراز": "بارانی، ۱۸ درجه",
+}
+
 @tool
 def get_weather(city: str) -> str:
     """آب‌وهوای نمونه رو با نام فارسی شهر پیدا می‌کنه."""
-    weather_data = {
-        "تهران": "آفتابی، ۲۸ درجه",
-        "اصفهان": "ابری، ۲۲ درجه",
-        "شیراز": "بارانی، ۱۸ درجه",
-    }
     return weather_data.get(city, f"اطلاعات آب‌وهوا برای {city} موجود نیست")
 
 # ۲. معرفی ابزار به مدل
@@ -2848,7 +2848,9 @@ def ask_model(model, messages):
     return reply
 
 # ۳. مدل خودش تصمیم می‌گیره ابزار لازمه یا نه
-messages = [HumanMessage(content="طبق داده نمونه، هوای تهران چطوره؟")]
+city = "تهران"
+confirmed = None
+messages = [HumanMessage(content=f"طبق داده نمونه، هوای {city} چطوره؟")]
 reply = ask_model(llm_with_tools, messages)
 if reply.tool_calls:
     messages.append(reply)
@@ -2857,7 +2859,10 @@ if reply.tool_calls:
         if call["name"] != get_weather.name:
             raise ValueError("این ابزار رو نمی‌شناسیم.")
         result = get_weather.invoke(call["args"])
-        print(f"نتیجه ابزار: {result}")
+        requested = call["args"]["city"]
+        print(f"نتیجه ابزار برای {requested}: {result}")
+        if requested == city and result == weather_data.get(city):
+            confirmed = result
         messages.append(ToolMessage(content=result, tool_call_id=call["id"]))
     # ۵. همه نتیجه‌ها رو با شناسه خودشون به مدل برمی‌گردونیم
     reply = ask_model(llm_for_answer, messages)
@@ -2866,11 +2871,13 @@ if reply.tool_calls:
     print("جواب ناتمام موند. مدل دوباره ابزار می‌خواد.")
 elif not reply.text.strip():
     raise ValueError("مدل جواب متنی نداد.")
+elif confirmed is None:
+    print(f"از ابزار داده‌ای برای {city} نگرفتیم.")
 else:
-    print(f"جواب نهایی: {reply.text}")
+    print(f"جواب نهایی طبق جدول برای {city}: {confirmed}")
 ```
 
-اگه مدل از ابزار کمک گرفته باشه، باید «نتیجه ابزار» و دمای ۲۸ درجه رو ببینی. بعد از فرستادن نتیجه، با `tool_choice="none"` فقط جواب متنی می‌خوایم. اگه از همون اول هیچ پیامی از ابزار ندیدی، نمی‌تونی مطمئن باشی دما رو از جدول ما گرفته. بیا این بار نوبت اول رو تغییر بدیم.
+یه نگاه به اسم شهر کنار «نتیجه ابزار» بنداز. تهرانه یا شیراز؟ حتی دمای درست شیراز هم به درد سوال ما نمی‌خوره. فقط اگه ابزار واسه تهران جواب داده باشه، «آفتابی، ۲۸ درجه» رو از جدول نشون می‌دیم. با `tool_choice="none"` توی نوبت دوم فقط متن می‌خوایم. حالا بیا نوبت اول رو عوض کنیم.
 
 > 💡 اگه مدل دوباره ابزار بخواد، فعلاً همین‌جا می‌ایستیم. تو فصل [ایجنت‌های هوش مصنوعی](#ایجنت‌های-هوش-مصنوعی-ai-agents-) می‌بینیم چطور می‌تونیم کار رو ادامه بدیم و کِی باید متوقف بشیم.
 
@@ -3217,15 +3224,20 @@ weather_only = llm.bind_tools([get_weather], tool_choice="get_weather")
 
 ### یه مثال عملی Agent با LangChain 🐍
 
-خب، بریم سراغ کد! واسه تبدیل دلار به تومان، به ایجنت دو تا ابزار می‌دیم. یکی نرخ رو از جدول **فرضی** می‌خونه و اون یکی ضرب می‌کنه.
+واسه تبدیل دلار به تومان دو تا ابزار داریم. یکی نرخ رو از جدول **فرضی** می‌خونه و اون یکی ضرب می‌کنه. از کجا بفهمیم ایجنت واقعاً نرخ دلار رو گرفته؟ با شناسه هر درخواست، نتیجه‌ش رو پیدا می‌کنیم.
+
+واسه اجرا کلید `OPENAI_API_KEY` لازم داری. ایجنت ممکنه سوالت و نتیجه ابزارها رو چند بار به OpenAI بفرسته. هر درخواست می‌تونه هزینه داشته باشه.
 
 ```python
 # pip install "langchain>=1,<2" "langchain-openai>=1.6.3,<2" "langchain-core>=1.7.4,<2"
 from langchain.agents import create_agent
 from langchain_core.tools import tool
 from langchain_openai import ChatOpenAI
+from langgraph.errors import GraphRecursionError
 
-# ۱. تعریف ابزارها (Tools)
+amount, currency = 150, "USD"
+rates = {"USD": 68500, "EUR": 74200, "GBP": 86800}
+
 @tool
 def multiply(a: int, b: int) -> int:
     """دو عدد رو در هم ضرب می‌کنه."""
@@ -3234,42 +3246,53 @@ def multiply(a: int, b: int) -> int:
 @tool
 def get_exchange_rate(currency: str) -> int | str:
     """نرخ هر واحد ارز رو به تومان برمی‌گردونه (نمونه آموزشی)"""
-    rates = {"USD": 68500, "EUR": 74200, "GBP": 86800}
     return rates.get(currency.upper(), "ارز پیدا نشد")
 
-# ۲. ساخت Agent (مدل + ابزارها)
 llm = ChatOpenAI(model="gpt-6-astra", output_version="responses/v1")
 agent = create_agent(llm, tools=[multiply, get_exchange_rate])
 
-# ۳. اجرا!
-result = agent.invoke(
-    {"messages": [{"role": "user", "content": "اگه ۱۵۰ دلار داشته باشم، معادل چند تومانه؟"}]}
-)
-
 def show_result(messages):
+    pending = {}
+    rate = None
     for msg in messages:
+        if msg.type == "ai":
+            for call in msg.tool_calls:
+                pending[call["id"]] = call
         if msg.type == "tool":
             print(msg.name, msg.status, msg.text)
-            if msg.status != "success":
-                print("ابزار خطا داد. نتیجه رو بررسی کن.")
+            call = pending.pop(msg.tool_call_id, None)
+            if msg.status != "success" or not call or call["name"] != msg.name:
+                print("ابزار خطا داد یا نتیجه به درخواستش نمی‌خوره.")
                 return
-            if msg.name == "get_exchange_rate" and not msg.text.strip().isdecimal():
-                print("واسه این ارز نرخی نداریم.")
-                return
+            if msg.name == "get_exchange_rate":
+                rate = rates.get(currency)
+                if (call["args"]["currency"].upper() != currency
+                        or rate is None or msg.text != str(rate)):
+                    print("نرخ این ارز تأیید نشد.")
+                    return
     reply = messages[-1]
     if (reply.type != "ai" or reply.response_metadata.get("status") != "completed"
             or reply.tool_calls or reply.invalid_tool_calls or not reply.text.strip()
             or any(b["type"] == "refusal" for b in reply.content)):
         print("جواب متنی کامل نگرفتیم.")
         return
-    print(f"جواب نهایی: {reply.text}")
+    if rate is None or pending:
+        print("نرخ تأیید نشد یا نتیجه یه ابزار رو نگرفتیم.")
+        return
+    print(f"جواب نهایی: {amount * rate:,} تومان")
 
-show_result(result["messages"])
+question = f"طبق جدول نمونه، {amount} {currency} چند تومانه؟"
+try:
+    result = agent.invoke({"messages": [("user", question)]}, config={"recursion_limit": 6})
+except GraphRecursionError:
+    print("به سقف قدم‌ها رسیدیم. تبدیل ناتمام موند.")
+else:
+    show_result(result["messages"])
 ```
 
-با نرخ فرضی جدول، ۱۵۰ دلار می‌شه ۱۰٬۲۷۵٬۰۰۰ تومان. حالا دلار رو به ین تغییر بده. اگه ابزار رو صدا بزنه، می‌بینی کنارش نوشته `success` ولی به‌جای عدد نوشته «ارز پیدا نشد». ابزار اجرا شده، ولی نرخی برای ین توی جدول نداریم. واسه همین قبل از نشون دادن جواب، خودِ نرخ رو هم چک کردیم.
+اسم ابزار، وضعیت اجرا و نتیجه‌ش رو کنار هم می‌بینی. اگه نرخ دلار رو از جدول گرفته باشیم، خودمون ۱۵۰ رو در ۶۸٬۵۰۰ ضرب می‌کنیم و به ۱۰٬۲۷۵٬۰۰۰ تومان می‌رسیم. حالا `USD` رو به `JPY` (ین) تغییر بده. اگه ابزار واسه ین اجرا بشه، چرا کنار `success` نوشته «ارز پیدا نشد»؟ ابزار کارش رو کرده، ولی توی جدول نرخی برای ین نداریم.
 
-> ⚠️ **نکته امنیتی:** ورودی ابزار رو مدل می‌سازه و مدل رو می‌شه با یه متن مخرب فریب داد؛ پس هر کاری که ابزار اجازه بده، از دست مدل هم برمیاد. برای همین به‌جای یه ماشین‌حساب همه‌کاره با `eval`، که هر کد پایتونی رو اجرا می‌کنه، ابزاری گذاشتیم که فقط دو عدد صحیح می‌گیره و در هم ضربشون می‌کنه. ابزارهات رو تا جای ممکن محدود بساز. (تو فصل امنیت هم بهش می‌رسیم: خروجی مدل رو بدون بررسی اجرا نکن!)
+> ⚠️ **نکته امنیتی:** مدل رو می‌شه با یه متن مخرب فریب داد. پس دسترسی ابزار رو محدود کن. اینجا واسه ضرب فقط دو عدد صحیح می‌گیریم. اگه خروجی مدل رو به `eval` بدی، ممکنه کد مخرب روی سیستم تو اجرا بشه.
 
 ### فریم‌ورک‌های ساخت Agent 🧰
 

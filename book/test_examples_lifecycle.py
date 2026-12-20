@@ -367,6 +367,12 @@ def weather_call(city="تهران", call_id="a", name="get_weather"):
 class RealLangChainOutput(unittest.TestCase):
     book_code = find_python_block('response_format={"type": "json_object"}')
     weather_code = find_python_block("def get_weather(city: str)")
+    math_code = find_python_block("tools=[multiply, add]")
+    currency_code = find_python_block("def get_exchange_rate(currency: str)")
+    raw_response = (
+        "from langchain_openai import ChatOpenAI\n"
+        'reply = ChatOpenAI(model="gpt-6-astra", output_version="responses/v1").invoke("نمونه")'
+    )
     book = {"title": "بوف کور", "author": "صادق هدایت", "year": 1315}
 
     def run_example(self, code, *responses):
@@ -383,7 +389,7 @@ class RealLangChainOutput(unittest.TestCase):
             self.assertLessEqual(len(self.requests), len(responses))
             status, output = responses[len(self.requests) - 1]
             return httpx.Response(200, json={
-                "id": "resp_local", "object": "response", "created_at": 0,
+                "id": f"resp_{len(self.requests)}", "object": "response", "created_at": 0,
                 "status": status, "model": "gpt-6-astra", "output": output,
             })
 
@@ -424,13 +430,41 @@ class RealLangChainOutput(unittest.TestCase):
                 code = self.weather_code.replace('tool_choice="auto"', f'tool_choice="{choice}"')
                 self.run_example(code, ("completed", [weather_call()]), message("۲۸ درجه"))
                 self.assertEqual([r["tool_choice"] for r in self.requests], [choice, "none"])
-                self.assertIn("جواب نهایی: ۲۸ درجه", self.stdout.getvalue())
+                self.assertIn("جواب نهایی طبق جدول برای تهران: آفتابی، ۲۸ درجه", self.stdout.getvalue())
 
-    def test_weather_only_complete_text_can_be_final_with_or_without_a_tool(self):
+    def test_weather_requires_a_result_for_the_requested_city(self):
+        for calls in [[], [weather_call("رشت")], [weather_call("شیراز")]]:
+            with self.subTest(calls=calls):
+                first = [("completed", calls)] if calls else []
+                self.run_example(self.weather_code, *first, message("تهران ۱۱ درجه است"))
+                output = self.stdout.getvalue()
+                self.assertNotIn("۱۱ درجه", output)
+                self.assertNotIn("جواب نهایی", output)
+                self.assertIn("برای تهران نگرفتیم", output)
+                if calls:
+                    city = json.loads(calls[0]["arguments"])["city"]
+                    self.assertIn(f"نتیجه ابزار برای {city}", output)
+
+    def test_weather_does_not_confirm_a_missing_row_even_for_the_right_city(self):
+        code = self.weather_code.replace('city = "تهران"', 'city = "رشت"')
+        self.run_example(code, ("completed", [weather_call("رشت")]), message("رشت ۱۱ درجه است"))
+        self.assertIn("رشت", self.requests[0]["input"][0]["content"])
+        self.assertNotIn("جواب نهایی", self.stdout.getvalue())
+        self.assertIn("برای رشت نگرفتیم", self.stdout.getvalue())
+
+    def test_weather_uses_the_matching_row_even_if_the_model_disagrees(self):
+        calls = [weather_call(), weather_call("شیراز", "b")]
+        for temperature in ("۲۸", "۳۱"):
+            with self.subTest(temperature=temperature):
+                code = self.weather_code.replace("آفتابی، ۲۸ درجه", f"آفتابی، {temperature} درجه")
+                self.run_example(code, ("completed", calls), message("تهران ۱۱ درجه است"))
+                output = self.stdout.getvalue()
+                self.assertNotIn("۱۱ درجه", output)
+                self.assertIn(f"جواب نهایی طبق جدول برای تهران: آفتابی، {temperature} درجه", output)
+
+    def test_weather_rejects_incomplete_text_with_or_without_tools(self):
         for first in [(), (("completed", [weather_call()]),)]:
             with self.subTest(tool=bool(first)):
-                self.run_example(self.weather_code, *first, message("آفتابی"))
-                self.assertIn("جواب نهایی: آفتابی", self.stdout.getvalue())
                 for reply in [message("  "), message("متن", status="incomplete"),
                               message("متن", refused=True)]:
                     with self.subTest(reply=reply), self.assertRaises(ValueError):
@@ -458,54 +492,116 @@ class RealLangChainOutput(unittest.TestCase):
                 self.assertEqual(len(self.requests), 1)
                 self.assertNotIn("نتیجه ابزار", self.stdout.getvalue())
 
-    def test_unknown_currency_is_not_a_rate_even_when_the_tool_succeeds(self):
-        from langchain_core.messages import ToolMessage
-        from langchain_core.tools import tool
+    def run_agent(self, code, reply=None):
+        """Stub only the graph runner. Use the README tools and real LangChain messages."""
+        class GraphRecursionError(Exception):
+            pass
 
-        code = find_python_block("def get_exchange_rate(currency: str)")
-        ns = execute_definitions(code, ["get_exchange_rate", "show_result"], {"tool": tool})
-        reply = self.run_example(self.weather_code, message("نمونه"))["reply"]
-        for currency, valid in [("USD", True), ("JPY", False)]:
-            rate = ns["get_exchange_rate"].invoke({"currency": currency})
-            result = ToolMessage(name="get_exchange_rate", content=str(rate),
-                                 tool_call_id="rate", status="success")
-            with self.subTest(currency=currency), contextlib.redirect_stdout(io.StringIO()) as out:
-                ns["show_result"]([result, reply])
-                self.assertEqual("جواب نهایی" in out.getvalue(), valid)
-                self.assertEqual("نرخی نداریم" in out.getvalue(), not valid)
+        invoke = Mock(return_value={"messages": [reply]})
+        if reply is None:
+            invoke.side_effect = GraphRecursionError
+        modules = {
+            "langchain.agents": NS(create_agent=Mock(return_value=NS(invoke=invoke))),
+            "langgraph.errors": NS(GraphRecursionError=GraphRecursionError),
+        }
+        with patch.dict("sys.modules", modules):
+            ns = self.run_example(code)
+        invoke.assert_called_once()
+        self.assertEqual(invoke.call_args.kwargs["config"]["recursion_limit"], 6)
+        return ns
 
-    def test_agents_distinguish_tool_status_from_a_complete_text_reply(self):
-        from langchain_core.messages import ToolMessage
+    def test_both_agents_report_an_unfinished_run_at_the_step_limit(self):
+        for code in (self.math_code, self.currency_code):
+            with self.subTest(code=code[:100]):
+                self.run_agent(code)
+                self.assertIn("ناتمام", self.stdout.getvalue())
+                self.assertNotIn("جواب نهایی", self.stdout.getvalue())
 
+    def tool_turn(self, ns, **calls):
+        from langchain_core.messages import AIMessage
+
+        request = AIMessage(content="", tool_calls=[
+            {"id": str(i), "name": name, "args": args}
+            for i, (name, args) in enumerate(calls.items())
+        ])
+        results = [ns[c["name"]].invoke(c) for c in reversed(request.tool_calls)]
+        return [request, *results]
+
+    def display_agent(self, ns, history):
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            ns["show_result"](history)
+        return out.getvalue()
+
+    def test_conversion_uses_the_matching_rate_and_local_product(self):
+        reply = self.run_example(self.raw_response, message("۷۵ هزار تومان"))["reply"]
+        for amount, rate in [(150, 68500), (150, 70000), (2, 68500)]:
+            with self.subTest(amount=amount, rate=rate):
+                code = self.currency_code.replace('"USD": 68500', f'"USD": {rate}')
+                code = code.replace('150, "USD"', f'{amount}, "USD"')
+                ns = self.run_agent(code, reply)
+                self.assertIn(f"{amount} USD", ns["question"])
+                turn = self.tool_turn(ns, get_exchange_rate={"currency": "usd"},
+                                      multiply={"a": 150, "b": 500})
+                output = self.display_agent(ns, [*turn, reply])
+                self.assertIn(f"جواب نهایی: {amount * rate:,} تومان", output)
+                self.assertNotIn(reply.text, output)
+
+    def test_conversion_rejects_missing_wrong_or_unmatched_rate(self):
+        reply = self.run_example(self.raw_response, message("۷۵ هزار تومان"))["reply"]
+        ns = self.run_agent(self.currency_code, reply)
+        self.assertNotIn("جواب نهایی", self.stdout.getvalue())
+        request, rate = self.tool_turn(ns, get_exchange_rate={"currency": "USD"})
+        euros, euro_rate = self.tool_turn(ns, get_exchange_rate={"currency": "EUR"})
+        for turn in [
+            self.tool_turn(ns, multiply={"a": 150, "b": 68500}),
+            [euros, euro_rate], [euros, rate],
+            [request], [rate], [request, rate.model_copy(update={"content": "75000"})],
+            [request, rate.model_copy(update={"tool_call_id": "other"})],
+            [request, rate.model_copy(update={"name": "multiply"})],
+        ]:
+            with self.subTest(turn=turn):
+                self.assertNotIn("جواب نهایی", self.display_agent(ns, [*turn, reply]))
+
+    def test_yen_has_no_rate_even_when_the_tool_succeeds_or_returns_dollars(self):
+        reply = self.run_example(self.raw_response, message("۷۵ هزار تومان"))["reply"]
+        ns = self.run_agent(self.currency_code.replace('150, "USD"', '150, "JPY"'), reply)
+        self.assertIn("150 JPY", ns["question"])
+        for code in ("JPY", "USD"):
+            with self.subTest(code=code):
+                turn = self.tool_turn(ns, get_exchange_rate={"currency": code})
+                output = self.display_agent(ns, [*turn, reply])
+                self.assertIn("get_exchange_rate success", output)
+                if code == "JPY":
+                    self.assertIn("ارز پیدا نشد", output)
+                self.assertNotIn("جواب نهایی", output)
+
+    def test_agents_require_successful_tools_and_a_complete_text_reply(self):
         text = "متن فارسی با نیم‌فاصله"
-        reply = self.run_example(self.weather_code, message(text))["reply"]
+        reply = self.run_example(self.raw_response, message(text))["reply"]
         self.assertIsInstance(reply.content, list)
-        failed = ToolMessage(name="multiply", content="bad input", tool_call_id="a", status="error")
-        success = ToolMessage(name="multiply", content="105", tool_call_id="b")
-        raw_response = (
-            "from langchain_openai import ChatOpenAI\n"
-            'reply = ChatOpenAI(model="gpt-6-astra", output_version="responses/v1").invoke("نمونه")'
-        )
         invalid = [
-            self.run_example(raw_response, reply_data)["reply"]
-            for reply_data in [message("partial", status="incomplete"), message("refused", refused=True),
-                               message(" "), ("completed", [weather_call()])]
+            self.run_example(self.raw_response, data)["reply"]
+            for data in [message("partial", status="incomplete"), message("refused", refused=True),
+                         message(" "), ("completed", [weather_call()])]
         ]
-        for marker in ["tools=[multiply, add]", "def get_exchange_rate(currency: str)"]:
-            code = find_python_block(marker)
-            namespace = execute_definitions(code, ["show_result"], {})
-            for history in ([reply], [success, reply]):
-                with self.subTest(marker=marker), contextlib.redirect_stdout(io.StringIO()) as out:
-                    namespace["show_result"](history)
-                    self.assertIn(f"جواب نهایی: {text}", out.getvalue())
-                    self.assertNotIn("{'type':", out.getvalue())
-                    if len(history) == 2:
-                        self.assertIn("multiply success 105", out.getvalue())
-            for history in [[failed, reply], [success], *[[item] for item in invalid]]:
-                with self.subTest(marker=marker, history=history), contextlib.redirect_stdout(io.StringIO()) as out:
-                    namespace["show_result"](history)
-                    self.assertNotIn("جواب نهایی", out.getvalue())
-                    self.assertTrue(out.getvalue().strip())
+        for code in (self.math_code, self.currency_code):
+            ns = self.run_agent(code, reply)
+            if code == self.math_code:
+                self.assertIn(f"جواب نهایی: {text}", self.stdout.getvalue())
+                turn = self.tool_turn(ns, multiply={"a": 15, "b": 7})
+                output = self.display_agent(ns, [*turn, reply])
+                self.assertIn(f"جواب نهایی: {text}", output)
+                self.assertNotIn("{'type':", output)
+                self.assertIn("multiply success 105", output)
+            else:
+                turn = self.tool_turn(ns, get_exchange_rate={"currency": "USD"})
+                self.assertIn("جواب نهایی: 10,275,000 تومان", self.display_agent(ns, [*turn, reply]))
+            failed = turn[-1].model_copy(update={"status": "error"})
+            for history in [[turn[0], failed, reply], turn, *[[*turn, item] for item in invalid]]:
+                with self.subTest(history=history):
+                    output = self.display_agent(ns, history)
+                    self.assertNotIn("جواب نهایی", output)
+                    self.assertTrue(output.strip())
 
 
 class AdditionalExamples(unittest.TestCase):
