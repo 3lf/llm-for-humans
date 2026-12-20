@@ -1,1 +1,6 @@
 *.log
+/.venv/
+/book/__pycache__/
+/book/content-inventory.candidate.json
+/book/dist/
+/book/node_modules
