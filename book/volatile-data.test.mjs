@@ -4,7 +4,9 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { MODEL_TABLE_HEADER, snapshotRows } from './source-contracts.mjs';
 import {
+  CONTEXT_TABLE_HEADER,
   extractContextWindowCells,
   fullCalendarMonthsBetween,
   readerVisibleSnapshotLabel,
@@ -47,15 +49,34 @@ test('a row date may be today but not tomorrow, even if both dates agree', () =>
   assert.doesNotThrow(() => validateVolatileData(juneSnapshot, new Date('2026-06-25T00:00:00Z')));
 });
 
-test('the README marker agrees with all six reader-visible snapshot dates', () => {
-  const [, yearText, monthText] = readme.match(/<!-- volatile-data-reviewed: (\d{4})-(\d{2}) -->/u);
-  const reviewedMonth = { year: Number(yearText), month: Number(monthText) };
-  const twoMonthsLater = new Date(Date.UTC(reviewedMonth.year, reviewedMonth.month + 1, 1));
-  assert.deepEqual(validateVolatileData(readme, twoMonthsLater), {
-    reviewedMonth,
+test('a December Neon update can leave the October snapshot unchanged', () => {
+  const october = juneSnapshot.replace('2026-06', '2026-10')
+    .replaceAll('خرداد ۱۴۰۵ (ژوئن ۲۰۲۶)', 'مهر ۱۴۰۵ (اکتبر ۲۰۲۶)');
+  const check = (source) => validateVolatileData(source, new Date('2026-12-19T00:00:00Z'));
+  const today = october.replaceAll('۴ تیر', '۲۸ آذر');
+  assert.deepEqual(check(today), {
+    reviewedMonth: { year: 2026, month: 10 },
     ageInMonths: 2,
+    expectedLabel: 'مهر ۱۴۰۵ (اکتبر ۲۰۲۶)',
+  });
+  assert.throws(() => check(today.replaceAll('۲۸ آذر', '۲۹ آذر')), /Neon.*future/u);
+  assert.throws(() => check(today.replace('۲۸ آذر', '۲۷ آذر')), /review dates differ/u);
+});
+
+function checkReadmeTables(source) {
+  const [, yearText, monthText] = source.match(/<!-- volatile-data-reviewed: (\d{4})-(\d{2}) -->/u);
+  const reviewedMonth = { year: Number(yearText), month: Number(monthText) };
+  // Neon can be reviewed on any day the snapshot is valid. The CLI checks today's date.
+  const lastValidDay = new Date(Date.UTC(reviewedMonth.year, reviewedMonth.month + 4, 0));
+  assert.deepEqual(validateVolatileData(source, lastValidDay), {
+    reviewedMonth,
+    ageInMonths: 4,
     expectedLabel: readerVisibleSnapshotLabel(reviewedMonth),
   });
+}
+
+test('the README marker agrees with all six reader-visible snapshot dates', () => {
+  checkReadmeTables(readme);
 });
 
 test('four calendar months old is still accepted', () => {
@@ -156,6 +177,26 @@ test('context-window cells are extracted from the snapshot table', () => {
     '262K توکن',
   ].sort());
 });
+
+for (const name of ['مدل DeepSeek V4 Pro', 'مدل Qwen3.8-27B']) {
+  test(`both README tables name ${name} and reject a one-sided window change`, () => {
+    const row = (header) => {
+      const matches = snapshotRows(readme, header).filter(([model]) => model === name);
+      assert.equal(matches.length, 1, `Expected one ${name} row in ${header}`);
+      return matches[0];
+    };
+    const summary = row(CONTEXT_TABLE_HEADER);
+    const details = row(MODEL_TABLE_HEADER);
+    assert.equal(summary[1], `${details[3]} توکن`);
+    const changed = details[3] === '1M' ? '262K' : '1M';
+    for (const cells of [summary, details]) {
+      const original = cells.join(' | ');
+      const mismatch = readme.replace(original, original.replace(details[3], changed));
+      assert.throws(() => checkReadmeTables(mismatch), (error) =>
+        error.message.includes(`Context window mismatch for ${name}`));
+    }
+  });
+}
 
 test('the two tables agree for matching models, including both names on a shared row', () => {
   const check = (source) => validateVolatileData(source, new Date('2026-08-24T00:00:00Z'));

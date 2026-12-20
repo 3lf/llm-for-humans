@@ -18,7 +18,7 @@ const SNAPSHOT_LABEL_PATTERN = new RegExp(
   `(?:${PERSIAN_MONTHS.join('|')}) [۰-۹]{4} \\((?:${GREGORIAN_MONTHS.join('|')}) [۰-۹]{4}\\)`,
   'gu',
 );
-const CONTEXT_TABLE_HEADER = '| مدل | پنجره کانتکست |';
+export const CONTEXT_TABLE_HEADER = '| مدل | پنجره کانتکست |';
 const PRICE_TABLE_HEADER = '| مدل | ورودی (هر 1M توکن) | خروجی (هر 1M توکن) |';
 const ROW_DATE = new RegExp(`(?<![۰-۹])([۰-۹]{1,2}) (${PERSIAN_MONTHS.join('|')}) ([۰-۹]{4})(?![۰-۹])`, 'gu');
 const CONTEXT_QUALIFIER_PATTERN = /(?:^|\s)(?:حدود|تا)(?:\s|$)/u;
