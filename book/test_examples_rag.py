@@ -75,10 +75,12 @@ def source_namespace(code, state, *, response_errors=(), retrieval_error=None, r
             })
         message = {"role": "assistant", "content": "Local fake answer", **next(pending_replies, {})}
         finish_reason = message.pop("finish_reason", "stop")
+        choices = [{"index": 0, "finish_reason": finish_reason, "message": message}]
+        if message.pop("empty_choices", False):
+            choices = []
         return httpx2.Response(200, json={
             "id": "chatcmpl_local", "object": "chat.completion", "created": 0,
-            "model": "gpt-6-luna", "choices": [{"index": 0, "finish_reason": finish_reason,
-                "message": message}],
+            "model": "gpt-6-luna", "choices": choices,
             "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2},
         })
 
@@ -282,7 +284,8 @@ class RAGExamplesTests(unittest.TestCase):
                 self.assertEqual(ns["results"], dict(zip(QUESTIONS, expected, strict=True)))
 
     def test_incomplete_middle_answer_is_unscored_and_next_question_runs(self):
-        for middle in ({"finish_reason": "length", "content": "Partial"}, {"content": "  "}):
+        for middle in ({"finish_reason": "length", "content": "Partial"}, {"content": "  "},
+                       {"empty_choices": True}):
             with self.subTest(middle=middle), patch("builtins.print") as output:
                 replies = [{"content": HOURS[0]}, middle, {"content": "توی راهنما چیزی درباره‌ش پیدا نکردم."}]
                 ns, observed = self.build(replies=replies)
