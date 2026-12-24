@@ -12,6 +12,7 @@ const source = read('../README.md').toString();
 // and unrelated edits in other chapters don't require new screenshots.
 test('README previews, page numbers and documented export commands agree', () => {
   assert.deepEqual(preview.selections.map(({ kind }) => kind), ['intro', 'cover', 'concepts']);
+  assert.match(preview.source_commit, /^[0-9a-f]{40}$/u, 'Record the commit of the build that the pictures come from.');
   for (const image of preview.selections) {
     const { physical_pdf_page: page, dpi, kind, path } = image;
     assert.equal(path, `images/book-preview-${kind}.png`);

@@ -1,8 +1,8 @@
 {
   "source_pdf": "book/dist/llm-for-humans-book.pdf",
-  "source_pdf_sha256": "d5c519d40f043b4ba4d2082851e55f50116ced1202bbf21c8c23d2971e07ec8c",
-  "source_commit": "0f14f5aae03d18b5db6c909c7b1df6c4f27d5735",
-  "source_readme_sha256": "50a7304399abeb62f4facf8e696d58d62fc4526657f93bb4456cb3b577ffa505",
+  "source_pdf_sha256": "ffceeb14e8339fdaadf7bf29879305dfc1f41febd937371bd8656be6f72f675e",
+  "source_commit": "cefcca94336401e075286a79c44765c0c49757f3",
+  "source_readme_sha256": "c1c6fee9e525b20b36cbfeee2779485a5e2d38e431d824cd4ba6b5c4752c5d07",
   "selections": [
     {
       "kind": "intro",
@@ -14,24 +14,37 @@
         1607
       ],
       "dpi": 170,
-      "sha256": "499bcc9ea5723a36a98db462a1761f2b4a115c07ea61e32154974df924b0670b",
-      "export": "pdftoppm -f PAGE -l PAGE -r 170 -png -singlefile; inspected PNG bytes copied without cropping, drawing or resizing"
+      "sha256": "4495bbfbce4a416579321139a1cdce4b6c2f5589ec8db8f2cc6d3c7262ac74d7",
+      "export": "Page rendered with MuPDF 2.3 at 170 dpi; PNG bytes copied without cropping, drawing or resizing. The pdftoppm command in book/README.md shows the same page."
+    },
+    {
+      "kind": "cover",
+      "physical_pdf_page": 1,
+      "printed_page_number": 0,
+      "path": "images/book-preview-cover.png",
+      "dimensions": [
+        1138,
+        1607
+      ],
+      "dpi": 170,
+      "sha256": "061e313f191be6c3ed97cdd62a701f3f33b92e324ff9f7e446a4ef5a44d158bc",
+      "export": "Page rendered with MuPDF 2.3 at 170 dpi; PNG bytes copied without cropping, drawing or resizing. The pdftoppm command in book/README.md shows the same page."
     },
     {
       "kind": "concepts",
-      "physical_pdf_page": 14,
-      "printed_page_number": 13,
+      "physical_pdf_page": 15,
+      "printed_page_number": 14,
       "path": "images/book-preview-concepts.png",
       "dimensions": [
         1138,
         1607
       ],
       "dpi": 170,
-      "sha256": "a16139e3915be2a23b3e6af2e14216b4703e0206f7b3b70dcb02b6ff94547d9e",
-      "export": "pdftoppm -f PAGE -l PAGE -r 170 -png -singlefile; inspected PNG bytes copied without cropping, drawing or resizing"
+      "sha256": "3570d240cb1b4920f0182b9d916cd5c3cbf38719e9fe1819fcf90074954c34bd",
+      "export": "Page rendered with MuPDF 2.3 at 170 dpi; PNG bytes copied without cropping, drawing or resizing. The pdftoppm command in book/README.md shows the same page."
     }
   ],
-  "manual_inspection": "Physical pages counted from the cover. Both exports show the book text, without release metadata. The introductory page and the semantic map were reviewed at the final layout.",
+  "manual_inspection": "Physical pages counted from the cover. The introductory page and the semantic map show the book text, without release metadata. The cover shows the date of this build. All three pages were reviewed at the final layout.",
   "publication": "Excerpts from the reviewed text. The release link still points to the latest published edition.",
-  "source_pdf_availability": "Local normal edition built with the locked engine, version v1.0.0-ci and release date 2026-08-02. The digest identifies this build."
+  "source_pdf_availability": "Local normal edition built with the locked engine, version v1.2.0-rc.1 and release date 2026-12-25. The digest identifies this build, not a published release."
 }
