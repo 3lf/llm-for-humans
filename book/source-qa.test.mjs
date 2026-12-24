@@ -337,7 +337,7 @@ test('current README keeps the rendered heading and internal-link baseline', () 
   const source = readFileSync(join(import.meta.dirname, '..', 'README.md'), 'utf8');
   const result = validateInternalAnchors(source);
   assert.equal(result.headings.length, 362);
-  assert.equal(result.links.length, 214);
+  assert.equal(result.links.length, 215);
   assert.deepEqual(result.mismatches, []);
 });
 
@@ -378,6 +378,8 @@ test('every renamed or consolidated section keeps its previous GitHub destinatio
     '۵-مقایسه-گزینه‌های-رایگان-یه-نگاه-کلی-',
     '۳-طبقه‌بندی-چندبرچسبی-classification-️',
     '۳-قاطی-کردن-زبان‌ها-بدون-دلیل-',
+    'نصب-کتابخانه‌ها-',
+    '۵-حافظه-بیرونی-external-memory-',
   ];
   const source = readFileSync(join(import.meta.dirname, '..', 'README.md'), 'utf8');
   const { headings, explicitAnchors } = validateInternalAnchors(source);
