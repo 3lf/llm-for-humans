@@ -230,75 +230,81 @@ def chunk(text=None, finish=None, refusal=None):
     return NS(choices=[NS(delta=NS(content=text, refusal=refusal), finish_reason=finish)])
 
 
-class StreamingExamples(unittest.TestCase):
-    def setUp(self):
-        self.ns = {}
-        for name in ("print_openai_stream", "print_anthropic_stream", "print_anthropic_message", "print_openai_message"):
-            execute_definitions(find_python_block(f"def {name}("), [name], self.ns)
+class ShortAnswerExamples(unittest.TestCase):
+    """The short examples print what arrived and why it ended, so a cut answer is never silent."""
 
-    def capture(self, function, arg):
-        output = io.StringIO()
-        with contextlib.redirect_stdout(output):
-            function(arg)
-        return output.getvalue()
+    def run_openai(self, marker, result):
+        client = Mock()
+        client.chat.completions.create.return_value = result
+        with (patch("openai.OpenAI", return_value=client),
+              contextlib.redirect_stdout(io.StringIO()) as out):
+            exec(find_python_block(marker), {"client": client})
+        client.chat.completions.create.assert_called_once()
+        self.call = client.chat.completions.create.call_args.kwargs
+        return out.getvalue()
 
-    def test_openai_simple_marks_incomplete_refused_and_no_text(self):
-        for item in [response("partial", finish="length"), response(None),
-                     response("", refusal="no"), NS(choices=[])]:
-            with self.subTest(response=item):
-                output = self.capture(self.ns["print_openai_message"], item)
-                self.assertIn("پاسخ متنی", output)
-        output = self.capture(self.ns["print_openai_message"], response("سلام"))
-        self.assertEqual(output, "سلام\n")
+    def run_claude(self, marker, **messages_api):
+        sdk = NS(Anthropic=lambda: NS(messages=NS(**messages_api)))
+        with (patch.dict("sys.modules", anthropic=sdk),
+              contextlib.redirect_stdout(io.StringIO()) as out):
+            exec(find_python_block(marker), {})
+        return out.getvalue()
 
-    def test_openai_usage_only_chunk_and_success(self):
-        text = self.capture(self.ns["print_openai_stream"],
-                            [chunk("سلام"), chunk(finish="stop"), NS(choices=[])])
-        self.assertEqual(text, "سلام")
+    def test_first_call_prints_the_answer_and_its_end_reason(self):
+        for answer, expected in [
+            (response("سلام"), "سلام\nدلیل پایان: stop\n"),
+            (response("نصفه", finish="length"), "نصفه\nدلیل پایان: length\n"),
+            (response(None, refusal="نمی‌تونم"), "نمی‌تونم\nدلیل پایان: stop\n"),
+            (response(None), "[متنی نرسید]\nدلیل پایان: stop\n"),
+        ]:
+            with self.subTest(expected=expected):
+                self.assertEqual(self.run_openai("choice.message.content or choice.message.refusal", answer),
+                                 expected)
 
-    def test_openai_whitespace_is_preserved_but_does_not_count_as_text(self):
-        display = self.ns["print_openai_stream"]
-        stop = chunk(finish="stop")
-        self.assertIn("کامل نشد", self.capture(display, [chunk("   "), stop]))
-        self.assertEqual(self.capture(display, [chunk("سلام"), chunk(" "), stop]), "سلام ")
+    def test_openai_stream_prints_every_piece_and_its_end_reason(self):
+        for pieces, expected in [
+            ([chunk("سلام"), chunk(" "), chunk("دنیا"), chunk(finish="stop"), NS(choices=[])],
+             "سلام دنیا\nدلیل پایان: stop\n"),
+            ([chunk("نصفه"), chunk(finish="length")], "نصفه\nدلیل پایان: length\n"),
+            ([chunk(refusal="نمی‌تونم"), chunk(finish="stop")], "نمی‌تونم\nدلیل پایان: stop\n"),
+        ]:
+            with self.subTest(expected=expected):
+                self.assertEqual(self.run_openai("for chunk in stream:", pieces), expected)
+                self.assertIs(self.call["stream"], True)
 
-    def test_openai_incomplete_missing_refusal_and_nontext_endings(self):
-        cases = [[chunk("partial"), chunk(finish="length")],
-                 [chunk("partial")], [chunk(refusal="no", finish="stop")],
-                 [chunk(finish="tool_calls")]]
-        for stream in cases:
-            with self.subTest(stream=stream):
-                text = self.capture(self.ns["print_openai_stream"], stream)
-                self.assertIn("کامل نشد", text)
-
-    def test_disconnected_stream_keeps_partial_visible_and_reports_incomplete(self):
+    def test_disconnected_stream_never_shows_an_end_reason(self):
         def interrupted():
-            yield chunk("partial")
+            yield chunk("نصفه")
             raise ConnectionError("disconnected")
+
+        client = Mock()
+        client.chat.completions.create.return_value = interrupted()
         output = io.StringIO()
-        with contextlib.redirect_stdout(output), self.assertRaises(ConnectionError):
-            self.ns["print_openai_stream"](interrupted())
-        self.assertIn("partial", output.getvalue())
-        self.assertIn("ناتمام", output.getvalue())
+        with (patch("openai.OpenAI", return_value=client), contextlib.redirect_stdout(output),
+              self.assertRaises(ConnectionError)):
+            exec(find_python_block("for chunk in stream:"), {})
+        self.assertEqual(output.getvalue(), "نصفه")
 
-    def test_anthropic_final_reason_and_no_text_are_checked(self):
-        for stop, texts, warning in [("end_turn", ["سلام"], False),
-                                     ("max_tokens", ["partial"], True),
-                                     ("end_turn", [], True)]:
-            with self.subTest(stop=stop, texts=texts):
-                final_reads = []
-                stream = NS(text_stream=iter(texts), get_final_message=lambda: (
-                    final_reads.append(True) or NS(stop_reason=stop)))
-                output = self.capture(self.ns["print_anthropic_stream"], stream)
-                self.assertEqual(final_reads, [True])
-                self.assertEqual("کامل نشد" in output, warning)
+    def test_claude_call_prints_only_text_blocks_and_the_stop_reason(self):
+        thinking = NS(type="thinking", thinking="hidden")
+        for content, stop, expected in [
+            ([thinking, NS(type="text", text="سلام")], "end_turn", "سلام\nدلیل پایان: end_turn\n"),
+            ([thinking], "max_tokens", "دلیل پایان: max_tokens\n"),
+        ]:
+            with self.subTest(stop=stop):
+                create = Mock(return_value=NS(content=content, stop_reason=stop))
+                self.assertEqual(self.run_claude("client.messages.create(", create=create), expected)
+                create.assert_called_once()
 
-    def test_anthropic_simple_does_not_silently_print_thinking_only(self):
-        message = NS(content=[NS(type="thinking", thinking="hidden")],
-                     stop_reason="max_tokens")
-        output = self.capture(self.ns["print_anthropic_message"], message)
-        self.assertIn("کامل نشد", output)
-        self.assertNotIn("hidden", output)
+    def test_claude_stream_prints_every_piece_and_the_final_stop_reason(self):
+        for pieces, stop in [(["سلام", " دنیا"], "end_turn"), (["نصفه"], "max_tokens")]:
+            with self.subTest(stop=stop):
+                final = Mock(return_value=NS(stop_reason=stop))
+                stream = NS(text_stream=iter(pieces), get_final_message=final)
+                output = self.run_claude("client.messages.stream(",
+                                         stream=lambda **kwargs: contextlib.nullcontext(stream))
+                self.assertEqual(output, f"{''.join(pieces)}\nدلیل پایان: {stop}\n")
+                final.assert_called_once_with()
 
 
 def message(text, *, status="completed", refused=False):
@@ -350,23 +356,56 @@ class RealLangChainOutput(unittest.TestCase):
         self.assertEqual(len(self.requests), len(responses))
         return namespace
 
-    def test_book_json_validates_message_before_parsing_and_checks_fields(self):
+    def run_book(self, content, finish="stop", refusal=None, code=None):
+        """Run the JSON example with one local Chat Completions answer."""
+        import httpx2 as httpx
+        from langchain_openai import ChatOpenAI
+
+        self.requests, self.stdout = [], io.StringIO()
+
+        def fixture(request):
+            self.assertEqual(request.url.path, "/v1/chat/completions")
+            self.requests.append(json.loads(request.content))
+            message = {"role": "assistant", "content": content, "refusal": refusal}
+            return httpx.Response(200, json={
+                "id": "chat_1", "object": "chat.completion", "created": 0, "model": "gpt-6-astra",
+                "choices": [{"index": 0, "finish_reason": finish, "message": message}],
+            })
+
+        def local_model(**kwargs):
+            return ChatOpenAI(**kwargs, api_key="unused-keyless-test-value",
+                              http_client=client, http_socket_options=(), max_retries=0)
+
+        with (patch.object(socket.socket, "connect", side_effect=AssertionError("Live network")),
+              httpx.Client(transport=httpx.MockTransport(fixture)) as client,
+              patch("langchain_openai.ChatOpenAI", side_effect=local_model),
+              contextlib.redirect_stdout(self.stdout)):
+            exec(compile(code or self.book_code, "README", "exec"), {})
+
+    def test_book_json_checks_keys_and_year_and_stops_on_bad_answers(self):
         valid = json.dumps(self.book)
-        self.run_example(self.book_code, message(valid))
-        self.assertEqual(self.requests[0]["text"]["format"]["type"], "json_object")
-        self.assertEqual(ast.literal_eval(self.stdout.getvalue()), self.book)
-        for reply in [
-            message(valid, status="incomplete"), message(valid, refused=True),
-            message("  "), message('{"title": "بوف کور", "author":'),
-            message(valid[:-1]), message('{"title": "بوف کور"}'), message("[]"),
-            message(json.dumps(dict(self.book, author=" "))),
-            message(json.dumps(dict(self.book, year=True))),
-            message(json.dumps(dict(self.book, extra=1))),
+        self.run_book(valid)
+        self.assertEqual(self.requests[0]["response_format"], {"type": "json_object"})
+        for answer in [
+            (valid[:-1], "length"), ("", "stop"), (None, "stop", "no"), (valid[:-1], "stop"),
+            ('{"title": "بوف کور"}', "stop"),
+            (json.dumps(dict(self.book, year="1315")), "stop"),
+            (json.dumps(dict(self.book, year=True)), "stop"),
+            (json.dumps(dict(self.book, extra=1)), "stop"),
         ]:
-            with self.subTest(reply=reply):
-                with self.assertRaises(ValueError):
-                    self.run_example(self.book_code, reply)
+            with self.subTest(answer=answer):
+                with self.assertRaises(Exception):
+                    self.run_book(*answer)
                 self.assertEqual(self.stdout.getvalue(), "")
+
+    def test_book_exercise_checks_the_format_but_not_the_facts(self):
+        parse = "book = json.loads(reply.text)\n"
+        change = find_python_block('book["year"] = "۱۳۱۵"')
+        with self.assertRaises(ValueError):
+            self.run_book(json.dumps(self.book), code=self.book_code.replace(parse, parse + change))
+        self.run_book(json.dumps(self.book),
+                      code=self.book_code.replace(parse, parse + 'book["year"] = 1400\n'))
+        self.assertIn("1400", self.stdout.getvalue())
 
     def test_weather_only_complete_text_can_be_final_with_or_without_a_tool(self):
         for first in [(), (("completed", [weather_call()]),)]:
