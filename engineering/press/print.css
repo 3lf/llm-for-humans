@@ -1,0 +1,61 @@
+/* Additions to the lapis-rtl theme: formulas, captions, output blocks, quotes, code width.
+   prepare.mjs appends this file after book.css and katex.css. */
+.katex { direction: ltr; unicode-bidi: isolate; font-size: 1.08em; text-align: left; }
+.katex .mord.text, .katex .text { font-family: KaTeX_Main, 'Vazirmatn', serif; }
+.math-inline { direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
+.math-long { white-space: normal; }
+.keep { white-space: nowrap; }
+.keep > code { display: inline-block; line-height: 1.35; } /* justified text does not stretch its spaces */
+figure.math-block {
+  display: block; direction: ltr; text-align: center; break-inside: avoid;
+  margin-block: 4mm; font-size: 1.04em; line-height: 1.3;
+}
+figure.math-block > bdi { display: block; }
+figure.math-block .katex-display { margin: 0; }
+figure.diagram figcaption {
+  margin-block-start: 2mm; font-size: 8.6pt; line-height: 1.7; color: var(--muted); text-align: center;
+}
+
+/* Shiki 4 changed the github-dark comment colour, so book.css no longer matches it. Lift the contrast. */
+:root { --font-mono: 'JetBrains Mono', 'Vazirmatn', ui-monospace, monospace; }
+.codeblock span[style*='#6A737D'] { color: #9DB1CE !important; }
+:root[data-readme-press-variant='print'] .codeblock span[style*='#6A737D'] { color: #4B5563 !important; }
+
+/* 88 characters (the ruff line length) fit in one line. No ligatures: "->" must stay "->". */
+.codeblock pre { font-size: 6.9pt; font-variant-ligatures: none; }
+/* Only excerpts with more than 24 lines may break: five lines or more on each side, and a closed box. */
+.codeblock--long pre { orphans: 5; widows: 5; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.codeblock--long code { orphans: 5; widows: 5; }
+.codeblock::before { content: none; } /* the language label covers the end of a long first line */
+.chapter-body code { font-variant-ligatures: none; }
+
+/* Printed output. It never breaks inside, so a table of numbers stays with its header. */
+pre.output { font-size: 7pt; line-height: 1.6; font-variant-ligatures: none; white-space: pre; break-inside: avoid; }
+
+/* The theme styles only quotes that have an emoji. */
+.chapter-body blockquote {
+  break-inside: avoid; margin-block: 4.5mm; padding: 3mm 3.6mm; text-align: start; font-size: 9.4pt; line-height: 1.9;
+  border-inline-start: 0.85mm solid var(--tala-bright); border-radius: 5pt;
+  background: color-mix(in srgb, var(--tala-bright) 7%, var(--surface));
+}
+.chapter-body blockquote > * + * { margin-block-start: 1.6mm; }
+.answer-summary { break-after: avoid; }
+section[dir='ltr'] { direction: ltr; text-align: left; }
+
+/* Titles already say «فصل N», so the numbers that README Press adds are repeats. */
+.co-eyebrow:not(.co-eyebrow-intro) { display: none; }
+.toc-chapter-head .no { visibility: hidden; }
+.toc-stats { display: none; } /* it counts the appendices as chapters */
+
+/* Four section titles repeat in each chapter. They make the contents three pages longer. */
+.toc-section a[href="#کجا-می‌شکنه"], .toc-section a[href^="#کجا-می‌شکنه-"],
+.toc-section a[href="#تمرین"], .toc-section a[href^="#تمرین-"],
+.toc-section a[href="#خلاصه-فصل"], .toc-section a[href^="#خلاصه-فصل-"],
+.toc-section a[href="#برای-عمیق‌تر-شدن"], .toc-section a[href^="#برای-عمیق‌تر-شدن-"] { display: none; }
+
+/* A table may continue on the next page, with two rows or more on each side. */
+.table-wrap, .table-wrap table { break-inside: auto; }
+.table-wrap tbody tr:nth-child(2), .table-wrap tbody tr:last-child { break-before: avoid; }
+
+/* Answers are full of formulas. Justified lines before a formula get very wide spaces. */
+.answer-details, .answer-details :is(p, li) { text-align: start; }

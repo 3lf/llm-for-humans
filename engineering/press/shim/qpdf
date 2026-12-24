@@ -1,0 +1,5 @@
+#!/bin/sh
+# build.mjs uses this only when qpdf is not installed: --linearize becomes a plain copy.
+[ "$1" = "--version" ] && { echo "qpdf shim"; exit 0; }
+[ "$1" = "--linearize" ] && exec cp "$2" "$3"
+exit 2
