@@ -81,7 +81,7 @@ class ReaderSetupTests(unittest.TestCase):
     def test_travel_examples_run_independently_and_match_printed_conversations(self):
         source = example_source.README.read_text(encoding="utf-8")
         examples = [block for block in example_source._python_blocks(source)
-                    if 'rules = "تو راهنمای سفری.' in block]
+                    if 'rules = "تو یه راهنمای سفر هستی.' in block]
         self.assertEqual(len(examples), 2)
         for code, roles in zip(examples, [["system", "user"], ["system", "user", "assistant", "user"]]):
             with self.subTest(roles=roles):
