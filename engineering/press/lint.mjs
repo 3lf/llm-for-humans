@@ -24,6 +24,7 @@ export function lint(file) {
   const checkTex = (tex, node, displayMode) => {
     for (const [, name] of tex.matchAll(BLOCKED)) add('error', node, `\\${name} does not work on GitHub`);
     for (const [, name] of tex.matchAll(LOSES_STYLE)) add('warn', node, `\\${name} loses its look on GitHub in Chrome; use a Unicode letter or \\mathrm`);
+    if (/<[A-Za-z/!?]/u.test(tex)) add('error', node, 'GitHub reads "<" before a letter in a formula as an HTML tag; write \\lt');
     try { katex.renderToString(tex, { displayMode, strict: 'ignore' }); } catch (e) { add('error', node, `KaTeX: ${e.message}`); }
   };
   const flat = (node) => {
