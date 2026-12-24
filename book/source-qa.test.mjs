@@ -260,6 +260,31 @@ test('late targets need a nearby full-source route in the TOC and in prose', () 
   assert.throws(() => validateGitHubReadmeVisibility(source.replace(' ' + full + '\nم', '\nم')), /without a full-text fallback/u);
 });
 
+test('the rendered file page and the Raw page both count as the whole text', () => {
+  const rendered = 'https://github.com/3lf/llm-for-humans/blob/main/README.md';
+  const raw = 'https://raw.githubusercontent.com/3lf/llm-for-humans/main/README.md';
+  const page = (notice, fallback) => [
+    `<!-- github-full-readme -->\n> [متن کامل](${notice})`, '# فهرست مطالب', `> 📚 [متن کامل](${fallback})`,
+    '[پایان](#پایان)', '# اول', `[پایان](${rendered}#پایان)`,
+    'م'.repeat(GITHUB_README_RENDER_LIMIT_BYTES / 2), '# پایان',
+  ].join('\n');
+  for (const notice of [rendered, raw]) {
+    for (const fallback of [rendered, raw]) {
+      assert.equal(validateGitHubReadmeVisibility(page(notice, fallback)).fullTextUrl, notice);
+    }
+  }
+  const fork = rendered.replace('/3lf/', '/someone/');
+  assert.throws(() => validateGitHubReadmeVisibility(page(fork, rendered)), /visible full-text notice/u);
+  assert.throws(() => validateGitHubReadmeVisibility(page(rendered, fork)), /without a full-text fallback/u);
+});
+
+test('a full link to a missing heading is a broken internal link', () => {
+  const full = 'https://github.com/3lf/llm-for-humans/blob/main/README.md';
+  const result = validateInternalAnchors(`# بخش\n[خوب](${full}#بخش) [خراب](${full}#نیست) [صفحه](${full})`);
+  assert.equal(result.links.length, 2);
+  assert.deepEqual(result.mismatches.map(({ fragment }) => fragment), ['#نیست']);
+});
+
 test('current README retains a visible and complete-source fallback', () => {
   const source = readFileSync(join(import.meta.dirname, '..', 'README.md'), 'utf8');
   const result = validateGitHubReadmeVisibility(source);
@@ -356,6 +381,9 @@ test('every renamed or consolidated section keeps its previous GitHub destinatio
     '۵-مقایسه-گزینه‌های-رایگان-یه-نگاه-کلی-',
     '۳-طبقه‌بندی-چندبرچسبی-classification-️',
     '۳-قاطی-کردن-زبان‌ها-بدون-دلیل-',
+    'نصب-کتابخانه‌ها-',
+    '۵-حافظه-بیرونی-external-memory-',
+    '۲-تاخیر-latency-',
   ];
   const source = readFileSync(join(import.meta.dirname, '..', 'README.md'), 'utf8');
   const { headings, explicitAnchors } = validateInternalAnchors(source);
