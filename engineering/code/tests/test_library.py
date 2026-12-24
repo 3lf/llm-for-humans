@@ -2,7 +2,7 @@ import pytest
 import torch
 from torch.utils.flop_counter import FlopCounterMode
 
-from llmeng import cost
+from llmeng import cost, results
 from llmeng.bpe import BPE
 from llmeng.cache import load_or_train
 from llmeng.data import load_tokenizer
@@ -124,3 +124,15 @@ def test_weights_are_trained_once_and_a_broken_run_leaves_no_file(tmp_path):
 def test_kv_heads_must_divide_the_heads():
     with pytest.raises(ValueError, match="divisible"):
         NOKHODI.with_(kv_heads=3)
+
+
+def test_a_new_recording_keeps_the_other_runs(tmp_path, monkeypatch):
+    monkeypatch.setattr(results, "OUTPUTS", tmp_path)
+    results.write("ch04_roofline", text=["a", "", "\u200cb"], data={"rows": [[1, 0.1]]})
+    results.save("ch04_other", {"x": 1})
+    results.save("ch04_roofline", {"rows": [[2, 0.2]]})
+    assert results.read("ch04_roofline") == {
+        "ch04_other": {"text": [], "data": {"x": 1}},
+        "ch04_roofline": {"text": ["a", "", "\u200cb"], "data": {"rows": [[2, 0.2]]}},
+    }
+    assert [path.name for path in tmp_path.iterdir()] == ["ch04.json"]

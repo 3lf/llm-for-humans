@@ -1,7 +1,7 @@
 """One visual language for every figure of the book.
 
-A figure is a Python function that draws on a Fig and returns it. The result is
-an SVG (the source of truth) and a PNG that Chromium renders with the book fonts.
+A figure is a Python function that draws on a Fig and returns it. The Fig gives
+an SVG, and Chromium renders it to a PNG with the book fonts.
 Coordinates are pixels, x grows to the right and y grows down.
 """
 

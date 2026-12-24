@@ -1,8 +1,0 @@
-tokens per word on text that the tokenizer never saw
-Persian share   Persian tickets   English manual
-           0%              9.26             1.86
-           1%              4.53             1.87
-           5%              3.26             1.91
-          20%              2.68             2.03
-          50%              2.41             2.28
-         100%              2.13             5.45

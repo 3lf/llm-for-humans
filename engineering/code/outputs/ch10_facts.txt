@@ -1,7 +1,0 @@
-random facts that one layer keeps, mean of 3 seeds (lowest, highest)
-layer              weights               2,000               4,000               8,000
-dense, width 32      6,144      98% (97%, 98%)      33% (32%, 33%)      14% (14%, 15%)
-MoE, 2 of 8 x 16    25,088   100% (100%, 100%)   100% (100%, 100%)      72% (71%, 73%)
-dense, width 128    24,576   100% (100%, 100%)   100% (100%, 100%)      80% (79%, 80%)
-MoE, 1 of 4 x 32    24,832                                              67% (67%, 68%)
-MoE, 8 of 32 x 4    26,624                                              68% (68%, 69%)

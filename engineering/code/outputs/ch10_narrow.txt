@@ -1,6 +1,0 @@
-expert load on held-out text, mean of 4 layers and 3 seeds (1 is fair)
-                             book text       ticket text
-model                 busiest quietest  busiest quietest
-book, bias rule          1.38     0.64     1.83     0.45
-+ tickets, none          2.66     0.11     2.37     0.23
-+ tickets, bias          2.38     0.19     1.17     0.86

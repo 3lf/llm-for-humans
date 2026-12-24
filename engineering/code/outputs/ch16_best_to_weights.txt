@@ -1,3 +1,0 @@
-answers of the start policy that are right: 0.51
-winners among 4 that are right:             0.81 (0.81-0.82)
-one answer after SFT on the winners:        0.75 (0.74-0.75)

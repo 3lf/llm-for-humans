@@ -1,6 +1,0 @@
-student trained on 10,000 tokens; best validation loss, three seeds
-teacher shows   its probability   loss of the student
-top     8                 57%   6.74 (6.71 to 6.77)
-top    32                 71%   6.33 (6.32 to 6.36)
-top   256                 89%   5.92 (5.89 to 5.94)
-top 2,048                100%   5.82 (5.79 to 5.84)

@@ -1,8 +1,0 @@
-KL(student || teacher) for each token, 48 tokens after a real prompt
-mean and range of three seeds
-                                 on real text          on own text
-start                     0.96 (0.77 to 1.15)  0.96 (0.78 to 1.14)
-100 steps on real text    0.78 (0.64 to 0.95)  0.84 (0.68 to 1.04)
-100 steps on own text     0.78 (0.63 to 0.95)  0.78 (0.62 to 0.98)
-start, own text: first 16 tokens 0.94, last 16 tokens 0.96
-gain of own text, seed by seed: 0.07 0.06 0.06

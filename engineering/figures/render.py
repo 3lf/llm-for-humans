@@ -113,7 +113,6 @@ def main(prefix: str = "") -> int:
                     continue
                 fig = draw()
                 svg = fig.svg()
-                (OUT / f"{name}.svg").write_text(svg, encoding="utf-8")
                 # A reused page that changes its size can give a tiled screenshot.
                 page = browser.new_page(
                     device_scale_factor=2,

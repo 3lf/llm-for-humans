@@ -1,6 +1,0 @@
-1,000 training tickets + 1,000 tickets of the test
-accuracy, %      leaked tickets   other test tickets
- best possible          91.7                91.6
- seed 0                 98.0                88.9
- seed 1                 96.3                89.2
- seed 2                 98.7                87.8

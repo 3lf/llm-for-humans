@@ -1,8 +1,0 @@
-seed 0, every 30 steps: largest attention score, entropy of layer 1
-rate 1e-3      30:     7 3.84   60:    14 3.70   90:    12 3.69
-rate 1e-2      30:   362 0.14   60:   794 0.06   90:  1394 0.05
-1e-2 QK-norm   30:     7 2.78   60:     7 2.78   90:     7 2.64
-
-rate 0.01, held-out loss (token frequencies alone: 6.72)
-plain       6.66   6.48   6.49
-QK-norm     6.03   5.95   5.82

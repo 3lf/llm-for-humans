@@ -6,10 +6,11 @@
 
 Code blocks: a block after `<!-- src: file.py#region -->` must be identical to
 the lines between `# region region` and `# endregion` in code/file.py. A block
-after `<!-- out: name -->` must contain only lines of code/outputs/name.txt, in
-order. A line with only "..." in such a block marks a cut.
+after `<!-- out: ch04_name -->` must contain only recorded lines of that script
+(code/outputs/ch04.json), in order. A line with only "..." marks a cut.
 """
 
+import json
 import re
 import sys
 import textwrap
@@ -124,16 +125,17 @@ def check_blocks(text: str) -> list[str]:
             elif expected != body.strip("\n"):
                 errors.append(f"block differs from code/{target}")
             continue
-        path = ROOT / "code" / "outputs" / f"{target}.txt"
-        if not path.exists():
-            errors.append(f"no output file {path.name}")
+        path = ROOT / "code" / "outputs" / f"{target[:4]}.json"
+        runs = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        if target not in runs:
+            errors.append(f"no recorded output of {target}")
             continue
-        recorded = iter(path.read_text(encoding="utf-8").splitlines())
+        recorded = iter(runs[target]["text"])
         for line in body.strip("\n").splitlines():
             if line.strip() == "...":
                 continue
             if not any(line.rstrip() == old.rstrip() for old in recorded):
-                errors.append(f"line not in outputs/{path.name}: {line.strip()}")
+                errors.append(f"line not in the output of {target}: {line.strip()}")
                 break
     return errors
 

@@ -1,5 +1,0 @@
-guess the token after the next one, held-out text, 3 seeds
-what the branch sees            loss     same greedy         sampled
-state only              6.25 to 6.28    0.12 to 0.13    0.38 to 0.39
-state + next token      4.94 to 4.97    0.38 to 0.40    0.60 to 0.62
-main model itself       4.86 to 4.90    1.00 to 1.00    1.00 to 1.00

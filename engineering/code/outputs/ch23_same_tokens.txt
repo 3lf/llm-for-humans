@@ -1,5 +1,0 @@
-192 prompts, 96 greedy tokens each, FP16
- batch 8 against batch 8     0 answers differ
- batch 32 against batch 8   14 answers differ, first at token 7
- batch 64 against batch 8   14 answers differ, first at token 7
- batch 192 against batch 8  14 answers differ, first at token 7
