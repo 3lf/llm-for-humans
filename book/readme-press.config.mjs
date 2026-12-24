@@ -77,6 +77,26 @@ export default {
         className: 'diagram--agent-loop',
       },
       {
+        label: 'Embedding map pagination',
+        endsWith: 'vis-02-embedding-semantic-map.png',
+        className: 'diagram--agent-loop',
+      },
+      {
+        label: 'Prompt iteration diagram pagination',
+        endsWith: 'vis-06-prompt-iteration-loop.png',
+        className: 'diagram--agent-loop',
+      },
+      {
+        label: 'Message stack diagram pagination',
+        endsWith: 'vis-08-message-stack.png',
+        className: 'diagram--agent-loop',
+      },
+      {
+        label: 'Context window diagram pagination',
+        endsWith: 'vis-26-context-window-anatomy.png',
+        className: 'diagram--agent-loop',
+      },
+      {
         label: 'Model selection diagram pagination',
         endsWith: 'vis-30-model-selection-path.png',
         className: 'diagram--model-selection-path',
@@ -120,9 +140,9 @@ export default {
   qa: {
     script: 'qa.mjs',
     minPages: 250,
-    // Keep readable examples with a deliberate 310-page budget; exact counts
-    // remain locked per edition in content-inventory.json.
-    maxPages: 310,
+    // The chosen examples need more room for now. Lower this limit in the PR that
+    // shortens the book; exact counts stay locked in content-inventory.json.
+    maxPages: 340,
     minimumDestinations: 100,
     requireSourceCommit: true,
     fontFamilies: ['Estedad', 'Vazirmatn', 'JetBrainsMono'],
