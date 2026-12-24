@@ -6,6 +6,9 @@ const STRONG_CHARACTER = /[\p{Script=Arabic}\p{Script=Latin}]/u;
 const LATIN_CHARACTER = /\p{Script=Latin}/u;
 const SLUG_CHARACTER = /[\p{Alphabetic}\p{Mark}\p{Number}]/u;
 export const GITHUB_README_RENDER_LIMIT_BYTES = 500 * 1024;
+const FULL_README = 'https://github.com/3lf/llm-for-humans/blob/main/README.md';
+// Both addresses show the whole text. The first one is rendered, so new links use it.
+const FULL_TEXT_LINK = /\]\((https:\/\/(?:github\.com\/3lf\/llm-for-humans\/blob\/main|raw\.githubusercontent\.com\/3lf\/llm-for-humans\/(?:refs\/heads\/)?main)\/README\.md)(?:#[^\s)]*)?\)/u;
 
 function splitBlockQuotePrefix(line) {
   let cursor = 0;
@@ -295,7 +298,8 @@ export function validateInternalAnchors(source) {
 
     const linkSource = maskInlineCode(entry.line);
     const linkPattern = /\[[^\]\r\n]*\]\(\s*(#[^\s)]+)(?:\s+[^)]*)?\)/gu;
-    for (const match of linkSource.matchAll(linkPattern)) {
+    // A link to a heading of the full page must name a real heading too.
+    for (const match of linkSource.replaceAll(`](${FULL_README}#`, '](#').matchAll(linkPattern)) {
       const fragment = match[1];
       links.push({
         fragment,
@@ -317,9 +321,7 @@ export function validateGitHubReadmeVisibility(source) {
   const byteLength = Buffer.byteLength(source, 'utf8');
   const exceedsRenderLimit = byteLength > GITHUB_README_RENDER_LIMIT_BYTES;
   const notice = source.match(/<!-- github-full-readme -->\r?\n(> [^\r\n]+)/u);
-  const fullTextUrl = notice?.[1].match(
-    /\]\((https:\/\/raw\.githubusercontent\.com\/3lf\/llm-for-humans\/(?:refs\/heads\/)?main\/README\.md)\)/u,
-  )?.[1] ?? null;
+  const fullTextUrl = notice?.[1].match(FULL_TEXT_LINK)?.[1] ?? null;
   const toc = validateInternalAnchors(source).headings.find(({ text }) => text.startsWith('فهرست مطالب'));
   const noticeLine = notice ? source.slice(0, notice.index).split(/\r?\n/u).length : null;
   const noticeIsVisible = notice
@@ -328,14 +330,14 @@ export function validateGitHubReadmeVisibility(source) {
     && (!toc || noticeLine < toc.line);
 
   if (exceedsRenderLimit && (!fullTextUrl || !noticeIsVisible)) {
-    throw new Error('README exceeds GitHub\'s render limit; add a visible full-text notice with a Raw main link before the table of contents.');
+    throw new Error('README exceeds GitHub\'s render limit; add a visible full-text notice with a link to the whole README before the table of contents.');
   }
   if (exceedsRenderLimit) {
     // A heading can exist in the full file but be missing from GitHub's preview.
     const preview = Buffer.from(source).subarray(0, GITHUB_README_RENDER_LIMIT_BYTES).toString();
     const lines = sourceLines(preview);
     const hasFallback = (entry) => !entry.inFence
-      && maskInlineCode(entry.line).includes(`](${fullTextUrl})`);
+      && FULL_TEXT_LINK.test(maskInlineCode(entry.line));
     const tocFallback = lines.find((entry) => entry.lineNumber > toc?.line
       && entry.line.startsWith('> ') && hasFallback(entry));
     const broken = validateInternalAnchors(preview).mismatches.filter(({ line, nearestHeading }) => {
@@ -377,7 +379,7 @@ function runCli() {
   try {
     const visibility = validateGitHubReadmeVisibility(source);
     if (visibility.exceedsRenderLimit) {
-      console.warn(`README is ${visibility.byteLength} bytes (GitHub limit: ${GITHUB_README_RENDER_LIMIT_BYTES}); the visible notice links to full Raw main content.`);
+      console.warn(`README is ${visibility.byteLength} bytes (GitHub limit: ${GITHUB_README_RENDER_LIMIT_BYTES}); the visible notice links to the whole README.`);
     }
   } catch (error) {
     console.error(error.message);
