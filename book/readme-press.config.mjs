@@ -77,6 +77,26 @@ export default {
         className: 'diagram--agent-loop',
       },
       {
+        label: 'Embedding map pagination',
+        endsWith: 'vis-02-embedding-semantic-map.png',
+        className: 'diagram--agent-loop',
+      },
+      {
+        label: 'Prompt iteration diagram pagination',
+        endsWith: 'vis-06-prompt-iteration-loop.png',
+        className: 'diagram--agent-loop',
+      },
+      {
+        label: 'Message stack diagram pagination',
+        endsWith: 'vis-08-message-stack.png',
+        className: 'diagram--agent-loop',
+      },
+      {
+        label: 'Context window diagram pagination',
+        endsWith: 'vis-26-context-window-anatomy.png',
+        className: 'diagram--agent-loop',
+      },
+      {
         label: 'Model selection diagram pagination',
         endsWith: 'vis-30-model-selection-path.png',
         className: 'diagram--model-selection-path',
