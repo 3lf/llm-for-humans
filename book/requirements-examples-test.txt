@@ -1,4 +1,5 @@
 # Keyless README integration tests, Python 3.12. No API keys are required.
+langchain==1.4.8
 langchain-core==1.7.4
 langchain-openai==1.6.3
 langchain-text-splitters==1.2.0

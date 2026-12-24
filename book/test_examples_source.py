@@ -136,7 +136,7 @@ class ReaderSetupTests(unittest.TestCase):
             f"ورودی: {amounts[0]}", f"خروجی: {amounts[1]}", f"کل: {amounts[2]}",
         ])
         note = source.split(example, 1)[1].split("\n### ", 1)[0]
-        self.assertEqual(re.findall(r"`(\$[0-9]+\.[0-9]+)`", note), amounts)
+        self.assertEqual(re.findall(r'<code dir="ltr">(\$[0-9]+\.[0-9]+)</code>', note), amounts)
 
     def test_todo_schema_distinguishes_invalid_shape_from_valid_but_wrong_priority(self):
         definition = find_python_block("class AddTodoItem(BaseModel)")
@@ -151,9 +151,10 @@ class ReaderSetupTests(unittest.TestCase):
         self.assertEqual(output.getvalue().splitlines(), ["enum", "missing", "low"])
 
     def test_token_limit_example_sends_only_one_request_and_shows_why_it_ended(self):
-        setup = find_python_block("from openai import OpenAI\nclient = OpenAI()")
+        setup = "from openai import OpenAI\nclient = OpenAI()\n"
         example = find_python_block("max_completion_tokens=50,")
-        for reason, text in [("stop", "پایان داستان."), ("length", "گربه رفت تا")]:
+        for reason, text, shown in [("stop", "پایان داستان.", "پایان داستان."), ("length", "گربه رفت تا", "گربه رفت تا"),
+                                    ("length", None, "[متنی نرسید]")]:
             with self.subTest(reason=reason):
                 client = Mock()
                 create = client.chat.completions.create
@@ -169,8 +170,7 @@ class ReaderSetupTests(unittest.TestCase):
                     self.assertFalse(client.mock_calls)
                     exec(example, namespace)
                 create.assert_called_once()
-                self.assertIn(text, output.getvalue())
-                self.assertIn(reason, output.getvalue())
+                self.assertEqual(output.getvalue(), f"{shown}\nدلیل پایان: {reason}\n")
 
 
 if __name__ == "__main__":

@@ -221,3 +221,12 @@ test('reader-visible labels are derived from the marker month', () => {
     'خرداد ۱۴۰۵ (ژوئن ۲۰۲۶)',
   );
 });
+
+test('an old Neon review date fails even when the general snapshot is fresh', () => {
+  const label = readerVisibleSnapshotLabel({ year: 2026, month: 11 });
+  const fresh = juneSnapshot.replace('2026-06', '2026-11')
+    .replaceAll('خرداد ۱۴۰۵ (ژوئن ۲۰۲۶)', label);
+  const now = new Date('2026-11-01T06:17:00Z');
+  assert.doesNotThrow(() => validateVolatileData(fresh.replaceAll('۴ تیر', '۴ آبان'), now));
+  assert.throws(() => validateVolatileData(fresh, now), /more than 4 calendar months old/u);
+});

@@ -76,6 +76,9 @@ function neonReviewDate(source, header, now) {
   if (Date.UTC(gy, gm - 1, gd) > now.getTime()) {
     throw new Error(`Gemini 4 Neon review date cannot be in the future: ${date}`);
   }
+  if (fullCalendarMonthsBetween({ year: gy, month: gm }, now) > 4) {
+    throw new Error(`Gemini 4 Neon review date is more than 4 calendar months old: ${date}`);
+  }
   return date;
 }
 

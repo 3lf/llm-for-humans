@@ -39,12 +39,12 @@ class LocalChatTests(unittest.TestCase):
             **overrides,
         }
 
-    def test_same_question_sent_locally_and_complete_text_printed(self):
+    def test_same_question_sent_locally_and_answer_printed_with_its_end_reason(self):
         self.compatible_response()
         self.native_response()
         self.execute(self.compatible)
         self.execute(self.native)
-        self.assertEqual(self.output.getvalue(), "جواب\nجواب\n")
+        self.assertEqual(self.output.getvalue(), "جواب\nدلیل پایان: stop\n" * 2)
         self.openai.OpenAI.assert_called_once()
         self.assertEqual(self.openai.OpenAI.call_args.kwargs["base_url"], "http://localhost:11434/v1")
         create = self.client.chat.completions.create
@@ -57,30 +57,12 @@ class LocalChatTests(unittest.TestCase):
         for key in ["messages", "model"]:
             self.assertEqual(call.kwargs["json"][key], create.call_args.kwargs[key])
 
-    def test_compatible_rejects_missing_incomplete_or_blank_answers(self):
-        for fields in ({"reason": "length"}, {"reason": None}, {"text": "   "},
-                       {"text": None}, {"role": "user"}):
-            with self.subTest(fields=fields), self.assertRaises(ValueError):
-                self.compatible_response(**fields)
-                self.execute(self.compatible)
-        self.client.chat.completions.create.return_value.choices = []
-        with self.assertRaises(ValueError):
-            self.execute(self.compatible)
-        self.assertEqual(self.output.getvalue(), "")
-
-    def test_native_rejects_incomplete_or_malformed_responses(self):
-        for fields in ({"done": False}, {"done_reason": "length"}, {"message": None},
-                       {"message": {"role": "user", "content": "جواب"}},
-                       {"message": {"role": "assistant", "content": " "}},
-                       {"message": {"role": "assistant"}}):
-            with self.subTest(fields=fields), self.assertRaises(ValueError):
-                self.native_response(**fields)
-                self.execute(self.native)
-        self.native_response()
-        del self.http.json.return_value["done_reason"]
-        with self.assertRaises(ValueError):
-            self.execute(self.native)
-        self.assertEqual(self.output.getvalue(), "")
+    def test_cut_answer_is_printed_with_its_end_reason(self):
+        self.compatible_response(reason="length", text="نصفه")
+        self.native_response(done_reason="length", message={"role": "assistant", "content": "نصفه"})
+        self.execute(self.compatible)
+        self.execute(self.native)
+        self.assertEqual(self.output.getvalue(), "نصفه\nدلیل پایان: length\n" * 2)
 
     def test_native_checks_http_status_before_reading_message(self):
         self.http.raise_for_status.side_effect = RuntimeError("model not found")

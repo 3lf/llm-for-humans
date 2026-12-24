@@ -11,7 +11,7 @@ const source = read('../README.md').toString();
 // An export records its own source commit. The PNGs land in a later commit,
 // and unrelated edits in other chapters don't require new screenshots.
 test('README previews, page numbers and documented export commands agree', () => {
-  assert.deepEqual(preview.selections.map(({ kind }) => kind), ['intro', 'concepts']);
+  assert.deepEqual(preview.selections.map(({ kind }) => kind), ['intro', 'cover', 'concepts']);
   for (const image of preview.selections) {
     const { physical_pdf_page: page, dpi, kind, path } = image;
     assert.equal(path, `images/book-preview-${kind}.png`);
