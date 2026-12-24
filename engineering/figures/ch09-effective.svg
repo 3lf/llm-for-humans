@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600">
+<rect width="900" height="600" fill="#ffffff"/>
+<defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" stroke="#a31545" stroke-width="2" stroke-opacity="0.45"/></pattern></defs>
+<line x1="90.0" y1="480.0" x2="690.0" y2="480.0" stroke="#e8edf3" stroke-width="1.5" stroke-linecap="round"/>
+<text x="78.0" y="480.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="end" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۰</text>
+<line x1="90.0" y1="402.0" x2="690.0" y2="402.0" stroke="#e8edf3" stroke-width="1.5" stroke-linecap="round"/>
+<text x="78.0" y="402.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="end" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۲۰</text>
+<line x1="90.0" y1="324.0" x2="690.0" y2="324.0" stroke="#e8edf3" stroke-width="1.5" stroke-linecap="round"/>
+<text x="78.0" y="324.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="end" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۴۰</text>
+<line x1="90.0" y1="246.0" x2="690.0" y2="246.0" stroke="#e8edf3" stroke-width="1.5" stroke-linecap="round"/>
+<text x="78.0" y="246.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="end" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۶۰</text>
+<line x1="90.0" y1="168.0" x2="690.0" y2="168.0" stroke="#e8edf3" stroke-width="1.5" stroke-linecap="round"/>
+<text x="78.0" y="168.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="end" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۸۰</text>
+<line x1="90.0" y1="90.0" x2="690.0" y2="90.0" stroke="#e8edf3" stroke-width="1.5" stroke-linecap="round"/>
+<text x="78.0" y="90.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="end" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۱۰۰</text>
+<line x1="90.0" y1="480.0" x2="90.0" y2="486.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="90.0" y="506.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۱</text>
+<line x1="175.7" y1="480.0" x2="175.7" y2="486.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="175.7" y="506.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۲</text>
+<line x1="261.4" y1="480.0" x2="261.4" y2="486.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="261.4" y="506.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۴</text>
+<line x1="347.1" y1="480.0" x2="347.1" y2="486.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="347.1" y="506.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۸</text>
+<line x1="432.9" y1="480.0" x2="432.9" y2="486.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="432.9" y="506.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۱۶</text>
+<line x1="518.6" y1="480.0" x2="518.6" y2="486.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="518.6" y="506.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۳۲</text>
+<line x1="604.3" y1="480.0" x2="604.3" y2="486.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="604.3" y="506.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۶۴</text>
+<line x1="690.0" y1="480.0" x2="690.0" y2="486.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="690.0" y="506.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۱۲۸</text>
+<line x1="90.0" y1="480.0" x2="690.0" y2="480.0" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+<line x1="90.0" y1="90.0" x2="90.0" y2="480.0" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+<text x="390.0" y="546.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1f2937">طول متن (هزار توکن)</text>
+<text x="90.0" y="58.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="end" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1f2937">جواب درست (درصد)</text>
+<polyline points="90.0,107.2 175.7,108.7 261.4,122.4 347.1,138.8 432.9,148.9 518.6,168.8 604.3,208.2 690.0,227.7" fill="none" stroke="#1d4ed8" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="90.0" cy="107.2" r="5" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="2.5"/>
+<circle cx="175.7" cy="108.7" r="5" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="2.5"/>
+<circle cx="261.4" cy="122.4" r="5" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="2.5"/>
+<circle cx="347.1" cy="138.8" r="5" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="2.5"/>
+<circle cx="432.9" cy="148.9" r="5" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="2.5"/>
+<circle cx="518.6" cy="168.8" r="5" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="2.5"/>
+<circle cx="604.3" cy="208.2" r="5" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="2.5"/>
+<circle cx="690.0" cy="227.7" r="5" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="2.5"/>
+<text class="halo" x="704.0" y="227.7" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="none" stroke="#ffffff" stroke-width="7" stroke-linejoin="round">GPT-4.1</text>
+<text x="704.0" y="227.7" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#1d4ed8">GPT-4.1</text>
+<polyline points="90.0,97.4 175.7,97.8 261.4,106.8 347.1,132.1 432.9,161.8 518.6,208.2 604.3,236.6 690.0,261.6" fill="none" stroke="#64748b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="90.0" cy="97.4" r="5" fill="#64748b" stroke="#64748b" stroke-width="2.5"/>
+<circle cx="175.7" cy="97.8" r="5" fill="#64748b" stroke="#64748b" stroke-width="2.5"/>
+<circle cx="261.4" cy="106.8" r="5" fill="#64748b" stroke="#64748b" stroke-width="2.5"/>
+<circle cx="347.1" cy="132.1" r="5" fill="#64748b" stroke="#64748b" stroke-width="2.5"/>
+<circle cx="432.9" cy="161.8" r="5" fill="#64748b" stroke="#64748b" stroke-width="2.5"/>
+<circle cx="518.6" cy="208.2" r="5" fill="#64748b" stroke="#64748b" stroke-width="2.5"/>
+<circle cx="604.3" cy="236.6" r="5" fill="#64748b" stroke="#64748b" stroke-width="2.5"/>
+<circle cx="690.0" cy="261.6" r="5" fill="#64748b" stroke="#64748b" stroke-width="2.5"/>
+<text class="halo" x="704.0" y="261.6" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="none" stroke="#ffffff" stroke-width="7" stroke-linejoin="round">GPT-4o</text>
+<text x="704.0" y="261.6" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">GPT-4o</text>
+<polyline points="90.0,138.0 175.7,138.8 261.4,176.2 347.1,227.7 432.9,292.0 518.6,320.1 604.3,351.3 690.0,416.0" fill="none" stroke="#e08a00" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="14 7"/>
+<circle cx="90.0" cy="138.0" r="5" fill="#e08a00" stroke="#e08a00" stroke-width="2.5"/>
+<circle cx="175.7" cy="138.8" r="5" fill="#e08a00" stroke="#e08a00" stroke-width="2.5"/>
+<circle cx="261.4" cy="176.2" r="5" fill="#e08a00" stroke="#e08a00" stroke-width="2.5"/>
+<circle cx="347.1" cy="227.7" r="5" fill="#e08a00" stroke="#e08a00" stroke-width="2.5"/>
+<circle cx="432.9" cy="292.0" r="5" fill="#e08a00" stroke="#e08a00" stroke-width="2.5"/>
+<circle cx="518.6" cy="320.1" r="5" fill="#e08a00" stroke="#e08a00" stroke-width="2.5"/>
+<circle cx="604.3" cy="351.3" r="5" fill="#e08a00" stroke="#e08a00" stroke-width="2.5"/>
+<circle cx="690.0" cy="416.0" r="5" fill="#e08a00" stroke="#e08a00" stroke-width="2.5"/>
+<text class="halo" x="704.0" y="416.0" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="none" stroke="#ffffff" stroke-width="7" stroke-linejoin="round">Gemini 2.0 Flash</text>
+<text x="704.0" y="416.0" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#8f4f00">Gemini 2.0 Flash</text>
+<polyline points="90.0,194.1 175.7,224.2 261.4,292.4 347.1,352.5 432.9,401.2 518.6,442.9" fill="none" stroke="#a31545" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="20 6 4 6"/>
+<circle cx="90.0" cy="194.1" r="5" fill="#a31545" stroke="#a31545" stroke-width="2.5"/>
+<circle cx="175.7" cy="224.2" r="5" fill="#a31545" stroke="#a31545" stroke-width="2.5"/>
+<circle cx="261.4" cy="292.4" r="5" fill="#a31545" stroke="#a31545" stroke-width="2.5"/>
+<circle cx="347.1" cy="352.5" r="5" fill="#a31545" stroke="#a31545" stroke-width="2.5"/>
+<circle cx="432.9" cy="401.2" r="5" fill="#a31545" stroke="#a31545" stroke-width="2.5"/>
+<circle cx="518.6" cy="442.9" r="5" fill="#a31545" stroke="#a31545" stroke-width="2.5"/>
+<text class="halo" x="532.6" y="442.9" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="none" stroke="#ffffff" stroke-width="7" stroke-linejoin="round">Gemma 3 27B</text>
+<text x="532.6" y="442.9" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#a31545">Gemma 3 27B</text>
+</svg>

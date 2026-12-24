@@ -1,0 +1,10 @@
+1,000 tickets, 800 shared tokens, 8B on H100
+layout              cache  prompt    hit   prefill
+rules first       500,000     864  94.3%    6.5 ms      46,868 tokens stored
+customer first    500,000     852  71.3%   11.4 ms     236,727 tokens stored
+time first        500,000     864   1.8%   26.1 ms     499,836 tokens stored
+rules first        50,000     864  94.3%    6.5 ms      46,868 tokens stored
+customer first     50,000     852  20.8%   21.9 ms      49,583 tokens stored
+time first         50,000     864   1.8%   26.1 ms      49,263 tokens stored
+
+largest logit difference, reused prefix against one pass: 5.2e-06

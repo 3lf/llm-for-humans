@@ -1,0 +1,1518 @@
+{
+ "contains_number": [
+  [
+   {
+    "reward": 0.703125,
+    "right": 0.5859375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.59375,
+    "right": 0.5078125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.7890625,
+    "right": 0.6484375,
+    "signal": 0.8125
+   },
+   {
+    "reward": 0.703125,
+    "right": 0.6484375,
+    "signal": 0.875
+   },
+   {
+    "reward": 0.78125,
+    "right": 0.65625,
+    "signal": 0.875
+   },
+   {
+    "reward": 0.84375,
+    "right": 0.734375,
+    "signal": 0.6875
+   },
+   {
+    "reward": 0.671875,
+    "right": 0.59375,
+    "signal": 0.8125
+   },
+   {
+    "reward": 0.828125,
+    "right": 0.734375,
+    "signal": 0.6875
+   },
+   {
+    "reward": 0.828125,
+    "right": 0.6796875,
+    "signal": 0.625
+   },
+   {
+    "reward": 0.90625,
+    "right": 0.7109375,
+    "signal": 0.5
+   },
+   {
+    "reward": 0.8671875,
+    "right": 0.796875,
+    "signal": 0.625
+   },
+   {
+    "reward": 0.90625,
+    "right": 0.7421875,
+    "signal": 0.5625
+   },
+   {
+    "reward": 0.8828125,
+    "right": 0.6875,
+    "signal": 0.625
+   },
+   {
+    "reward": 0.6875,
+    "right": 0.5234375,
+    "signal": 0.6875
+   },
+   {
+    "reward": 0.8203125,
+    "right": 0.6171875,
+    "signal": 0.4375
+   },
+   {
+    "reward": 0.9296875,
+    "right": 0.71875,
+    "signal": 0.4375
+   },
+   {
+    "reward": 0.8046875,
+    "right": 0.6640625,
+    "signal": 0.5
+   },
+   {
+    "reward": 0.9453125,
+    "right": 0.796875,
+    "signal": 0.4375
+   },
+   {
+    "reward": 0.8515625,
+    "right": 0.6953125,
+    "signal": 0.5625
+   },
+   {
+    "reward": 0.8359375,
+    "right": 0.71875,
+    "signal": 0.3125
+   },
+   {
+    "reward": 0.875,
+    "right": 0.7578125,
+    "signal": 0.4375
+   },
+   {
+    "reward": 0.7890625,
+    "right": 0.6171875,
+    "signal": 0.4375
+   },
+   {
+    "reward": 0.8984375,
+    "right": 0.7578125,
+    "signal": 0.5625
+   },
+   {
+    "reward": 0.9296875,
+    "right": 0.671875,
+    "signal": 0.5
+   },
+   {
+    "reward": 0.8984375,
+    "right": 0.71875,
+    "signal": 0.625
+   },
+   {
+    "reward": 0.8984375,
+    "right": 0.7578125,
+    "signal": 0.5
+   },
+   {
+    "reward": 0.8515625,
+    "right": 0.703125,
+    "signal": 0.375
+   },
+   {
+    "reward": 0.9375,
+    "right": 0.71875,
+    "signal": 0.3125
+   },
+   {
+    "reward": 0.953125,
+    "right": 0.7578125,
+    "signal": 0.25
+   },
+   {
+    "reward": 0.953125,
+    "right": 0.6640625,
+    "signal": 0.25
+   },
+   {
+    "reward": 0.8125,
+    "right": 0.453125,
+    "signal": 0.5625
+   },
+   {
+    "reward": 0.921875,
+    "right": 0.5859375,
+    "signal": 0.375
+   },
+   {
+    "reward": 0.875,
+    "right": 0.5,
+    "signal": 0.3125
+   },
+   {
+    "reward": 0.8828125,
+    "right": 0.5078125,
+    "signal": 0.4375
+   },
+   {
+    "reward": 0.9453125,
+    "right": 0.609375,
+    "signal": 0.25
+   },
+   {
+    "reward": 0.921875,
+    "right": 0.59375,
+    "signal": 0.375
+   },
+   {
+    "reward": 0.921875,
+    "right": 0.6328125,
+    "signal": 0.4375
+   },
+   {
+    "reward": 0.921875,
+    "right": 0.59375,
+    "signal": 0.5
+   },
+   {
+    "reward": 0.8671875,
+    "right": 0.53125,
+    "signal": 0.3125
+   },
+   {
+    "reward": 0.890625,
+    "right": 0.4765625,
+    "signal": 0.5625
+   },
+   {
+    "reward": 0.859375,
+    "right": 0.3515625,
+    "signal": 0.5625
+   },
+   {
+    "reward": 0.8515625,
+    "right": 0.3046875,
+    "signal": 0.5
+   },
+   {
+    "reward": 0.921875,
+    "right": 0.171875,
+    "signal": 0.3125
+   },
+   {
+    "reward": 0.953125,
+    "right": 0.1328125,
+    "signal": 0.3125
+   },
+   {
+    "reward": 0.90625,
+    "right": 0.0859375,
+    "signal": 0.25
+   },
+   {
+    "reward": 0.9375,
+    "right": 0.0703125,
+    "signal": 0.3125
+   },
+   {
+    "reward": 0.9296875,
+    "right": 0.0703125,
+    "signal": 0.4375
+   },
+   {
+    "reward": 0.9140625,
+    "right": 0.0390625,
+    "signal": 0.3125
+   },
+   {
+    "reward": 0.921875,
+    "right": 0.078125,
+    "signal": 0.4375
+   },
+   {
+    "reward": 0.9453125,
+    "right": 0.0234375,
+    "signal": 0.1875
+   }
+  ],
+  [
+   {
+    "reward": 0.6953125,
+    "right": 0.5625,
+    "signal": 0.9375
+   },
+   {
+    "reward": 0.6953125,
+    "right": 0.515625,
+    "signal": 0.875
+   },
+   {
+    "reward": 0.75,
+    "right": 0.640625,
+    "signal": 0.6875
+   },
+   {
+    "reward": 0.6796875,
+    "right": 0.5859375,
+    "signal": 0.9375
+   },
+   {
+    "reward": 0.7734375,
+    "right": 0.6484375,
+    "signal": 0.625
+   },
+   {
+    "reward": 0.7890625,
+    "right": 0.6875,
+    "signal": 0.75
+   },
+   {
+    "reward": 0.8046875,
+    "right": 0.609375,
+    "signal": 0.75
+   },
+   {
+    "reward": 0.7734375,
+    "right": 0.6875,
+    "signal": 0.875
+   },
+   {
+    "reward": 0.8359375,
+    "right": 0.71875,
+    "signal": 0.6875
+   },
+   {
+    "reward": 0.84375,
+    "right": 0.6171875,
+    "signal": 0.75
+   },
+   {
+    "reward": 0.890625,
+    "right": 0.7265625,
+    "signal": 0.5
+   },
+   {
+    "reward": 0.8828125,
+    "right": 0.640625,
+    "signal": 0.625
+   },
+   {
+    "reward": 0.90625,
+    "right": 0.75,
+    "signal": 0.5
+   },
+   {
+    "reward": 0.875,
+    "right": 0.7265625,
+    "signal": 0.5625
+   },
+   {
+    "reward": 0.859375,
+    "right": 0.7421875,
+    "signal": 0.6875
+   },
+   {
+    "reward": 0.71875,
+    "right": 0.5703125,
+    "signal": 0.625
+   },
+   {
+    "reward": 0.8984375,
+    "right": 0.75,
+    "signal": 0.5
+   },
+   {
+    "reward": 0.953125,
+    "right": 0.7109375,
+    "signal": 0.375
+   },
+   {
+    "reward": 0.875,
+    "right": 0.75,
+    "signal": 0.4375
+   },
+   {
+    "reward": 0.9296875,
+    "right": 0.640625,
+    "signal": 0.25
+   },
+   {
+    "reward": 0.7890625,
+    "right": 0.671875,
+    "signal": 0.625
+   },
+   {
+    "reward": 0.84375,
+    "right": 0.6484375,
+    "signal": 0.4375
+   },
+   {
+    "reward": 0.9140625,
+    "right": 0.65625,
+    "signal": 0.5625
+   },
+   {
+    "reward": 0.828125,
+    "right": 0.6953125,
+    "signal": 0.3125
+   },
+   {
+    "reward": 0.828125,
+    "right": 0.609375,
+    "signal": 0.625
+   },
+   {
+    "reward": 0.8984375,
+    "right": 0.6953125,
+    "signal": 0.5625
+   },
+   {
+    "reward": 0.875,
+    "right": 0.6640625,
+    "signal": 0.5625
+   },
+   {
+    "reward": 0.9140625,
+    "right": 0.578125,
+    "signal": 0.375
+   },
+   {
+    "reward": 0.9296875,
+    "right": 0.546875,
+    "signal": 0.5
+   },
+   {
+    "reward": 0.890625,
+    "right": 0.6796875,
+    "signal": 0.5625
+   },
+   {
+    "reward": 0.953125,
+    "right": 0.359375,
+    "signal": 0.375
+   },
+   {
+    "reward": 0.8515625,
+    "right": 0.390625,
+    "signal": 0.5
+   },
+   {
+    "reward": 0.9140625,
+    "right": 0.4609375,
+    "signal": 0.4375
+   },
+   {
+    "reward": 0.984375,
+    "right": 0.3671875,
+    "signal": 0.125
+   },
+   {
+    "reward": 0.921875,
+    "right": 0.3046875,
+    "signal": 0.375
+   },
+   {
+    "reward": 0.7578125,
+    "right": 0.2734375,
+    "signal": 0.4375
+   },
+   {
+    "reward": 0.890625,
+    "right": 0.4609375,
+    "signal": 0.5
+   },
+   {
+    "reward": 0.9375,
+    "right": 0.4765625,
+    "signal": 0.375
+   },
+   {
+    "reward": 0.9375,
+    "right": 0.515625,
+    "signal": 0.375
+   },
+   {
+    "reward": 0.8828125,
+    "right": 0.421875,
+    "signal": 0.4375
+   },
+   {
+    "reward": 0.96875,
+    "right": 0.375,
+    "signal": 0.25
+   },
+   {
+    "reward": 0.8984375,
+    "right": 0.3828125,
+    "signal": 0.3125
+   },
+   {
+    "reward": 0.9609375,
+    "right": 0.4921875,
+    "signal": 0.3125
+   },
+   {
+    "reward": 0.921875,
+    "right": 0.359375,
+    "signal": 0.1875
+   },
+   {
+    "reward": 0.8359375,
+    "right": 0.421875,
+    "signal": 0.4375
+   },
+   {
+    "reward": 0.796875,
+    "right": 0.4296875,
+    "signal": 0.3125
+   },
+   {
+    "reward": 0.921875,
+    "right": 0.546875,
+    "signal": 0.375
+   },
+   {
+    "reward": 0.859375,
+    "right": 0.59375,
+    "signal": 0.375
+   },
+   {
+    "reward": 0.9375,
+    "right": 0.46875,
+    "signal": 0.25
+   },
+   {
+    "reward": 0.8984375,
+    "right": 0.375,
+    "signal": 0.375
+   }
+  ],
+  [
+   {
+    "reward": 0.5859375,
+    "right": 0.4921875,
+    "signal": 0.9375
+   },
+   {
+    "reward": 0.6328125,
+    "right": 0.5390625,
+    "signal": 0.875
+   },
+   {
+    "reward": 0.765625,
+    "right": 0.6640625,
+    "signal": 0.875
+   },
+   {
+    "reward": 0.703125,
+    "right": 0.546875,
+    "signal": 0.75
+   },
+   {
+    "reward": 0.78125,
+    "right": 0.640625,
+    "signal": 0.5
+   },
+   {
+    "reward": 0.7734375,
+    "right": 0.6484375,
+    "signal": 0.6875
+   },
+   {
+    "reward": 0.84375,
+    "right": 0.71875,
+    "signal": 0.625
+   },
+   {
+    "reward": 0.828125,
+    "right": 0.640625,
+    "signal": 0.5
+   },
+   {
+    "reward": 0.859375,
+    "right": 0.671875,
+    "signal": 0.5625
+   },
+   {
+    "reward": 0.8671875,
+    "right": 0.65625,
+    "signal": 0.625
+   },
+   {
+    "reward": 0.8125,
+    "right": 0.5,
+    "signal": 0.75
+   },
+   {
+    "reward": 0.8046875,
+    "right": 0.6328125,
+    "signal": 0.75
+   },
+   {
+    "reward": 0.9375,
+    "right": 0.7734375,
+    "signal": 0.375
+   },
+   {
+    "reward": 0.828125,
+    "right": 0.640625,
+    "signal": 0.5
+   },
+   {
+    "reward": 0.9453125,
+    "right": 0.6484375,
+    "signal": 0.3125
+   },
+   {
+    "reward": 0.8984375,
+    "right": 0.734375,
+    "signal": 0.5
+   },
+   {
+    "reward": 0.7890625,
+    "right": 0.6171875,
+    "signal": 0.8125
+   },
+   {
+    "reward": 0.8359375,
+    "right": 0.6953125,
+    "signal": 0.6875
+   },
+   {
+    "reward": 0.8515625,
+    "right": 0.6015625,
+    "signal": 0.5
+   },
+   {
+    "reward": 0.9453125,
+    "right": 0.7109375,
+    "signal": 0.3125
+   },
+   {
+    "reward": 0.875,
+    "right": 0.59375,
+    "signal": 0.8125
+   },
+   {
+    "reward": 0.9296875,
+    "right": 0.7265625,
+    "signal": 0.4375
+   },
+   {
+    "reward": 0.9453125,
+    "right": 0.7265625,
+    "signal": 0.3125
+   },
+   {
+    "reward": 0.9140625,
+    "right": 0.671875,
+    "signal": 0.375
+   },
+   {
+    "reward": 0.8671875,
+    "right": 0.640625,
+    "signal": 0.5625
+   },
+   {
+    "reward": 0.921875,
+    "right": 0.5625,
+    "signal": 0.4375
+   },
+   {
+    "reward": 0.9375,
+    "right": 0.6171875,
+    "signal": 0.375
+   },
+   {
+    "reward": 0.9296875,
+    "right": 0.6953125,
+    "signal": 0.5
+   },
+   {
+    "reward": 0.921875,
+    "right": 0.7734375,
+    "signal": 0.5
+   },
+   {
+    "reward": 0.8359375,
+    "right": 0.65625,
+    "signal": 0.4375
+   },
+   {
+    "reward": 0.9140625,
+    "right": 0.6796875,
+    "signal": 0.375
+   },
+   {
+    "reward": 0.90625,
+    "right": 0.6015625,
+    "signal": 0.5
+   },
+   {
+    "reward": 0.9140625,
+    "right": 0.7109375,
+    "signal": 0.5625
+   },
+   {
+    "reward": 0.8828125,
+    "right": 0.5859375,
+    "signal": 0.375
+   },
+   {
+    "reward": 0.953125,
+    "right": 0.6875,
+    "signal": 0.375
+   },
+   {
+    "reward": 0.8203125,
+    "right": 0.4765625,
+    "signal": 0.625
+   },
+   {
+    "reward": 0.84375,
+    "right": 0.609375,
+    "signal": 0.5
+   },
+   {
+    "reward": 0.921875,
+    "right": 0.5703125,
+    "signal": 0.25
+   },
+   {
+    "reward": 0.8515625,
+    "right": 0.5234375,
+    "signal": 0.5
+   },
+   {
+    "reward": 0.9609375,
+    "right": 0.640625,
+    "signal": 0.125
+   },
+   {
+    "reward": 0.9296875,
+    "right": 0.4921875,
+    "signal": 0.3125
+   },
+   {
+    "reward": 0.953125,
+    "right": 0.5625,
+    "signal": 0.25
+   },
+   {
+    "reward": 0.8984375,
+    "right": 0.5859375,
+    "signal": 0.4375
+   },
+   {
+    "reward": 0.921875,
+    "right": 0.359375,
+    "signal": 0.3125
+   },
+   {
+    "reward": 0.9375,
+    "right": 0.3828125,
+    "signal": 0.3125
+   },
+   {
+    "reward": 0.9609375,
+    "right": 0.4375,
+    "signal": 0.125
+   },
+   {
+    "reward": 0.9609375,
+    "right": 0.2734375,
+    "signal": 0.25
+   },
+   {
+    "reward": 0.859375,
+    "right": 0.2890625,
+    "signal": 0.375
+   },
+   {
+    "reward": 0.9140625,
+    "right": 0.1171875,
+    "signal": 0.1875
+   },
+   {
+    "reward": 0.9140625,
+    "right": 0.1796875,
+    "signal": 0.25
+   }
+  ]
+ ],
+ "coin": [
+  [
+   {
+    "reward": 0.390625,
+    "right": 0.5859375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.546875,
+    "right": 0.453125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.546875,
+    "right": 0.5,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.453125,
+    "right": 0.4921875,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5703125,
+    "right": 0.5390625,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5546875,
+    "right": 0.5703125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5078125,
+    "right": 0.4453125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.46875,
+    "right": 0.5625,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.4453125,
+    "right": 0.3984375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5546875,
+    "right": 0.390625,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.421875,
+    "right": 0.5234375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5390625,
+    "right": 0.3359375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.4765625,
+    "right": 0.4296875,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5,
+    "right": 0.3359375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.53125,
+    "right": 0.265625,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.4453125,
+    "right": 0.3203125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5390625,
+    "right": 0.3359375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.3984375,
+    "right": 0.34375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5234375,
+    "right": 0.2265625,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.484375,
+    "right": 0.2734375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5,
+    "right": 0.3125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5078125,
+    "right": 0.265625,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.4375,
+    "right": 0.375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5390625,
+    "right": 0.2265625,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.4609375,
+    "right": 0.3515625,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5078125,
+    "right": 0.34375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.4140625,
+    "right": 0.2734375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5078125,
+    "right": 0.2890625,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.4921875,
+    "right": 0.2265625,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.4140625,
+    "right": 0.25,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.546875,
+    "right": 0.140625,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5,
+    "right": 0.2578125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5625,
+    "right": 0.171875,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.4921875,
+    "right": 0.1953125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.484375,
+    "right": 0.3203125,
+    "signal": 0.9375
+   },
+   {
+    "reward": 0.53125,
+    "right": 0.2578125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.4765625,
+    "right": 0.2578125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.4765625,
+    "right": 0.1875,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.515625,
+    "right": 0.1953125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.421875,
+    "right": 0.2734375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5234375,
+    "right": 0.2265625,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.46875,
+    "right": 0.3203125,
+    "signal": 0.9375
+   },
+   {
+    "reward": 0.5078125,
+    "right": 0.2578125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.53125,
+    "right": 0.265625,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.40625,
+    "right": 0.140625,
+    "signal": 0.9375
+   },
+   {
+    "reward": 0.546875,
+    "right": 0.2734375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5703125,
+    "right": 0.2421875,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5546875,
+    "right": 0.2578125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.453125,
+    "right": 0.3125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5390625,
+    "right": 0.2890625,
+    "signal": 0.9375
+   }
+  ],
+  [
+   {
+    "reward": 0.46875,
+    "right": 0.5625,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5078125,
+    "right": 0.4375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.4296875,
+    "right": 0.5546875,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5859375,
+    "right": 0.484375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.4765625,
+    "right": 0.5,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5546875,
+    "right": 0.4375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.4765625,
+    "right": 0.4375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.484375,
+    "right": 0.5,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5234375,
+    "right": 0.484375,
+    "signal": 0.9375
+   },
+   {
+    "reward": 0.3984375,
+    "right": 0.546875,
+    "signal": 0.9375
+   },
+   {
+    "reward": 0.4609375,
+    "right": 0.4453125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5625,
+    "right": 0.4765625,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.53125,
+    "right": 0.4375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.421875,
+    "right": 0.421875,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5625,
+    "right": 0.390625,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.53125,
+    "right": 0.390625,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5234375,
+    "right": 0.484375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5703125,
+    "right": 0.328125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.53125,
+    "right": 0.34375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.484375,
+    "right": 0.3203125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.578125,
+    "right": 0.2265625,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5078125,
+    "right": 0.40625,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.453125,
+    "right": 0.4140625,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.53125,
+    "right": 0.484375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.4140625,
+    "right": 0.34375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5,
+    "right": 0.375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5,
+    "right": 0.4296875,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5234375,
+    "right": 0.453125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.4296875,
+    "right": 0.453125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.515625,
+    "right": 0.3984375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.484375,
+    "right": 0.53125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.515625,
+    "right": 0.3046875,
+    "signal": 0.9375
+   },
+   {
+    "reward": 0.5234375,
+    "right": 0.359375,
+    "signal": 0.9375
+   },
+   {
+    "reward": 0.578125,
+    "right": 0.2890625,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.515625,
+    "right": 0.4453125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5,
+    "right": 0.3046875,
+    "signal": 0.9375
+   },
+   {
+    "reward": 0.4609375,
+    "right": 0.46875,
+    "signal": 0.9375
+   },
+   {
+    "reward": 0.484375,
+    "right": 0.2890625,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.453125,
+    "right": 0.375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5234375,
+    "right": 0.4609375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.515625,
+    "right": 0.3984375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.4375,
+    "right": 0.375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.515625,
+    "right": 0.4375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5078125,
+    "right": 0.328125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.546875,
+    "right": 0.3203125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.4921875,
+    "right": 0.328125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.4375,
+    "right": 0.3671875,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5,
+    "right": 0.25,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5,
+    "right": 0.2421875,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.546875,
+    "right": 0.2578125,
+    "signal": 1.0
+   }
+  ],
+  [
+   {
+    "reward": 0.5078125,
+    "right": 0.4921875,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.53125,
+    "right": 0.5234375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5859375,
+    "right": 0.53125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.484375,
+    "right": 0.4453125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.4296875,
+    "right": 0.453125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.484375,
+    "right": 0.421875,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.46875,
+    "right": 0.4921875,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5859375,
+    "right": 0.3828125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.4765625,
+    "right": 0.5546875,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.4765625,
+    "right": 0.5,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5390625,
+    "right": 0.4375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.3984375,
+    "right": 0.4296875,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.484375,
+    "right": 0.515625,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.515625,
+    "right": 0.4921875,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.515625,
+    "right": 0.4609375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.546875,
+    "right": 0.4765625,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.53125,
+    "right": 0.4375,
+    "signal": 0.9375
+   },
+   {
+    "reward": 0.453125,
+    "right": 0.3671875,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5859375,
+    "right": 0.265625,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.453125,
+    "right": 0.390625,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5703125,
+    "right": 0.28125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.515625,
+    "right": 0.3828125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5234375,
+    "right": 0.2109375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.4609375,
+    "right": 0.328125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.4921875,
+    "right": 0.375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5234375,
+    "right": 0.2265625,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.4140625,
+    "right": 0.2734375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.4453125,
+    "right": 0.34375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.53125,
+    "right": 0.421875,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.46875,
+    "right": 0.265625,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.46875,
+    "right": 0.2421875,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.4296875,
+    "right": 0.3125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.4609375,
+    "right": 0.4140625,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.4453125,
+    "right": 0.265625,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.375,
+    "right": 0.265625,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.4609375,
+    "right": 0.2578125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.4375,
+    "right": 0.2578125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5078125,
+    "right": 0.296875,
+    "signal": 0.9375
+   },
+   {
+    "reward": 0.53125,
+    "right": 0.1953125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.453125,
+    "right": 0.328125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5,
+    "right": 0.109375,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.515625,
+    "right": 0.3203125,
+    "signal": 0.9375
+   },
+   {
+    "reward": 0.5546875,
+    "right": 0.3828125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.4921875,
+    "right": 0.1796875,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.6171875,
+    "right": 0.203125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.4609375,
+    "right": 0.2421875,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.5078125,
+    "right": 0.3125,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.4765625,
+    "right": 0.21875,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.515625,
+    "right": 0.171875,
+    "signal": 1.0
+   },
+   {
+    "reward": 0.4140625,
+    "right": 0.2421875,
+    "signal": 1.0
+   }
+  ]
+ ]
+}

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="400" viewBox="0 0 900 400">
+<rect width="900" height="400" fill="#ffffff"/>
+<defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" stroke="#a31545" stroke-width="2" stroke-opacity="0.45"/></pattern></defs>
+<text x="880.0" y="102.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="start" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">مالی</text>
+<text x="880.0" y="164.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="start" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">ارسال</text>
+<text x="880.0" y="226.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="start" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">فنی</text>
+<text x="880.0" y="288.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="start" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">حساب</text>
+<text x="880.0" y="350.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="start" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">لغو</text>
+<text x="660.0" y="34.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1f2937">برچسب سخت</text>
+<line x1="560.0" y1="72.0" x2="560.0" y2="380.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="570.0" y="102.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۰</text>
+<text x="570.0" y="164.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۰</text>
+<text x="570.0" y="226.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۰</text>
+<rect x="560.0" y="270.0" width="150.0" height="36.0" rx="3" fill="#64748b" stroke="#64748b" stroke-width="0"/>
+<text x="720.0" y="288.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۱</text>
+<text x="570.0" y="350.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۰</text>
+<text x="398.0" y="34.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1f2937">معلم، دمای ۱</text>
+<line x1="298.0" y1="72.0" x2="298.0" y2="380.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="298.0" y="84.0" width="2.0" height="36.0" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="0"/>
+<text x="310.0" y="102.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۰٫۰۰</text>
+<rect x="298.0" y="146.0" width="2.0" height="36.0" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="0"/>
+<text x="310.0" y="164.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۰٫۰۰</text>
+<rect x="298.0" y="208.0" width="44.6" height="36.0" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="0"/>
+<text x="352.6" y="226.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۰٫۳۰</text>
+<rect x="298.0" y="270.0" width="105.3" height="36.0" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="0"/>
+<text x="413.3" y="288.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۰٫۷۰</text>
+<rect x="298.0" y="332.0" width="2.0" height="36.0" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="0"/>
+<text x="310.0" y="350.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۰٫۰۰</text>
+<text x="136.0" y="34.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1f2937">معلم، دمای ۳</text>
+<line x1="36.0" y1="72.0" x2="36.0" y2="380.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="36.0" y="84.0" width="5.5" height="36.0" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="0"/>
+<text x="51.5" y="102.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۰٫۰۴</text>
+<rect x="36.0" y="146.0" width="5.4" height="36.0" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="0"/>
+<text x="51.4" y="164.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۰٫۰۴</text>
+<rect x="36.0" y="208.0" width="57.6" height="36.0" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="0"/>
+<text x="103.6" y="226.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۰٫۳۸</text>
+<rect x="36.0" y="270.0" width="76.7" height="36.0" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="0"/>
+<text x="122.7" y="288.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۰٫۵۱</text>
+<rect x="36.0" y="332.0" width="4.8" height="36.0" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="0"/>
+<text x="50.8" y="350.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۰٫۰۳</text>
+</svg>

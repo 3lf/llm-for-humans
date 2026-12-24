@@ -1,0 +1,18 @@
+JSON grammar: 57 states, 49 with one possible byte
+legal tokens of 2,048: at least 1, at most 8, mean 1.6
+
+300 new tickets, lowest and highest of three seeds
+model            grammar              legal     right topic
+base, no tuning  free            0% to   0%      0% to   0%
+base, no tuning  plain         100% to 100%     17% to  37%
+base, no tuning  JSON          100% to 100%     21% to  23%
+base, no tuning  JSON, space   100% to 100%     21% to  34%
+tuned on plain   free          100% to 100%     99% to 100%
+tuned on plain   plain         100% to 100%     99% to 100%
+tuned on plain   JSON          100% to 100%      8% to  43%
+tuned on plain   JSON, space   100% to 100%     59% to  89%
+tuned on JSON    free          100% to 100%     93% to  99%
+tuned on JSON    plain         100% to 100%     11% to  21%
+tuned on JSON    JSON          100% to 100%     93% to  99%
+tuned on JSON    JSON, space   100% to 100%     17% to  31%
+word counter                                    80% to  82%

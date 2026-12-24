@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600">
+<rect width="900" height="600" fill="#ffffff"/>
+<defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" stroke="#a31545" stroke-width="2" stroke-opacity="0.45"/></pattern></defs>
+<line x1="80.0" y1="500.0" x2="680.0" y2="500.0" stroke="#e8edf3" stroke-width="1.5" stroke-linecap="round"/>
+<text x="68.0" y="500.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="end" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۰</text>
+<line x1="80.0" y1="395.0" x2="680.0" y2="395.0" stroke="#e8edf3" stroke-width="1.5" stroke-linecap="round"/>
+<text x="68.0" y="395.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="end" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۲</text>
+<line x1="80.0" y1="290.0" x2="680.0" y2="290.0" stroke="#e8edf3" stroke-width="1.5" stroke-linecap="round"/>
+<text x="68.0" y="290.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="end" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۴</text>
+<line x1="80.0" y1="185.0" x2="680.0" y2="185.0" stroke="#e8edf3" stroke-width="1.5" stroke-linecap="round"/>
+<text x="68.0" y="185.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="end" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۶</text>
+<line x1="80.0" y1="80.0" x2="680.0" y2="80.0" stroke="#e8edf3" stroke-width="1.5" stroke-linecap="round"/>
+<text x="68.0" y="80.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="end" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۸</text>
+<line x1="80.0" y1="500.0" x2="80.0" y2="506.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="80.0" y="526.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۰</text>
+<line x1="165.7" y1="500.0" x2="165.7" y2="506.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="165.7" y="526.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۵۰</text>
+<line x1="251.4" y1="500.0" x2="251.4" y2="506.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="251.4" y="526.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۱۰۰</text>
+<line x1="337.1" y1="500.0" x2="337.1" y2="506.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="337.1" y="526.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۱۵۰</text>
+<line x1="422.9" y1="500.0" x2="422.9" y2="506.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="422.9" y="526.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۲۰۰</text>
+<line x1="508.6" y1="500.0" x2="508.6" y2="506.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="508.6" y="526.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۲۵۰</text>
+<line x1="594.3" y1="500.0" x2="594.3" y2="506.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="594.3" y="526.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۳۰۰</text>
+<line x1="680.0" y1="500.0" x2="680.0" y2="506.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="680.0" y="526.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۳۵۰</text>
+<line x1="80.0" y1="500.0" x2="680.0" y2="500.0" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+<line x1="80.0" y1="80.0" x2="80.0" y2="500.0" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+<text x="380.0" y="566.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1f2937">گام آموزش</text>
+<text x="80.0" y="48.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="end" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1f2937">مقدار Loss</text>
+<line x1="80.0" y1="99.7" x2="680.0" y2="99.7" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-dasharray="8 7"/>
+<text x="680.0" y="123.7" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="start" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">حدس یکنواخت: ۷٫۶۲</text>
+<polygon points="80.0,96.7 122.9,154.7 165.7,170.9 208.6,203.4 251.4,234.6 294.3,256.5 337.1,274.2 380.0,289.1 422.9,306.0 465.7,322.6 508.6,339.8 551.4,363.5 594.3,386.0 637.1,402.7 680.0,416.0 680.0,437.7 637.1,419.0 594.3,405.1 551.4,381.6 508.6,359.3 465.7,340.4 422.9,317.6 380.0,298.1 337.1,283.2 294.3,268.9 251.4,242.4 208.6,210.4 165.7,172.9 122.9,155.3 80.0,96.9" fill="#f1f5f9"/>
+<polyline points="80.0,96.8 122.9,154.9 165.7,171.7 208.6,207.8 251.4,239.5 294.3,264.6 337.1,279.6 380.0,294.9 422.9,313.0 465.7,332.3 508.6,350.7 551.4,374.3 594.3,398.0 637.1,412.8 680.0,426.6" fill="none" stroke="#64748b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="694.0" y="406.6" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="end" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">یک کتاب،</text>
+<text x="694.0" y="439.6" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="end" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">متن دیده‌شده</text>
+<polygon points="80.0,96.9 122.9,151.8 165.7,165.4 208.6,192.3 251.4,212.2 294.3,224.2 337.1,231.9 380.0,234.9 422.9,232.7 465.7,228.4 508.6,223.4 551.4,217.1 594.3,210.4 637.1,203.6 680.0,195.9 680.0,203.1 637.1,209.0 594.3,216.3 551.4,223.7 508.6,228.3 465.7,231.9 422.9,236.9 380.0,235.4 337.1,232.7 294.3,228.8 251.4,217.2 208.6,197.5 165.7,165.6 122.9,151.8 80.0,97.2" fill="#e6eeff"/>
+<polyline points="80.0,97.1 122.9,151.8 165.7,165.5 208.6,195.7 251.4,215.4 294.3,226.6 337.1,232.3 380.0,235.1 422.9,234.2 465.7,230.5 508.6,225.2 551.4,219.5 594.3,212.7 637.1,205.9 680.0,198.9" fill="none" stroke="#1d4ed8" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="694.0" y="172.9" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="end" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">یک کتاب،</text>
+<text x="694.0" y="205.9" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="end" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">متن ندیده</text>
+<circle cx="380.0" cy="235.1" r="7" fill="#e08a00" stroke="#e08a00" stroke-width="2.5"/>
+<text class="halo" x="380.0" y="269.1" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="none" stroke="#ffffff" stroke-width="7" stroke-linejoin="round">گام ۱۷۵</text>
+<text x="380.0" y="269.1" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#8f4f00">گام ۱۷۵</text>
+<polygon points="80.0,96.9 122.9,146.4 165.7,159.2 208.6,183.1 251.4,201.8 294.3,216.4 337.1,225.7 380.0,232.5 422.9,239.0 465.7,240.3 508.6,242.9 551.4,244.6 594.3,244.3 637.1,243.2 680.0,239.8 680.0,245.7 637.1,247.2 594.3,247.4 551.4,246.6 508.6,244.9 465.7,243.9 422.9,240.4 380.0,236.8 337.1,229.9 294.3,222.8 251.4,209.9 208.6,187.5 165.7,160.6 122.9,146.6 80.0,97.2" fill="#def5f0"/>
+<polyline points="80.0,97.1 122.9,146.5 165.7,159.8 208.6,185.4 251.4,206.1 294.3,220.0 337.1,228.4 380.0,235.2 422.9,239.7 465.7,242.6 508.6,244.0 551.4,245.3 594.3,245.7 637.1,244.6 680.0,242.4" fill="none" stroke="#0f9f8a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 8"/>
+<text x="694.0" y="252.4" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="end" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#0b6b5e">دو کتاب،</text>
+<text x="694.0" y="285.4" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="end" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#0b6b5e">متن ندیده</text>
+</svg>

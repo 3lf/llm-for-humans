@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="590" viewBox="0 0 900 590">
+<rect width="900" height="590" fill="#ffffff"/>
+<defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" stroke="#a31545" stroke-width="2" stroke-opacity="0.45"/></pattern></defs>
+<line x1="90.0" y1="470.0" x2="730.0" y2="470.0" stroke="#e8edf3" stroke-width="1.5" stroke-linecap="round"/>
+<text x="78.0" y="470.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="end" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۶۰</text>
+<line x1="90.0" y1="379.5" x2="730.0" y2="379.5" stroke="#e8edf3" stroke-width="1.5" stroke-linecap="round"/>
+<text x="78.0" y="379.5" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="end" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۷۰</text>
+<line x1="90.0" y1="289.0" x2="730.0" y2="289.0" stroke="#e8edf3" stroke-width="1.5" stroke-linecap="round"/>
+<text x="78.0" y="289.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="end" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۸۰</text>
+<line x1="90.0" y1="198.6" x2="730.0" y2="198.6" stroke="#e8edf3" stroke-width="1.5" stroke-linecap="round"/>
+<text x="78.0" y="198.6" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="end" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۹۰</text>
+<line x1="90.0" y1="108.1" x2="730.0" y2="108.1" stroke="#e8edf3" stroke-width="1.5" stroke-linecap="round"/>
+<text x="78.0" y="108.1" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="end" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۱۰۰</text>
+<line x1="159.5" y1="470.0" x2="159.5" y2="476.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="159.5" y="496.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۸</text>
+<line x1="326.8" y1="470.0" x2="326.8" y2="476.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="326.8" y="496.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۱۶</text>
+<line x1="494.1" y1="470.0" x2="494.1" y2="476.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="494.1" y="496.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۳۲</text>
+<line x1="661.5" y1="470.0" x2="661.5" y2="476.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="661.5" y="496.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۶۴</text>
+<line x1="90.0" y1="470.0" x2="730.0" y2="470.0" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+<line x1="90.0" y1="90.0" x2="90.0" y2="470.0" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+<text x="410.0" y="536.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1f2937">عددی که برای هر توکن می‌مونه</text>
+<text x="90.0" y="58.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="end" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1f2937">جواب درست (درصد)</text>
+<polyline points="159.5,349.7 326.8,150.8 494.1,111.8 661.5,109.2" fill="none" stroke="#1d4ed8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="159.5" y1="356.4" x2="159.5" y2="344.4" stroke="#1d4ed8" stroke-width="6" stroke-linecap="round"/>
+<circle cx="159.5" cy="349.7" r="7" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="2.5"/>
+<text x="175.5" y="375.7" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#1d4ed8">MQA</text>
+<line x1="326.8" y1="161.0" x2="326.8" y2="138.0" stroke="#1d4ed8" stroke-width="6" stroke-linecap="round"/>
+<circle cx="326.8" cy="150.8" r="7" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="2.5"/>
+<line x1="494.1" y1="113.4" x2="494.1" y2="109.5" stroke="#1d4ed8" stroke-width="6" stroke-linecap="round"/>
+<circle cx="494.1" cy="111.8" r="7" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="2.5"/>
+<line x1="661.5" y1="110.4" x2="661.5" y2="108.2" stroke="#1d4ed8" stroke-width="6" stroke-linecap="round"/>
+<circle cx="661.5" cy="109.2" r="7" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="2.5"/>
+<text x="677.5" y="135.2" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#1d4ed8">MHA</text>
+<text class="halo" x="276.7" y="280.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="none" stroke="#ffffff" stroke-width="7" stroke-linejoin="round">GQA</text>
+<text x="276.7" y="280.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#1d4ed8">GQA</text>
+<polyline points="168.9,238.2 336.3,162.8 503.6,133.0" fill="none" stroke="#0f9f8a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 8"/>
+<line x1="168.9" y1="260.4" x2="168.9" y2="226.7" stroke="#0f9f8a" stroke-width="6" stroke-linecap="round"/>
+<circle cx="168.9" cy="238.2" r="7" fill="#0f9f8a" stroke="#0f9f8a" stroke-width="2.5"/>
+<line x1="336.3" y1="175.5" x2="336.3" y2="144.4" stroke="#0f9f8a" stroke-width="6" stroke-linecap="round"/>
+<circle cx="336.3" cy="162.8" r="7" fill="#0f9f8a" stroke="#0f9f8a" stroke-width="2.5"/>
+<line x1="503.6" y1="135.3" x2="503.6" y2="129.6" stroke="#0f9f8a" stroke-width="6" stroke-linecap="round"/>
+<circle cx="503.6" cy="133.0" r="7" fill="#0f9f8a" stroke="#0f9f8a" stroke-width="2.5"/>
+<text class="halo" x="168.9" y="208.2" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="none" stroke="#ffffff" stroke-width="7" stroke-linejoin="round">MLA</text>
+<text x="168.9" y="208.2" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#0b6b5e">MLA</text>
+</svg>

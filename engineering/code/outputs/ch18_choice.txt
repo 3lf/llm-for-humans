@@ -1,0 +1,19 @@
+3B model: 3,211,963,392 parameters
+one ticket on H100: device time in ms, prefill + decode
+last two columns: batch 64, the 800 shared tokens come from a prefix cache
+          weights  KV/token      batch 1   batch 64 tickets/s    cached tickets/s
+8B, BF16  15.0 GiB   128 KiB    31 + 1292    31 + 32        16    6 + 32        26
+8B, INT4   5.7 GiB   128 KiB     31 + 446    31 + 19        20    6 + 19        39
+3B, BF16   6.0 GiB   112 KiB     13 + 559    13 + 19        31    3 + 19        45
+3B, INT4   2.2 GiB   112 KiB     13 + 217    13 + 14        37    3 + 14        60
+
+whole H100 cards for a load; one card costs 2,160 USD per month
+          15 tickets/s   150 tickets/s   150 with cached prefix
+8B, BF16             1              10                        6
+8B, INT4             1               8                        4
+3B, BF16             1               5                        4
+3B, INT4             1               5                        3
+
+distillation on 100,000 tickets, 120 million tokens
+teacher forward 1.0 GPU hours
+student training, one epoch 1.3 hours

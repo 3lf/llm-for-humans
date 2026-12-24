@@ -1,0 +1,39 @@
+state of the 8B model for each GPU (GiB)
+GPUs           2       4       8      16
+DDP        119.6   119.6   119.6   119.6
+ZeRO-1      74.8    52.3    41.1    35.5
+ZeRO-2      67.3    41.1    28.0    21.5
+ZeRO-3      59.8    29.9    15.0     7.5
+
+one window of 2,048 tokens through the 8B model, BF16
+one block keeps        385 MiB, 193 KiB per token
+attention maps         260 MiB more, without a fused kernel
+input of one block      16 MiB
+32 blocks             12.0 GiB
+peak, keep all        14.0 GiB
+peak, recompute        2.5 GiB
+
+FLOPs of one step with recompute, against without (small model)
+predicted: 4 passes / 3 passes = 1.33
+measured: 1.23, without early stop: 1.29
+
+windows of 2,048 tokens that fit on each GPU
+                       keep all  recompute
+2 H100 SXM    ZeRO-1          0          1
+2 H100 SXM    ZeRO-3          1          6
+8 H100 SXM    ZeRO-1          2         15
+8 H100 SXM    ZeRO-3          4         24
+8 RTX 4090    ZeRO-1          0          0
+8 RTX 4090    ZeRO-3          0          2
+
+checkpoint interval: save 5 min, one failure each 24 h
+ hours   formula  simulated
+  0.25     33.9%      34.3%
+   0.5     17.7%      18.1%
+     1     10.4%      10.8%
+     2      8.3%       8.7%
+     4     10.4%      11.3%
+     8     17.7%      20.3%
+    12     25.7%      29.8%
+best by the formula: 2.0 h
+a failure each 3.1 h, save 1 min: every 19 min

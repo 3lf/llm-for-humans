@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="330" viewBox="0 0 900 330">
+<rect width="900" height="330" fill="#ffffff"/>
+<defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" stroke="#a31545" stroke-width="2" stroke-opacity="0.45"/></pattern></defs>
+<rect x="690.0" y="60.0" width="180.0" height="110.0" rx="10" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="780.0" y="98.5" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">مدل SFT</text>
+<text x="780.0" y="132.5" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">جواب می‌نویسه</text>
+<rect x="470.0" y="60.0" width="180.0" height="110.0" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+<text x="560.0" y="98.5" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">جفت‌ها</text>
+<text x="560.0" y="132.5" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">کدوم بهتره؟</text>
+<rect x="250.0" y="60.0" width="180.0" height="110.0" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+<text x="340.0" y="98.5" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">مدل پاداش</text>
+<text x="340.0" y="132.5" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">نمره می‌ده</text>
+<rect x="30.0" y="60.0" width="180.0" height="110.0" rx="10" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="120.0" y="98.5" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">مدل نهایی</text>
+<text x="120.0" y="132.5" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">پاداش بیشتر</text>
+<polygon points="654.0,115.0 665.4,109.9 665.4,120.1" fill="#64748b"/>
+<line x1="686.0" y1="115.0" x2="664.0" y2="115.0" stroke="#64748b" stroke-width="2.5" stroke-linecap="round"/>
+<polygon points="434.0,115.0 445.4,109.9 445.4,120.1" fill="#64748b"/>
+<line x1="466.0" y1="115.0" x2="444.0" y2="115.0" stroke="#64748b" stroke-width="2.5" stroke-linecap="round"/>
+<polygon points="214.0,115.0 225.4,109.9 225.4,120.1" fill="#64748b"/>
+<line x1="246.0" y1="115.0" x2="224.0" y2="115.0" stroke="#64748b" stroke-width="2.5" stroke-linecap="round"/>
+<polyline points="560.0,176.0 560.0,250.0 120.0,250.0" fill="none" stroke="#0f9f8a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="120.0,176.0 125.5,188.4 114.5,188.4" fill="#0f9f8a"/>
+<line x1="120.0" y1="250.0" x2="120.0" y2="186.9" stroke="#0f9f8a" stroke-width="3" stroke-linecap="round"/>
+<text x="340.0" y="282.0" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#0b6b5e">راه DPO: مستقیم از جفت‌ها به وزن‌ها</text>
+</svg>

@@ -1,0 +1,37 @@
+eight weights, INT4, one step for all
+normal   step 0.130  codes [-6, -2, 0, 1, 2, 3, 4, 7]
+         first seven: 7 levels, mean error 0.039
+outlier  step 1.071  codes [-1, 0, 0, 0, 0, 0, 1, 7]
+         first seven: 3 levels, mean error 0.276
+
+one layer (2.ffn.up, 768 x 256), INT4, group 32
+method   weight error   output error on unseen text
+plain          0.65%                0.498%
+GPTQ           0.94%                0.276%
+AWQ            0.66%                0.495%
+
+three nokhodi models, validation loss 4.86, 4.90, 4.89 in FP32
+mean increase after rounding; last three columns with groups of 32
+bits   one scale   per row     plain      GPTQ       AWQ
+   8     +0.000     +0.000     +0.000     -0.000     +0.000
+   6     +0.003     +0.001     +0.000     +0.000     +0.000
+   4     +0.041     +0.016     +0.007     +0.004     +0.007
+   3     +0.220     +0.089     +0.040     +0.028     +0.041
+   2     +1.394     +0.563     +0.271     +0.185     +0.272
+lowest and highest of the three models with 2 bits
+plain  +0.261 to +0.287
+GPTQ   +0.177 to +0.190
+AWQ    +0.249 to +0.304
+
+8B checkpoint, tables in BF16 (GiB)
+bits group  bits/weight  tables  codes  scales  total
+   8   128         8.19    1.95   6.50   0.15    8.61
+   4   128         4.16    1.95   3.25   0.13    5.33
+   4    32         4.62    1.95   3.25   0.51    5.71
+   3    32         3.59    1.95   2.44   0.48    4.87
+
+sequences next to the weights: BF16 -> INT4 with group 32
+RTX 4090   1,200 tokens    48 ->  111
+RTX 4090   8,192 tokens     7 ->   16
+H100 SXM   1,200 tokens   430 ->  493
+H100 SXM   8,192 tokens    63 ->   72

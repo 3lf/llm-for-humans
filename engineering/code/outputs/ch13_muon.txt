@@ -1,0 +1,4 @@
+held-out loss after 120 steps, steady recipe
+AdamW     5.35   5.29   5.29    5.29 to 5.35
+Muon      5.19   5.18   5.19    5.18 to 5.19
+AdamW at other rates, seed 0: 5e-04 5.52, 2e-03 5.70

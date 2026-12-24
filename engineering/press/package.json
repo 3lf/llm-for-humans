@@ -1,0 +1,21 @@
+{
+  "name": "llm-engineering-press",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "node lint.mjs ../README.md ../CONTRIBUTING.md ../chapters/*.md ../appendix/*.md",
+    "build": "node build.mjs readme-press.config.mjs normal",
+    "build:all": "node build.mjs readme-press.config.mjs all"
+  },
+  "dependencies": {
+    "katex": "^0.19.1",
+    "mdast-util-to-string": "^4.0.0",
+    "playwright-core": "^1.66.1",
+    "readme-press": "^0.4.0",
+    "remark-gfm": "^4.0.1",
+    "remark-parse": "^11.0.0",
+    "unified": "^11.0.5",
+    "unist-util-visit": "^5.2.0"
+  }
+}

@@ -1,0 +1,40 @@
+same tokens with and without cache: True
+8B, 1,000 in, 200 out: 183x more FLOP without cache
+H100 seconds for one answer: 6.8 without cache, 1.3 with cache, 0.063 with cache in a batch of 64
+
+8B on H100, 1,000 in, 200 out, 3.0 USD/h
+ batch  prefill ms   ITL ms  tok/s/user  output tok/s   USD/1M: in   out
+     1          31      6.5         155           151        0.026  5.38
+     4          31      6.6         150           551        0.026  1.38
+    16          31      7.4         135         1,624        0.026  0.38
+    64          31     10.3          97         3,166        0.026  0.13
+   128          31     14.3          70         3,761        0.026  0.09
+   256          31     22.1          45         4,151        0.026  0.07
+
+output tokens/s, 1,000 in, 1,000 out: our formula and NVIDIA's measurement
+ batch   formula  measured  ratio
+     1       154       153   1.00
+    25     2,697     2,585   0.96
+    50     4,120     4,153   1.01
+   100     5,595     5,915   1.06
+   200     6,816     7,425   1.09
+FP8 weights, one request, ITL: formula 3.3 ms, measured 4.5 ms
+
+sequences that fit next to the BF16 weights, by total length
+            1,200   8,192  32,768
+RTX 4090       48       7       1
+H100 SXM      430      63      15
+
+ceiling with all 368 places full: 21.4 requests/s
+
+queue: Poisson arrivals, 20,000 requests, times in ms
+ req/s   TTFT p50     p95     p99   ITL p50     p99   in system
+     2         41      57      74       6.6      37           3
+     8         43      95     128       7.4      39          16
+    14         56     144     200       9.4      72          47
+    18         85     217     303      13.9     137         106
+    20        118     293     415      44.4     202         191
+    21        175    1326    1675      55.1     214         283
+    22       5247   16470   17974      90.7     214         493
+p95 at 20 req/s, five seeds: 274 to 293
+p95 at 21 req/s, five seeds: 336 to 1326

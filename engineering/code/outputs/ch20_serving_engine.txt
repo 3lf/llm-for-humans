@@ -1,0 +1,52 @@
+32 answers in 8 slots, static: 2,182 steps, 44% of slots busy
+32 answers in 8 slots, refill: 1,206 steps, 80% of slots busy
+
+tickets on one H100, 20 requests/s, times in ms
+policy                  TTFT p50     p95  ITL p50   p99   max  running  KV held  KV real
+static batch of 64        91,233 162,379      8.4    10    10       27       6%       6%
+refill, reserve 8,192      5,687  10,456     10.6    64   125       60      94%      14%
+refill, blocks                66     175     12.9    97   188       84      19%      19%
+blocks + prefix cache         14      20      8.7    14    26       33       3%       3%
+
+5% long documents, 20 requests/s, prefix cache on
+token budget            TTFT p50     p95  ITL p50   p99   max  predicted step  ratio
+no limit                      23     404     12.4   254   555
+8,192                         23     421     12.4   254   285           284.2   0.90
+2,048                         22     363     12.1    74    77            71.0   1.05
+1,024                         22     376     11.7    38    39            35.5   1.08
+512                           20     391     11.1    19    20            17.8   1.08
+256                           25     525     10.0    12    12             8.9   1.32
+largest budget for 40 ms on H100 SXM: 1,153 tokens
+largest budget for 40 ms on RTX 4090: 192 tokens
+
+answers of about 1,000 tokens on one RTX 4090, budget 192, prefix cache on
+2.5 requests/s, 200 requests, times in seconds
+max sequences   TTFT p50    p95  longest gap  gap > 1 s  preempted  tokens again   end
+1,024                0.1   47.2         23.3         55        257        62,682   273
+64                   0.1   49.5         17.2         47        250        58,410   273
+48                   9.9   52.4         12.0         28        103        24,738   280
+40                  19.6   64.4          0.0          0          0             0   289
+tokens written in each run: 209,175
+longest gap with three arrival seeds:
+  max sequences 1,024: 11.6 to 29.4 s
+  max sequences    40: 0.0 to 5.4 s
+
+move the KV or compute it again? times in ms
+tokens    KV MiB  compute   10 Gb/s  100 Gb/s  400 Gb/s  break-even GB/s
+1,000        125       31       105        10         3              4.2
+8,192       1024      284       859        86        21              3.8
+
+6 documents/s of 8,000 tokens on three H100, TTFT target 1 s
+share of requests inside both targets
+compute and memory    TPOT target  together  its budget  split 2:1
+at the same time            40 ms      100%       1,024        83%
+at the same time            20 ms      100%         512        83%
+at the same time            15 ms      100%         256        58%
+one after another           40 ms       84%       4,096        76%
+one after another           20 ms       30%       4,096        75%
+one after another           15 ms       15%       4,096        39%
+
+sequences on one H100, ITL target 40 ms, prefix cache on
+traffic               ITL allows  memory allows
+tickets only                 546          1,289
+5% long documents            414            687

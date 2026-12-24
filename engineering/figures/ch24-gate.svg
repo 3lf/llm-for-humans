@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="370" viewBox="0 0 900 370">
+<rect width="900" height="370" fill="#ffffff"/>
+<defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" stroke="#a31545" stroke-width="2" stroke-opacity="0.45"/></pattern></defs>
+<line x1="250.0" y1="270.0" x2="250.0" y2="276.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="250.0" y="296.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">⁦−۸⁩</text>
+<line x1="316.7" y1="270.0" x2="316.7" y2="276.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="316.7" y="296.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">⁦−۶⁩</text>
+<line x1="383.3" y1="270.0" x2="383.3" y2="276.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="383.3" y="296.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">⁦−۴⁩</text>
+<line x1="450.0" y1="270.0" x2="450.0" y2="276.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="450.0" y="296.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">⁦−۲⁩</text>
+<line x1="516.7" y1="270.0" x2="516.7" y2="276.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="516.7" y="296.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۰</text>
+<line x1="583.3" y1="270.0" x2="583.3" y2="276.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="583.3" y="296.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۲</text>
+<line x1="650.0" y1="270.0" x2="650.0" y2="276.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="650.0" y="296.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۴</text>
+<line x1="716.7" y1="270.0" x2="716.7" y2="276.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="716.7" y="296.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۶</text>
+<line x1="783.3" y1="270.0" x2="783.3" y2="276.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="783.3" y="296.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۸</text>
+<line x1="850.0" y1="270.0" x2="850.0" y2="276.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="850.0" y="296.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۱۰</text>
+<line x1="250.0" y1="270.0" x2="850.0" y2="270.0" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+<line x1="250.0" y1="90.0" x2="250.0" y2="270.0" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+<text x="550.0" y="336.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1f2937">تغییر سهم پیداشده «لغو» (واحد درصد)</text>
+<line x1="516.7" y1="90.0" x2="516.7" y2="270.0" stroke="#64748b" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="8 7"/>
+<line x1="450.0" y1="90.0" x2="450.0" y2="270.0" stroke="#a31545" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="8 7"/>
+<text x="450.0" y="68.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#a31545">مرز قبول</text>
+<line x1="341.2" y1="140.0" x2="778.9" y2="140.0" stroke="#e08a00" stroke-width="5" stroke-linecap="round"/>
+<line x1="341.2" y1="129.0" x2="341.2" y2="151.0" stroke="#e08a00" stroke-width="3" stroke-linecap="round"/>
+<line x1="778.9" y1="129.0" x2="778.9" y2="151.0" stroke="#e08a00" stroke-width="3" stroke-linecap="round"/>
+<circle cx="557.3" cy="140.0" r="8" fill="#e08a00" stroke="#e08a00" stroke-width="2.5"/>
+<text x="226.0" y="140.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="start" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#8f4f00">۱٬۰۰۰ تیکت</text>
+<line x1="516.7" y1="220.0" x2="710.7" y2="220.0" stroke="#0f9f8a" stroke-width="5" stroke-linecap="round"/>
+<line x1="516.7" y1="209.0" x2="516.7" y2="231.0" stroke="#0f9f8a" stroke-width="3" stroke-linecap="round"/>
+<line x1="710.7" y1="209.0" x2="710.7" y2="231.0" stroke="#0f9f8a" stroke-width="3" stroke-linecap="round"/>
+<circle cx="609.9" cy="220.0" r="8" fill="#0f9f8a" stroke="#0f9f8a" stroke-width="2.5"/>
+<text x="226.0" y="220.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="start" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#0b6b5e">۳٬۹۵۴ تیکت</text>
+</svg>

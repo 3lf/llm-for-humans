@@ -1,0 +1,87 @@
+text: 31 characters, 57 bytes
+ids:  [2032, 811, 998, 685, 352, 363, 359]
+token ids       [1, 7]               7 numbers
+embedding       [1, 7, 256]      1,792 numbers
+after 4 blocks  [1, 7, 256]      1,792 numbers
+logits          [1, 7, 2048]    14,336 numbers
+probabilities   [1, 7, 2048]    14,336 numbers
+
+first 60 merges on the Persian corpus
+26 of them only join the two bytes of one letter
+longest pieces: [' با', ' هم', ' بر', ' می\u200c']
+
+bytes  tokens  spelling
+   11       2  می‌شه
+    8       2  میشه
+    9       4  می شه
+   15       2  این کتاب
+   15       5  این كتاب
+
+tokens per word, vocabulary 1,024, Python 3.13.18
+Persian share   Persian text   English text
+           0%           9.09           2.67
+           5%           3.91           2.74
+          50%           2.49           3.64
+         100%           2.03           7.03
+
+1,000 support tickets, 16,004 words
+tokens per word        Persian ی ک   Arabic ي ك
+nokhodi, 2,048 tokens         2.09         3.26
+0% Persian                    9.30         9.30
+5% Persian                    4.07         4.79
+50% Persian                   2.84         3.72
+100% Persian                  2.50         3.46
+
+X @ W = [[5.0, 2.0, -1.0], [2.0, 1.0, 0.0]], same as torch: True
+softmax [0.95, 0.047, 0.002]
+softmax [0.665, 0.245, 0.09]
+lookup equals one-hot times table: True
+nokhodi         7.9 million FLOP for each token
+ref-8b     15,007.8 million FLOP for each token
+
+entropy 5.07, of at most 7.62
+setting    tokens left  best token  other 2,040
+T=1              2,048       10.6%        63.0%
+T=0.5            2,048       40.5%        11.8%
+T=1.5            2,048        3.1%        86.6%
+top-k 8              8       28.8%         0.0%
+top-p 0.5           17       21.1%        26.6%
+top-p 0.9          418       11.8%        58.9%
+min-p 0.1           17       21.1%        26.6%
+best 8: ['دو', 'توکن', 'بار', 'کدوم', 'چ', 'چیزی', 'سه', 'قدم']
+
+tokens left after:      our sentence   KV memory
+best token                      10.6%       35.8%
+top-k 8                             8           8
+top-p 0.5                          17           2
+min-p 0.1                          17           4
+
+one space more at the end of the text
+ 10.640% -> 0.000%  دو
+  8.693% -> 0.002%  توکن
+new favorites: ['2', '0.']
+
+notes of one token: 2,048 numbers, largest 4.8
+add a token at the end:   change 1.7e-06
+change the first token:   change 6.5e-01 in the later tokens
+
+[greedy]
+حافظه پر می‌شه، چون مدل برای هر دو تا عدد ببینی تا تا تا تا عدد رو ببین:
+اگه مدل و بعد از یه مدل کوچیک‌تر باشه، ولی برای هر دو تا عدد، یه مدل
+
+[T=1]
+حافظه پر می‌شه، چون مدل برای هر دیگر وزن، فقط دو دنباله متفاوت بودی،سوال دو تا بره،
+وقتی شدت ۲۰ راه. اول به بعد که این عدد طرف می‌شه؟
+پرسی
+
+[T=1, min-p 0.1]
+حافظه پر می‌شه، چون مدل برای هر تیکه متفاوت، فقط با هم اول تا عدد رو تو این حساب کرد، دو تا بلوک مهمه.
+اگه مدل هم این عدد رو حساب کنی و یه مرحله
+
+tokens through the model: 720, tokens in the text: 38
+
+words that are in neither book, 40 runs of 32 tokens
+T=1              13.9%
+T=0.5             2.8%
+T=1, top-p 0.9    9.4%
+T=1, min-p 0.1    3.6%

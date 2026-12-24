@@ -1,0 +1,114 @@
+old against new version, 3,954 test tickets, 981 customers
+ words  accuracy 77.0 +/- 1.3   macro F1 72.4
+ old-0  accuracy 90.0 +/- 0.9   macro F1 87.2
+ new-0  accuracy 91.1 +/- 0.9   macro F1 88.8
+ accuracy, two separate tests    +1.2 points, 95% interval -0.1 to +2.5
+ accuracy, the same tickets      +1.2 points, 95% interval +0.8 to +1.6
+ macro F1, whole customers       +1.5 points, 95% interval +0.9 to +2.2
+ McNemar: 14 broken, 61 fixed, p = 3.8e-08
+
+the labels have errors too
+ a perfect model would score 91.6
+ and would find 72% of the rarest topic
+ old-0 against the clean labels: 98.1
+ new-0 against the clean labels: 99.4
+ new-0: 350 errors, and 329 are errors of the label
+ new-0 without one right answer on the rarest topic: 86.2
+
+accuracy of three training seeds
+ old: 90.0  90.5  90.3
+ new: 91.1  91.1  91.2
+
+tickets that show a change of accuracy (80% power, 5% level)
+ versions disagree on        5%       10%       20%
+ change 3.0 points          434       869     1,740
+ change 2.0 points          978     1,958     3,918
+ change 1.0 points        3,918     7,838    15,678
+ change 0.5 points       15,678    31,358    62,718
+ our two versions disagree on 1.9%: 1,488 tickets for 1 point
+ two separate tests, 90% to 91%: 13,477 tickets each
+ no bad answer in N: the bad share can still be
+  N =    50: 5.8%
+  N =   300: 1.0%
+  N = 1,000: 0.3%
+
+calibration, temperature from 964 tuning tickets
+                     confidence   accuracy   ECE   loss   above 99%: right
+ new-0      T = 1.00      90.2       91.1   4.1   0.44      0%
+ new-0      T = 1.04      89.1       91.1   4.2   0.44      0%
+ memorized  T = 1.00      95.1       88.9   6.8   0.62     49%: 91%
+ memorized  T = 1.70      85.5       88.9   6.4   0.50      0%
+ new-0 has 22 real errors; the least sure tickets go to a person
+    40 tickets (1%): 16 errors
+    79 tickets (2%): 20 errors
+   198 tickets (5%): 22 errors
+
+a judge that likes the style of the new version, 1,000 replies each
+       true   judge says    corrected, own labels    with labels of old
+ old     80         78.1          83 (76 to 90)          83 (76 to 90)
+ new     78         80.4          77 (69 to 84)          86 (80 to 93)
+ new minus old in 2,000 repeats (true: -2), and how often new wins
+  judge says             +5.8   100.0%
+  corrected, own labels  -2.1    31.6%
+  with labels of old     +8.3   100.0%
+
+A/A test, 14 days, 1,000 answers a day in each arm, bad share 2%
+  1 look(s): a false winner in 5% of the tests
+ 14 look(s): a false winner in 23% of the tests
+ answers in each arm to see the bad share grow from 2%
+  to 2.1%:  314,847
+  to 2.5%:   13,791
+  to 3.0%:    3,819
+  to 4.0%:    1,137
+  to 6.0%:      373
+
+8B on RTX 4090: tickets on the way, tok/s of one user, tok/s of the GPU
+               one user     GPU   accuracy   two axes   three axes
+ BF16 x 1           47       47      91.1          -          -
+ BF16 x 16          41      652      91.1          -          -
+ BF16 x 48          32    1,545      91.1          -          -
+ INT8 x 1           87       87      91.1          -          -
+ INT8 x 16          69    1,098      91.1          -          -
+ INT8 x 95          33    3,093      91.1          -          -
+ INT4 x 1          162      162      91.2        yes        yes
+ INT4 x 16         108    1,729      91.2          -        yes
+ INT4 x 121         33    3,941      91.2          -        yes
+ INT2 x 1          283      283      72.2        yes        yes
+ INT2 x 16         152    2,427      72.2          -        yes
+ INT2 x 134         33    4,364      72.2          -        yes
+
+peak 12 tickets/s, 95% inside the promise, prefix cache on
+        tickets/s of one GPU   GPUs   with one spare   USD per day
+ BF16              4.5           3              4              85
+ INT8              8.0           2              3              64
+ INT4             10.0           2              3              64
+ INT2             11.0           2              3              64
+ BF16, one H100   46.0           1              2             211
+
+release gate against the version in production (old, seed 0)
+1,000 test tickets, 82 of the rarest topic
+ int4: collect more data
+   macro F1          +1.6 points, 95% interval +0.3 to +3.0         pass
+   rarest topic      +1.2 points, 95% interval -5.3 to +7.9         not sure
+   cost of rounding  +0.3 points, 95% interval +0.0 to +0.8         pass
+3,954 test tickets, 286 of the rarest topic
+ new-0: release
+   macro F1          +1.5 points, 95% interval +0.9 to +2.2         pass
+   rarest topic      +2.8 points, 95% interval +0.0 to +5.8         pass
+   cost of rounding  +0.0 points, 95% interval +0.0 to +0.0         pass
+ int8: release
+   macro F1          +1.5 points, 95% interval +0.9 to +2.2         pass
+   rarest topic      +2.8 points, 95% interval +0.0 to +5.8         pass
+   cost of rounding  +0.0 points, 95% interval +0.0 to +0.0         pass
+ int4: release
+   macro F1          +1.6 points, 95% interval +0.9 to +2.3         pass
+   rarest topic      +2.8 points, 95% interval +0.0 to +5.8         pass
+   cost of rounding  +0.1 points, 95% interval +0.0 to +0.2         pass
+ int2: reject
+   macro F1         -27.5 points, 95% interval -29.6 to -25.4       fail
+   rarest topic     -53.1 points, 95% interval -59.2 to -46.7       fail
+   cost of rounding -29.0 points, 95% interval -31.0 to -26.8       fail
+
+after the release, 1,000 tickets a day
+ rarest topic     7.2% +/- 2.4: outside, alarm
+ sent to a person 2.0% +/- 1.3: outside, alarm

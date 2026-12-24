@@ -1,0 +1,6 @@
+two processes, gloo, arm64, PyTorch 2.16.0
+  4 KiB    0.313 ms
+ 64 MiB   10.623 ms
+fitted: start 313 us, 6.5 GB/s
+gradient of nokhodi, 15.7 MB
+  predicted 2.7 ms, measured 2.5 ms, ratio 0.91

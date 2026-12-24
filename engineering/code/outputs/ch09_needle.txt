@@ -1,0 +1,34 @@
+one card between noise, trained on at most 128 tokens, mean of 3 seeds
+depth of the card: 0% is the start, 100% is next to the question
+ tokens     0%    25%    50%    75%   100%   mean
+     64   100%   100%   100%   100%   100%   100%
+    128   100%   100%   100%   100%   100%   100%
+    256    81%    91%   100%   100%   100%    94%
+    512    32%    57%    77%   100%   100%    73%
+  1,024    18%    31%    27%    71%   100%    49%
+effective length at 85%: 256
+
+10 of 16 pairs make less than one turn in 128 tokens
+
+512 tokens, some pairs turn slower, no new training: mean, lowest, highest
+as trained        77%   73%   80%
+slow pairs / 4   100%  100%  100%
+fast pairs / 4    77%   73%   79%
+
+512 tokens, methods, no new training: mean, lowest, highest
+interpolation     99%   99%  100%
+NTK               95%   93%   96%
+YaRN             100%  100%  100%
+no rotation       99%   96%  100%
+
+extended with YaRN to 1,024 tokens, card at any depth, mean of 3 seeds
+text length            64    128    256    512  1,024
+before               100%   100%    95%    77%    49%
+YaRN x8, 60 steps    100%   100%   100%   100%   100%
+field ignored        100%   100%    97%    83%    51%
+
+NoLiMa: advertised window against effective length (thousand tokens)
+GPT-4.1           1,000  16
+GPT-4o              128   8
+Gemini 2.0 Flash  1,000   4
+Gemma 3 27B         128   0

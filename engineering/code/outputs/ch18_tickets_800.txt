@@ -1,0 +1,15 @@
+macro F1 on 1,000 new tickets; the teacher saw 800 labels
+word counter, 800 labels       0.70
+teacher                        0.99
+it gives more than 0.95 to one topic for 97% of the pool
+on its own 800 tickets the first choice gets 0.998 on average
+student, 800 labels            0.77   (0.76 to 0.78)
+student, 800 teacher probs     0.77   (0.75 to 0.78)
+student, 4,000 teacher topics  0.84   (0.84 to 0.85)
+student, 4,000 teacher probs   0.86   (0.83 to 0.89)
+student, 4,000 labels          0.85   (0.84 to 0.87)
+
+one ticket, its topic, and the probabilities of the teacher
+سلام خسته نباشید، مشکل اینکه سفارش هدفون رو به آدرس اشتباه فرستادید رو حل کردید، ولی رمز عبورم رو فراموش کردم
+T = 1   مالی 0.001  ارسال 0.282  فنی 0.002  حساب 0.701  لغو 0.014
+T = 3   مالی 0.055  ارسال 0.323  فنی 0.065  حساب 0.438  لغو 0.119

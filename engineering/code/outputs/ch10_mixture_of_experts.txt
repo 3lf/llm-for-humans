@@ -1,0 +1,42 @@
+total and active parameters, from config.json (billions)
+model            experts  top-k   total  active  share
+OLMoE-1B-7B           64      8     6.9     1.2    17%
+Qwen3-30B-A3B        128      8    30.5     3.0    10%
+Mixtral-8x7B           8      2    46.7    12.7    27%
+gpt-oss-120b         128      4   116.8     5.1     4%
+ref-moe               64      8    47.5     7.5    16%
+
+ref-moe weights: BF16 88.5 GiB, INT8 44.2, INT4 22.1
+
+gradient at the router logits of one token, 8 experts, top 2
+autograd    0.000   0.000   0.000   0.407  -0.407   0.000   0.000   0.000
+formula     0.000   0.000   0.000   0.407  -0.407   0.000   0.000   0.000
+
+share of experts that a batch touches, fair router
+design            1      4     16     32    128    512
+2 of 8          25%    68%    99%   100%   100%   100%
+8 of 64         12%    41%    88%    99%   100%   100%
+4 of 128         3%    12%    40%    64%    98%   100%
+8 of 256         3%    12%    40%    64%    98%   100%
+
+assignments above a capacity of 1.25 times the fair share, fair router
+   256 tokens    5.0%
+  1024 tokens    0.7%
+  4096 tokens    0.0%
+routes for one token: 8, 120, 4,426,165,368
+
+one decode step on H100, INT8 weights, context 1,100 (ms)
+        experts        8B dense         ref-moe       47B dense
+ batch     read  compute   read  compute   read  compute   read
+     1      12%      0.0    3.3      0.0    3.3      0.2   20.1
+     4      41%      0.1    3.4      0.1    9.0      0.8   20.3
+    16      88%      0.5    4.2      0.5   18.7      3.1   21.0
+    64     100%      2.0    7.1      2.0   24.0     12.2   24.0
+   192     100%      6.1   15.0      6.1   31.8     36.7   31.8
+prefill    100%     30.9    3.2     30.9   20.1    190.5   20.1
+
+one RTX 4090, INT4, the standard ticket; steps read ideal INT4
+                      ideal INT4    group-32 file        step ms
+                    GiB  tickets     GiB  tickets   1 user    48
+ref-8b              3.7      124     5.7      111      5.5  15.1
+Qwen3-30B-A3B      14.2       70    17.3       43      2.3  27.8

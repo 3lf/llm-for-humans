@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="440" viewBox="0 0 900 440">
+<rect width="900" height="440" fill="#ffffff"/>
+<defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" stroke="#a31545" stroke-width="2" stroke-opacity="0.45"/></pattern></defs>
+<rect x="40.0" y="40.0" width="78.6" height="58.0" rx="3" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+<rect x="120.6" y="40.0" width="534.8" height="58.0" rx="3" fill="#e6eeff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="671.4" y="69.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="end" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">۱۵٫۰ GiB</text>
+<text x="870.0" y="69.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="end" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#1d4ed8">BF16</text>
+<rect x="40.0" y="130.0" width="78.6" height="58.0" rx="3" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+<rect x="120.6" y="130.0" width="266.4" height="58.0" rx="3" fill="#e6eeff" stroke="#1d4ed8" stroke-width="1.5"/>
+<rect x="389.0" y="130.0" width="4.3" height="58.0" rx="3" fill="#fdf0d5" stroke="#e08a00" stroke-width="1.5"/>
+<text x="409.3" y="159.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="end" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">۸٫۶ GiB</text>
+<text x="870.0" y="159.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="end" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#1d4ed8">INT8</text>
+<rect x="40.0" y="220.0" width="78.6" height="58.0" rx="3" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+<rect x="120.6" y="220.0" width="132.2" height="58.0" rx="3" fill="#e6eeff" stroke="#1d4ed8" stroke-width="1.5"/>
+<rect x="254.8" y="220.0" width="19.0" height="58.0" rx="3" fill="#fdf0d5" stroke="#e08a00" stroke-width="1.5"/>
+<text x="289.8" y="249.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="end" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">۵٫۷ GiB</text>
+<text x="870.0" y="249.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="end" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#1d4ed8">INT4</text>
+<rect x="40.0" y="310.0" width="154.4" height="58.0" rx="3" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="208.4" y="339.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="end" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">۳٫۷ GiB</text>
+<text x="870.0" y="339.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="start" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">چهار بیت روی کاغذ</text>
+<rect x="838.0" y="404.0" width="22.0" height="16.0" rx="4" fill="#64748b" stroke="#64748b" stroke-width="0"/>
+<text x="828.0" y="412.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="start" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1f2937">دو جدول توکن (BF16)</text>
+<rect x="538.0" y="404.0" width="22.0" height="16.0" rx="4" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="0"/>
+<text x="528.0" y="412.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="start" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1f2937">وزن لایه‌ها</text>
+<rect x="318.0" y="404.0" width="22.0" height="16.0" rx="4" fill="#e08a00" stroke="#e08a00" stroke-width="0"/>
+<text x="308.0" y="412.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="start" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1f2937">مقیاس‌ها</text>
+</svg>

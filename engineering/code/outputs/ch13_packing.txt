@@ -1,0 +1,15 @@
+4,462 paragraphs, 154,402 tokens
+tokens per paragraph: median 28, mean 34.6, longest 224
+
+share of a 256-token window that holds text
+  one paragraph per row        13.5%   compute x7.4
+  pad to the longest of 32     29.2%   compute x3.4
+  packing                     100.0%   compute x1.0
+packed: 620 windows, 7.2 docs each
+
+window 3, largest logit change from the document mask: 6.36
+
+loss on 200 held-out paragraphs
+  alone             5.03
+  real neighbour    4.94
+  random paragraph  5.08

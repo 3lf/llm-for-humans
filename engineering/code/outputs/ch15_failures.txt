@@ -1,0 +1,22 @@
+full tuning, three masks, seeds 0 to 2
+                        macro F1               answers that stop
+correct mask            0.97 (0.96 to 0.98)    1.00 (1.00 to 1.00)
+end token masked        0.97 (0.96 to 0.98)    0.00 (0.00 to 0.00)
+no mask                 0.76 (0.73 to 0.79)    1.00 (1.00 to 1.00)
+
+one tuned model behind four servers: macro F1 of the written topic
+same ids as in training 0.97 (0.96 to 0.98)
+one space at the end    0.97 (0.97 to 0.98)
+two user tokens         0.97 (0.96 to 0.98)
+no assistant token      0.44 (0.29 to 0.68)
+
+the end token after a complete, correct answer
+                        loss of the answer     probability of the end
+full tuning             0.02 (0.01 to 0.03)    0.99 (0.99 to 0.99)
+LoRA, frozen table      0.45 (0.44 to 0.45)    0.24 (0.24 to 0.24)
+LoRA and 3 new rows     0.09 (0.09 to 0.10)    1.00 (1.00 to 1.00)
+
+sentence patterns that never occur in training: accuracy
+always one topic        0.08 (0.00 to 0.24)
+word counter            0.20 (0.13 to 0.31)
+full tuning             0.35 (0.24 to 0.45)

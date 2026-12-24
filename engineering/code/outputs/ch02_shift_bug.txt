@@ -1,0 +1,5 @@
+step            0     20     40     59   new text
+correct      7.66   6.69   6.55   6.46       6.53
+no shift     5.47   1.49   0.43   0.20       0.20
+the model without the shift, asked for the next token: 10.09
+it writes: حافظه پر می‌شه می‌شه می‌شه می‌شه می‌شه می‌شه می‌شه

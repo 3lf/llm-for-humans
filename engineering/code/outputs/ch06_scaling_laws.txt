@@ -1,0 +1,58 @@
+8B on H100, 40% MFU, 3.0 USD/h
+  tokens       FLOP   H100 hours        USD
+ 1.6e+11   7.20e+21        5,058     15,175
+ 1.5e+13   6.75e+23      474,209  1,422,626
+
+formula against the Llama 3.1 model card (H100 hours)
+ 405B: formula 26.68M, card 30.84M, ratio 1.16, MFU implied 35%
+   8B: formula  0.47M, card  1.46M, ratio 3.08, MFU implied 13%
+
+attention share of training work for the 8B model
+  context  2,048:  3.6%
+  context  8,192: 14.3%
+  context 32,768: 57.2%
+
+one budget of 2.63e+23 FLOP, five ways to spend it
+        N          D     D/N   loss
+    5e+09   8.75e+12  1750.0  2.060
+  1.5e+10   2.92e+12   194.4  2.014
+ 4.83e+10   9.06e+11    18.8  1.998
+  1.5e+11   2.92e+11     1.9  2.013
+    5e+11   8.75e+10     0.2  2.066
+
+optimum: formula against a search over 400,001 sizes
+  budget     N*     search     D*    D/N   D/N published fit
+   1e+21 2.78e+09 2.78e+09    6e+10   21.6     34.0
+   1e+23 2.94e+10 2.94e+10 5.66e+11   19.2     50.7
+   1e+25 3.12e+11 3.12e+11 5.34e+12   17.1     75.7
+N* grows as C^0.513, D* as C^0.487
+ten times the budget: N x3.26 and D x3.07 (Kaplan 2020: N x5.37 and D x1.86)
+
+smaller than the optimum, same budget 2.63e+23 FLOP
+ smaller   N          D      D/N  loss up  same loss at  serving work
+     1x 4.83e+10   9.06e+11     19   +0.000   100% budget         100%
+     2x 2.41e+10   1.81e+12     75   +0.006    84% budget          50%
+     3x 1.61e+10   2.72e+12    169   +0.014    66% budget          33%
+     4x 1.21e+10   3.62e+12    300   +0.022    52% budget          25%
+     8x 6.04e+09   7.25e+12   1201   +0.051    25% budget          12%
+
+an 8B model on 15T tokens: 1,868 tokens per parameter
+  its loss by the law: 2.022 with 7.23e+23 FLOP
+  best for that budget: 8.12e+10 on 1.48e+12, loss 1.968
+  same loss at the optimum: 3.39e+10 on 6.47e+11, 18% of the training work
+  serving tokens until the 8B model is cheaper: 1.1e+13 (FLOP)
+  decode on H100 uses 9.8% of peak, training 40%: 2.8e+12 tokens (H100 hours)
+  break-even S = 3D in FLOP; in H100 hours 0.73 D for decode, 3.75 D for prefill (50% of peak)
+
+equal loss 2.032 (optimum of 1e+23 FLOP), whole lifetime
+   served      N         D     D/N  training  lifetime work saved
+    0e+00 2.94e+10  5.66e+11     19     1.00x       0%
+    1e+12 1.97e+10  9.07e+11     46     1.07x       8%
+    1e+13 1.14e+10  2.43e+12    214     1.66x      43%
+
+case: 256 H100 for 30 days = 2.63e+23 FLOP, 184,320 hours; 3.65e+12 tokens served
+ smaller      N        D  loss up  serving hours  total hours
+     1x 4.83e+10 9.06e+11  +0.000      1,014,688    1,199,008
+     2x 2.41e+10 1.81e+12  +0.006        507,344      691,664
+     3x 1.61e+10 2.72e+12  +0.014        338,229      522,549
+     4x 1.21e+10 3.62e+12  +0.022        253,672      437,992

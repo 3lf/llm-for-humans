@@ -1,0 +1,12 @@
+.DS_Store
+.venv/
+__pycache__/
+.cache/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+dist/
+.build/
+.render-*.html
+.work/
+*.pt

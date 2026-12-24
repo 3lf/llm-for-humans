@@ -1,0 +1,34 @@
+one large value between 63 normal values (std 1)
+RMS error of the normal values
+large value     INT4   MXFP4   NVFP4     NF4
+       none    0.081   0.115   0.095   0.092
+     4 to 8    0.119   0.134   0.110   0.148
+    8 to 16    0.189   0.218   0.157   0.281
+   16 to 32    0.336   0.412   0.277   0.549
+   32 to 64    0.569   0.657   0.440   0.888
+relative error of the large value itself
+   16 to 32     1.7%    9.7%    2.0%    0.0%
+
+NF4 levels: -1.00 -0.70 -0.53 -0.39 -0.28 -0.18 -0.09 0.00 0.08 0.16 0.25 0.34 0.44 0.56 0.72 1.00
+
+inputs of layer 2.ffn.up: largest channel / median channel
+as trained: 1.4
+with one planted channel: 63.7
+output error in percent, inputs and weights both rounded
+bits    plain   SmoothQuant   rotation
+   8    14.09          0.01       0.13
+   6    98.26          0.15       2.20
+   4   100.00          2.75      39.23
+the large value moves: another channel in each token
+bits    plain   SmoothQuant   rotation
+   8     1.23          0.82       0.01
+only weights in INT4, group 32, inputs exact, one planted channel
+plain rounding 0.76
+AWQ            0.50
+
+KV cache of nokhodi: loss 4.862 with 16 bits; increase below
+bits   keys per token   keys per channel   only values
+   8           -0.000             -0.000        +0.000
+   4           +0.002             +0.001        -0.001
+   3           +0.001             +0.004        +0.006
+   2           +0.024             +0.019        +0.031

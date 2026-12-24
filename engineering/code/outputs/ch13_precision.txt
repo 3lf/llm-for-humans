@@ -1,0 +1,21 @@
+FP32 gradient of the logits, 8,192 targets
+  median size 5.4e-09
+  below the smallest normal FP16 number: 99.96%
+  below the smallest FP16 number at all: 89.73%
+
+          scale  finite  logit gradients lost  cosine to FP32
+float16   2^0      True        81.83%                  0.9826
+float16   2^8      True         3.15%                  1.0000
+float16   2^12     True         0.39%                  1.0000
+float16   2^16    False         0.03%                       -
+bfloat16  2^0      True         0.00%                  0.9997
+
+loss scaler on the FP16 copy, starting at 2^20
+  scale 2^20   step used: False
+  scale 2^19   step used: False
+  scale 2^18   step used: False
+  scale 2^17   step used: False
+  scale 2^16   step used: False
+  scale 2^15   step used: True
+  scale 2^15   step used: True
+  scale 2^15   step used: True

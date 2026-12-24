@@ -1,0 +1,18 @@
+card test, 3 seeds: numbers kept for each token, share of correct answers
+design     numbers    mean  lowest  highest
+MHA             64   99.9%   99.7%   100.0%
+GQA-4           32   99.6%   99.4%    99.8%
+GQA-2           16   95.3%   94.2%    96.7%
+MQA              8   73.3%   72.6%    73.9%
+MLA 28+4        32   97.2%   97.0%    97.6%
+MLA 12+4        16   93.9%   92.6%    96.0%
+MLA 6+2          8   85.6%   83.2%    86.9%
+
+MQA with 4 heads of 16, 32 numbers: 97.6%
+GQA-4 with repeat in place of repeat_interleave: 37.6%
+
+tokens that each head of MHA reads: the best k by score, or the last k
+     1    96.7%    12.2%
+     2    99.3%    13.6%
+     4    99.8%    20.8%
+     8    99.9%    50.5%

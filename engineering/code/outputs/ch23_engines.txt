@@ -1,0 +1,15 @@
+highest rate at which 95% of the requests keep the promise, req/s
+ load                       light   caching   ratio
+ random tokens               17.5      15.5    0.89
+ tickets, shared rules       17.5      41.0    2.34
+ one prompt repeated         17.5      41.0    2.34
+
+the same two engines with 2 req/s of tickets, medians in ms
+ light     TTFT  41.6   ITL 7.1
+ caching   TTFT  20.8   ITL 9.7
+
+share of good requests, light engine, tickets
+ req/s   Poisson   even gaps   even gaps and equal lengths
+    16     98.4%     100.0%             100.0%
+    18     93.2%      99.8%             100.0%
+    20     32.5%       6.8%               5.6%

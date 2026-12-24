@@ -1,0 +1,16 @@
+Adam step after a gradient 40 times larger (learning rate = 1)
+  beta2 0.999: 3.04
+  beta2 0.95: 0.54
+
+warmup 12 steps, gradients cut to norm 1, beta2 0.95
+               seed new text   steps with gradient norm above 5
+steady            0    5.35   step 32 norm 7.2
+steady            1    5.29   step 23 norm 11.6
+steady            2    5.29   -
+steady            3    5.26   -
+steady            4    5.26   -
+range 5.26 to 5.35
+
+seed 2, one change at a time
+beta2 0.95        2    5.37   -
+warmup 12         2    5.39   -

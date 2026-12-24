@@ -1,0 +1,11 @@
+arm64 mps, PyTorch 2.16.0, float16
+335M parameters, 639 MiB
+
+prefill of 512 tokens, ms
+ first call            118.9
+ median of 20 later     71.8
+ without waiting         5.5
+
+             predicted   measured   ratio
+ prefill       47.4 ms    71.8 ms     1.5
+ decode         3.2 ms     6.1 ms     1.9

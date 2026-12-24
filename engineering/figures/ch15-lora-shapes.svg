@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="430" viewBox="0 0 900 430">
+<rect width="900" height="430" fill="#ffffff"/>
+<defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" stroke="#a31545" stroke-width="2" stroke-opacity="0.45"/></pattern></defs>
+<rect x="70.0" y="90.0" width="250.0" height="250.0" rx="4" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+<text x="195.0" y="197.0" font-family="Vazirmatn" font-size="26" font-weight="700" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">W ثابت</text>
+<text x="195.0" y="239.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۴٬۰۹۶×۴٬۰۹۶</text>
+<text x="385.0" y="215.0" font-family="Vazirmatn" font-size="40" font-weight="700" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">+</text>
+<rect x="470.0" y="90.0" width="14.0" height="250.0" rx="2" fill="#0f9f8a" stroke="#0f9f8a" stroke-width="2"/>
+<text x="477.0" y="368.0" font-family="Vazirmatn" font-size="26" font-weight="700" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#0b6b5e">B</text>
+<text x="477.0" y="402.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۴٬۰۹۶×۱۶</text>
+<text x="535.0" y="215.0" font-family="Vazirmatn" font-size="34" font-weight="700" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">×</text>
+<rect x="580.0" y="208.0" width="250.0" height="14.0" rx="2" fill="#0f9f8a" stroke="#0f9f8a" stroke-width="2"/>
+<text x="705.0" y="251.0" font-family="Vazirmatn" font-size="26" font-weight="700" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#0b6b5e">A</text>
+<text x="705.0" y="285.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۱۶×۴٬۰۹۶</text>
+<text x="195.0" y="54.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">۱۶٬۷۷۷٬۲۱۶ عدد</text>
+<text x="650.0" y="54.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#0b6b5e">۱۳۱٬۰۷۲ عدد</text>
+</svg>

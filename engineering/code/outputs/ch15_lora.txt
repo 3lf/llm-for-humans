@@ -1,0 +1,23 @@
+one example: 84 tokens, 4 targets
+position  target       input
+       0  -            <user>
+       1  -            'تی'
+       2  -            'کت'
+     ...
+      78  -            ':'
+      79  ' ف'         <assistant>
+      80  'نی'         ' ف'
+      81  '\n'         'نی'
+      82  <end>        '\n'
+
+1,000 training tickets, 500 new test tickets, 200 steps, seeds 0 to 2
+                             trained   macro F1             book loss
+always one topic                       0.11
+word counter                           0.79
+base, not tuned                    0   0.08                 4.86
+full tuning                3,934,464   0.97 (0.96 to 0.98)  6.73 (6.69 to 6.81)
+LoRA r=16, all layers        327,680   0.96 (0.96 to 0.97)  7.11 (7.02 to 7.18)
+LoRA r=16, attention         131,072   0.95 (0.94 to 0.95)  6.24 (6.15 to 6.41)
+
+LoRA minus word counter, accuracy on the same 500 tickets: +0.14, 95% interval +0.11 to +0.17
+merged model: 3,934,464 parameters, same answers: True

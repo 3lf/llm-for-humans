@@ -1,0 +1,20 @@
+arm64 mps, PyTorch 2.16.0
+start time 108 us, bandwidth 223 GB/s
+datasheet 273 GB/s, ratio 0.82
+
+     size   measured us   formula us    GB/s
+    1 KiB           108          108     0.0
+    4 KiB           108          108     0.1
+   16 KiB           108          108     0.3
+   64 KiB           109          109     1.2
+  256 KiB           109          111     4.8
+    1 MiB           110          118    19.0
+    4 MiB           123          146    68.2
+   16 MiB           226          259   148.7
+   64 MiB           779          711   172.2
+  256 MiB         2,574        2,520   208.6
+ 1024 MiB         9,755        9,755   220.1
+
+start time and byte time are equal at 11.5 MiB
+1,024 copies of 256 KiB: 111 ms, one copy: 2.6 ms
+the same 1,024 copies, one wait at the end: 2.3 ms

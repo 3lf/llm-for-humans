@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="470" viewBox="0 0 900 470">
+<rect width="900" height="470" fill="#ffffff"/>
+<defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" stroke="#a31545" stroke-width="2" stroke-opacity="0.45"/></pattern></defs>
+<text x="136.0" y="116.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="end" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">DDP</text>
+<rect x="150.0" y="90.0" width="84.1" height="52.0" rx="3" fill="#e6eeff" stroke="#1d4ed8" stroke-width="1.5"/>
+<rect x="236.1" y="90.0" width="84.1" height="52.0" rx="3" fill="#efe9fe" stroke="#8b5cf6" stroke-width="1.5"/>
+<rect x="322.3" y="90.0" width="514.8" height="52.0" rx="3" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+<text x="825.1" y="116.0" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="start" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">۱۱۹٫۶ GiB</text>
+<text x="136.0" y="194.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="end" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">ZeRO-1</text>
+<rect x="150.0" y="168.0" width="84.1" height="52.0" rx="3" fill="#e6eeff" stroke="#1d4ed8" stroke-width="1.5"/>
+<rect x="236.1" y="168.0" width="84.1" height="52.0" rx="3" fill="#efe9fe" stroke="#8b5cf6" stroke-width="1.5"/>
+<rect x="322.3" y="168.0" width="62.6" height="52.0" rx="3" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+<text class="halo" x="400.9" y="194.0" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="end" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="none" stroke="#ffffff" stroke-width="7" stroke-linejoin="round">۴۱٫۱ GiB</text>
+<text x="400.9" y="194.0" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="end" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">۴۱٫۱ GiB</text>
+<text x="136.0" y="272.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="end" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">ZeRO-2</text>
+<rect x="150.0" y="246.0" width="84.1" height="52.0" rx="3" fill="#e6eeff" stroke="#1d4ed8" stroke-width="1.5"/>
+<rect x="236.1" y="246.0" width="8.8" height="52.0" rx="3" fill="#efe9fe" stroke="#8b5cf6" stroke-width="1.5"/>
+<rect x="246.9" y="246.0" width="62.6" height="52.0" rx="3" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+<text class="halo" x="325.5" y="272.0" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="end" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="none" stroke="#ffffff" stroke-width="7" stroke-linejoin="round">۲۸٫۰ GiB</text>
+<text x="325.5" y="272.0" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="end" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">۲۸٫۰ GiB</text>
+<text x="136.0" y="350.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="end" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">ZeRO-3</text>
+<rect x="150.0" y="324.0" width="8.8" height="52.0" rx="3" fill="#e6eeff" stroke="#1d4ed8" stroke-width="1.5"/>
+<rect x="160.8" y="324.0" width="8.8" height="52.0" rx="3" fill="#efe9fe" stroke="#8b5cf6" stroke-width="1.5"/>
+<rect x="171.5" y="324.0" width="62.6" height="52.0" rx="3" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+<text class="halo" x="250.1" y="350.0" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="end" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="none" stroke="#ffffff" stroke-width="7" stroke-linejoin="round">۱۵٫۰ GiB</text>
+<text x="250.1" y="350.0" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="end" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">۱۵٫۰ GiB</text>
+<line x1="610.8" y1="70.0" x2="610.8" y2="410.0" stroke="#a31545" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="8 7"/>
+<text x="610.8" y="44.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#a31545">۸۰ GiB حافظه H100</text>
+<rect x="848.0" y="432.0" width="22.0" height="16.0" rx="4" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="0"/>
+<text x="838.0" y="440.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="start" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1f2937">وزن</text>
+<rect x="728.0" y="432.0" width="22.0" height="16.0" rx="4" fill="#8b5cf6" stroke="#8b5cf6" stroke-width="0"/>
+<text x="718.0" y="440.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="start" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1f2937">گرادیان</text>
+<rect x="558.0" y="432.0" width="22.0" height="16.0" rx="4" fill="#64748b" stroke="#64748b" stroke-width="0"/>
+<text x="548.0" y="440.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="start" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1f2937">نسخه FP32 و Adam</text>
+</svg>

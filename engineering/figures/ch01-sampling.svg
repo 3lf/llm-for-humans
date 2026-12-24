@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="560" viewBox="0 0 900 560">
+<rect width="900" height="560" fill="#ffffff"/>
+<defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" stroke="#a31545" stroke-width="2" stroke-opacity="0.45"/></pattern></defs>
+<text x="880.0" y="34.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="start" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">احتمال (درصد)</text>
+<text x="880.0" y="100.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="start" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">دو</text>
+<text x="880.0" y="148.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="start" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">توکن</text>
+<text x="880.0" y="196.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="start" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">بار</text>
+<text x="880.0" y="244.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="start" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">کدوم</text>
+<text x="880.0" y="292.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="start" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">چ</text>
+<text x="880.0" y="340.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="start" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">چیزی</text>
+<text x="880.0" y="388.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="start" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">سه</text>
+<text x="880.0" y="436.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="start" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">قدم</text>
+<text x="880.0" y="484.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="start" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#a31545">بقیه</text>
+<text x="585.0" y="34.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1f2937">دمای ۱</text>
+<line x1="495.0" y1="74.0" x2="495.0" y2="510.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="495.0" y="86.0" width="27.4" height="28.0" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="1"/>
+<text x="532.4" y="100.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۱۱</text>
+<rect x="495.0" y="134.0" width="22.4" height="28.0" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="1"/>
+<text x="527.4" y="148.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۹</text>
+<rect x="495.0" y="182.0" width="11.8" height="28.0" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="1"/>
+<text x="516.8" y="196.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۵</text>
+<rect x="495.0" y="230.0" width="10.2" height="28.0" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="1"/>
+<text x="515.2" y="244.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۴</text>
+<rect x="495.0" y="278.0" width="6.2" height="28.0" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="1"/>
+<text x="511.2" y="292.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۲</text>
+<rect x="495.0" y="326.0" width="6.2" height="28.0" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="1"/>
+<text x="511.2" y="340.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۲</text>
+<rect x="495.0" y="374.0" width="5.5" height="28.0" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="1"/>
+<text x="510.5" y="388.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۲</text>
+<rect x="495.0" y="422.0" width="5.4" height="28.0" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="1"/>
+<text x="510.4" y="436.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۲</text>
+<rect x="495.0" y="470.0" width="162.1" height="28.0" rx="3" fill="#fce7ee" stroke="#a31545" stroke-width="1"/>
+<rect class="hatch" x="495.0" y="470.0" width="162.1" height="28.0" rx="3" fill="url(#hatch)"/>
+<text x="667.1" y="484.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۶۳</text>
+<text x="348.0" y="34.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1f2937">دمای ۰٫۵</text>
+<line x1="258.0" y1="74.0" x2="258.0" y2="510.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="258.0" y="86.0" width="104.3" height="28.0" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="1"/>
+<text x="372.3" y="100.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۴۱</text>
+<rect x="258.0" y="134.0" width="69.6" height="28.0" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="1"/>
+<text x="337.6" y="148.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۲۷</text>
+<rect x="258.0" y="182.0" width="19.4" height="28.0" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="1"/>
+<text x="287.4" y="196.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۸</text>
+<rect x="258.0" y="230.0" width="14.5" height="28.0" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="1"/>
+<text x="282.5" y="244.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۶</text>
+<rect x="258.0" y="278.0" width="5.4" height="28.0" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="1"/>
+<text x="273.4" y="292.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۲</text>
+<rect x="258.0" y="326.0" width="5.4" height="28.0" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="1"/>
+<text x="273.4" y="340.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۲</text>
+<rect x="258.0" y="374.0" width="4.3" height="28.0" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="1"/>
+<text x="272.3" y="388.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۲</text>
+<rect x="258.0" y="422.0" width="4.1" height="28.0" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="1"/>
+<text x="272.1" y="436.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۲</text>
+<rect x="258.0" y="470.0" width="30.3" height="28.0" rx="3" fill="#fce7ee" stroke="#a31545" stroke-width="1"/>
+<rect class="hatch" x="258.0" y="470.0" width="30.3" height="28.0" rx="3" fill="url(#hatch)"/>
+<text x="298.3" y="484.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۱۲</text>
+<text x="111.0" y="34.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1f2937">min-p با ۰٫۱</text>
+<line x1="21.0" y1="74.0" x2="21.0" y2="510.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="21.0" y="86.0" width="54.3" height="28.0" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="1"/>
+<text x="85.3" y="100.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۲۱</text>
+<rect x="21.0" y="134.0" width="44.4" height="28.0" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="1"/>
+<text x="75.4" y="148.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۱۷</text>
+<rect x="21.0" y="182.0" width="23.4" height="28.0" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="1"/>
+<text x="54.4" y="196.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۹</text>
+<rect x="21.0" y="230.0" width="20.2" height="28.0" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="1"/>
+<text x="51.2" y="244.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۸</text>
+<rect x="21.0" y="278.0" width="12.4" height="28.0" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="1"/>
+<text x="43.4" y="292.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۵</text>
+<rect x="21.0" y="326.0" width="12.3" height="28.0" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="1"/>
+<text x="43.3" y="340.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۵</text>
+<rect x="21.0" y="374.0" width="11.0" height="28.0" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="1"/>
+<text x="42.0" y="388.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۴</text>
+<rect x="21.0" y="422.0" width="10.7" height="28.0" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="1"/>
+<text x="41.7" y="436.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۴</text>
+<rect x="21.0" y="470.0" width="68.4" height="28.0" rx="3" fill="#fce7ee" stroke="#a31545" stroke-width="1"/>
+<rect class="hatch" x="21.0" y="470.0" width="68.4" height="28.0" rx="3" fill="url(#hatch)"/>
+<text x="99.4" y="484.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۲۷</text>
+</svg>

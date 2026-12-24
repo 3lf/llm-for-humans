@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="640" viewBox="0 0 900 640">
+<rect width="900" height="640" fill="#ffffff"/>
+<defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" stroke="#a31545" stroke-width="2" stroke-opacity="0.45"/></pattern></defs>
+<line x1="110.0" y1="483.8" x2="720.0" y2="483.8" stroke="#e8edf3" stroke-width="1.5" stroke-linecap="round"/>
+<text x="98.0" y="483.8" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="end" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۲۷۳</text>
+<line x1="110.0" y1="383.7" x2="720.0" y2="383.7" stroke="#e8edf3" stroke-width="1.5" stroke-linecap="round"/>
+<text x="98.0" y="383.7" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="end" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۱٬۰۰۰</text>
+<line x1="110.0" y1="290.4" x2="720.0" y2="290.4" stroke="#e8edf3" stroke-width="1.5" stroke-linecap="round"/>
+<text x="98.0" y="290.4" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="end" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۳٬۳۵۰</text>
+<line x1="110.0" y1="223.2" x2="720.0" y2="223.2" stroke="#e8edf3" stroke-width="1.5" stroke-linecap="round"/>
+<text x="98.0" y="223.2" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="end" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۸٬۰۰۰</text>
+<line x1="110.0" y1="155.7" x2="720.0" y2="155.7" stroke="#e8edf3" stroke-width="1.5" stroke-linecap="round"/>
+<text x="98.0" y="155.7" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="end" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۱۹٬۲۰۰</text>
+<line x1="171.4" y1="530.0" x2="171.4" y2="536.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="171.4" y="556.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۲۴</text>
+<line x1="276.3" y1="530.0" x2="276.3" y2="536.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="276.3" y="556.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۴۸</text>
+<line x1="424.8" y1="530.0" x2="424.8" y2="536.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="424.8" y="556.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۱۲۸</text>
+<line x1="547.5" y1="530.0" x2="547.5" y2="536.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="547.5" y="556.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۲۸۸</text>
+<line x1="634.6" y1="530.0" x2="634.6" y2="536.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="634.6" y="556.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">۵۱۲</text>
+<line x1="110.0" y1="530.0" x2="720.0" y2="530.0" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+<line x1="110.0" y1="90.0" x2="110.0" y2="530.0" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+<text x="415.0" y="596.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1f2937">ظرفیت حافظه (GiB)</text>
+<text x="110.0" y="58.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="end" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1f2937">پهنای باند (GB/s)</text>
+<polyline points="110.0,412.6 720.0,101.7" fill="none" stroke="#64748b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 7"/>
+<text x="732.0" y="101.7" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="end" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">۲۵ میلی‌ثانیه</text>
+<polyline points="110.0,519.5 720.0,208.7" fill="none" stroke="#64748b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 7"/>
+<text x="732.0" y="208.7" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="end" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">۱۰۰ میلی‌ثانیه</text>
+<polyline points="299.3,530.0 720.0,315.6" fill="none" stroke="#64748b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 7"/>
+<text x="732.0" y="315.6" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="end" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">۴۰۰ میلی‌ثانیه</text>
+<circle cx="171.4" cy="383.0" r="8" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="2.5"/>
+<text class="halo" x="169.4" y="411.0" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="none" stroke="#ffffff" stroke-width="7" stroke-linejoin="round">RTX 4090</text>
+<text x="169.4" y="411.0" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#1d4ed8">RTX 4090</text>
+<circle cx="214.9" cy="338.7" r="8" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="2.5"/>
+<text class="halo" x="214.9" y="310.7" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="none" stroke="#ffffff" stroke-width="7" stroke-linejoin="round">RTX 5090</text>
+<text x="214.9" y="310.7" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#1d4ed8">RTX 5090</text>
+<circle cx="353.6" cy="290.4" r="8" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="2.5"/>
+<text class="halo" x="369.6" y="304.4" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="none" stroke="#ffffff" stroke-width="7" stroke-linejoin="round">H100</text>
+<text x="369.6" y="304.4" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#1d4ed8">H100</text>
+<circle cx="439.4" cy="262.6" r="8" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="2.5"/>
+<text class="halo" x="455.4" y="276.6" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="none" stroke="#ffffff" stroke-width="7" stroke-linejoin="round">H200</text>
+<text x="455.4" y="276.6" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#1d4ed8">H200</text>
+<circle cx="476.4" cy="223.2" r="8" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="2.5"/>
+<text class="halo" x="460.4" y="209.2" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="end" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="none" stroke="#ffffff" stroke-width="7" stroke-linejoin="round">B200</text>
+<text x="460.4" y="209.2" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="end" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#1d4ed8">B200</text>
+<circle cx="547.5" cy="223.2" r="8" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="2.5"/>
+<text class="halo" x="563.5" y="233.2" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="none" stroke="#ffffff" stroke-width="7" stroke-linejoin="round">MI355X</text>
+<text x="563.5" y="233.2" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#1d4ed8">MI355X</text>
+<circle cx="547.5" cy="155.7" r="8" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="2.5"/>
+<text class="halo" x="531.5" y="145.7" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="end" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="none" stroke="#ffffff" stroke-width="7" stroke-linejoin="round">Rubin</text>
+<text x="531.5" y="145.7" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="end" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#1d4ed8">Rubin</text>
+<circle cx="424.8" cy="483.8" r="8" fill="#ffffff" stroke="#e08a00" stroke-width="2.5"/>
+<text class="halo" x="440.8" y="491.8" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="none" stroke="#ffffff" stroke-width="7" stroke-linejoin="round">DGX Spark</text>
+<text x="440.8" y="491.8" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#8f4f00">DGX Spark</text>
+<circle cx="276.3" cy="483.8" r="8" fill="#ffffff" stroke="#e08a00" stroke-width="2.5"/>
+<text class="halo" x="272.3" y="459.8" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="none" stroke="#ffffff" stroke-width="7" stroke-linejoin="round">M4 Pro</text>
+<text x="272.3" y="459.8" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="start" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#8f4f00">M4 Pro</text>
+<circle cx="424.8" cy="421.3" r="8" fill="#ffffff" stroke="#e08a00" stroke-width="2.5"/>
+<text class="halo" x="424.8" y="395.3" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="none" stroke="#ffffff" stroke-width="7" stroke-linejoin="round">M5 Max</text>
+<text x="424.8" y="395.3" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#8f4f00">M5 Max</text>
+<circle cx="634.6" cy="369.6" r="8" fill="#ffffff" stroke="#e08a00" stroke-width="2.5"/>
+<text class="halo" x="652.6" y="399.6" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="none" stroke="#ffffff" stroke-width="7" stroke-linejoin="round">M5 Ultra</text>
+<text x="652.6" y="399.6" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#8f4f00">M5 Ultra</text>
+</svg>

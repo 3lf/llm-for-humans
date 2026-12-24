@@ -1,0 +1,9 @@
+arm64, mps, PyTorch 2.16.0
+copy bandwidth: 219 GB/s
+relative difference between the INT4 kernel and FP16: 0.0003
+
+one token through 32 matrices of 4096 x 4096
+                               stored   traffic   predicted   measured   ratio
+FP16 weights                     1.00      1.00      4.9 ms     4.4 ms     0.9
+INT4, unpack to memory first     0.28      2.28     11.2 ms    47.8 ms     4.3
+INT4 kernel                      0.28      0.28      1.4 ms     1.9 ms     1.4

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="370" viewBox="0 0 900 370">
+<rect width="900" height="370" fill="#ffffff"/>
+<defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" stroke="#a31545" stroke-width="2" stroke-opacity="0.45"/></pattern></defs>
+<rect x="30.0" y="130.0" width="110.0" height="90.0" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+<text x="85.0" y="175.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">صف</text>
+<rect x="140.0" y="130.0" width="230.0" height="90.0" rx="10" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="255.0" y="158.5" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#1d4ed8">Prefill</text>
+<text x="255.0" y="192.5" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">هزار توکن با هم</text>
+<rect x="370.0" y="130.0" width="52.0" height="90.0" rx="0" fill="#fdf0d5" stroke="#e08a00" stroke-width="2"/>
+<rect x="422.0" y="130.0" width="52.0" height="90.0" rx="0" fill="#fdf0d5" stroke="#e08a00" stroke-width="2"/>
+<rect x="474.0" y="130.0" width="52.0" height="90.0" rx="0" fill="#fdf0d5" stroke="#e08a00" stroke-width="2"/>
+<rect x="526.0" y="130.0" width="52.0" height="90.0" rx="0" fill="#fdf0d5" stroke="#e08a00" stroke-width="2"/>
+<rect x="578.0" y="130.0" width="52.0" height="90.0" rx="0" fill="#fdf0d5" stroke="#e08a00" stroke-width="2"/>
+<rect x="630.0" y="130.0" width="52.0" height="90.0" rx="0" fill="#fdf0d5" stroke="#e08a00" stroke-width="2"/>
+<rect x="682.0" y="130.0" width="52.0" height="90.0" rx="0" fill="#fdf0d5" stroke="#e08a00" stroke-width="2"/>
+<rect x="734.0" y="130.0" width="52.0" height="90.0" rx="0" fill="#fdf0d5" stroke="#e08a00" stroke-width="2"/>
+<rect x="786.0" y="130.0" width="52.0" height="90.0" rx="0" fill="#fdf0d5" stroke="#e08a00" stroke-width="2"/>
+<text x="690.0" y="88.0" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#8f4f00">هر خونه یک توکن</text>
+<polyline points="30.0,112.0 30.0,102.0 370.0,102.0 370.0,112.0" fill="none" stroke="#64748b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="200.0" y="72.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">TTFT</text>
+<polyline points="422.0,112.0 422.0,102.0 474.0,102.0 474.0,112.0" fill="none" stroke="#64748b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="448.0" y="72.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">ITL</text>
+<polyline points="30.0,238.0 30.0,248.0 838.0,248.0 838.0,238.0" fill="none" stroke="#64748b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="434.0" y="272.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">زمان کل درخواست</text>
+<polygon points="800.0,335.0 790.6,339.2 790.6,330.8" fill="#64748b"/>
+<line x1="30.0" y1="335.0" x2="791.8" y2="335.0" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+<text x="812.0" y="335.0" font-family="Vazirmatn" font-size="22" font-weight="500" text-anchor="end" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#475569">زمان</text>
+</svg>

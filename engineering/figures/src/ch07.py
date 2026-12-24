@@ -1,0 +1,74 @@
+from figlib import DASH, INK, Axes, Fig, fa, figure
+from llmeng import results
+
+
+@figure("ch07-block")
+def block() -> Fig:
+    """The reader sees that nothing sits on the main path: branches read and add."""
+    fig = Fig(900, 340)
+    main, top, height = 90, 190, 84
+    fig.arrow(870, main, 30, main, "blue", 9)
+    fig.text(450, 36, "مسیر اصلی: فقط جمع", 24, "blue", 700)
+    for start, branch, note in (
+        (800, "Attention", "گذشته رو می‌خونه"),
+        (400, "FFN", "هر توکن، تنها"),
+    ):
+        plus, middle = start - 255, top + height / 2
+        fig.box(start - 130, top, 150, height, "RMSNorm", "", "gray", 24)
+        fig.box(start - 340, top, 170, height, branch, "", "amber", 26)
+        fig.arrow(start - 55, main + 8, start - 55, top - 4, "gray")
+        fig.arrow(start - 130, middle, start - 166, middle, "gray")
+        fig.arrow(plus, top, plus, main + 24, "gray")
+        fig.dot(plus, main, 18, "blue", hollow=True)
+        fig.line(plus - 9, main, plus + 9, main, "blue", 4)
+        fig.line(plus, main - 9, plus, main + 9, "blue", 4)
+        fig.text(plus, top + height + 34, note, 22, "gray", 600)
+    return fig
+
+
+@figure("ch07-mask-cache")
+def mask_cache() -> Fig:
+    """The reader sees that a new token adds one row and changes no old row."""
+    fig, cell = Fig(900, 470), 42
+    before = [[0.4 if j <= i else None for j in range(6)] for i in range(6)]
+    after = [
+        [(1 if i == 6 else 0.4) if j <= i else None for j in range(7)] for i in range(7)
+    ]
+    panels = ((590, before, "شش توکن"), (90, after, "توکن هفتم رسید"))
+    for x, values, title in panels:
+        n = len(values)
+        fig.text(x + n * cell / 2, 36, title, 24, INK, 700)
+        fig.grid(x, 110, values, cell)
+        for i in range(n):
+            middle = i * cell + cell / 2
+            fig.text(x + middle, 90, fa(i + 1), 22, "gray")
+            fig.text(x - 20, 110 + middle, fa(i + 1), 22, "gray")
+        fig.text(x + n * cell / 2, 436, "ستون Key، ردیف Query", 22, "gray")
+    fig.arrow(545, 240, 415, 240, "gray")
+    fig.text(480, 208, "یک گام بعد", 22, "gray", 600)
+    return fig
+
+
+@figure("ch07-gradient")
+def gradient() -> Fig:
+    """The reader sees that without the sum gradients grow over 90,000 times."""
+    data = results.load("ch07_transformer_block")
+    fig = Fig(900, 560)
+    ax = Axes(fig, 110, 90, 750, 360, (1, 32), (0.5, 300_000), ylog=True)
+    ax.frame(
+        (1, 8, 16, 24, 32),
+        (1, 10, 100, 1_000, 10_000, 100_000),
+        "شماره بلوک",
+        "گرادیان ورودی بلوک نسبت به بلوک آخر",
+    )
+    depth = range(1, 33)
+    for runs, color in ((data["without"], "red"), (data["with"], "blue")):
+        by_block = list(zip(*runs, strict=True))
+        ax.band(depth, [min(b) for b in by_block], [max(b) for b in by_block], color)
+        middle = [sum(b) / len(b) for b in by_block]
+        ax.plot(depth, middle, color, dash=DASH[color])
+    fig.text(
+        ax.px(17), ax.py(110_000), "بدون مسیر اصلی", 22, "red", 700, "left", halo=True
+    )
+    fig.text(ax.px(17), ax.py(6), "با مسیر اصلی", 22, "blue", 700, "left", halo=True)
+    return fig

@@ -1,0 +1,8 @@
+size of the update as a share of the size of the base, seeds 0 to 2
+full tuning   0.13 (0.13 to 0.13)
+LoRA r=16     0.41 (0.40 to 0.41)
+
+the LoRA update, merged into 4-bit weights
+ update   lost                 macro F1, exact      macro F1, 4-bit
+   100%   0.09 (0.09 to 0.09)  0.96 (0.96 to 0.97)  0.96 (0.94 to 0.96)
+    10%   0.96 (0.95 to 0.96)  0.17 (0.16 to 0.18)  0.10 (0.09 to 0.10)

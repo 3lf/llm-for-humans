@@ -1,0 +1,47 @@
+             exact copies   rows with a private number
+raw text              473                          188
+normalized            717                          497
+
+284 tickets from an Arabic keyboard: 14,087 tokens
+after normalize: 9,188 tokens, 1.53 times fewer
+
+one ticket, sent twice: 49 of 70 shingles are shared, Jaccard 0.70
+  سلام، سلام خسته نباشید، کد رهگیری گوشی کار نمی‌کنه، مرسی، لطفا پیگیری کنید
+  سلام خسته نباشید، سلام خسته نباشید، کد رهگیری گوشی کار نمی‌کنه، مرسی
+
+strangers: 42 of 60 shingles are shared, Jaccard 0.70
+  سلام خسته نباشید، پول کیبورد دو بار از حسابم کم شده، ممنون
+  سلام، پول کیبورد دو بار از حسابم کم شده، ممنون
+
+3,786 texts, 7,165,005 pairs, 1,140 pairs are true resends
+                any two rows                same customer          largest
+Jaccard    pairs  precision  recall     pairs  precision  recall     group
+    0.5   10,437       0.11    0.99     1,206       0.94    0.99     2,846
+    0.6    4,096       0.27    0.96     1,132       0.97    0.96        70
+    0.7    2,041       0.48    0.86     1,005       0.98    0.86        53
+    0.8      942       0.77    0.64       725       1.00    0.64         6
+    0.9      293       0.95    0.24       277       1.00    0.24         4
+
+chance to become a candidate: formula, then measured
+Jaccard     pairs    20 bands of 5    10 bands of 10
+   0.24   488,647     0.017  0.018    0.000  0.000
+   0.34   104,729     0.089  0.093    0.000  0.000
+   0.44    24,371     0.281  0.281    0.003  0.003
+   0.54     6,341     0.599  0.597    0.022  0.024
+   0.64     2,086     0.889  0.878    0.120  0.115
+   0.74     1,068     0.992  0.989    0.421  0.404
+   0.84       652     1.000  1.000    0.851  0.830
+   0.94       285     1.000  1.000    0.998  0.997
+20 bands: 38,178 candidates of 7,165,005
+10 bands: 1,743 candidates of 7,165,005
+
+ledger                   rows   real tickets
+raw export              4,509          3,000
+without junk            4,209          3,000
+without exact copies    3,786          2,907
+without resends         2,909          2,880
+
+label of the closest training row, three seeds (lowest to highest)
+split by row       accuracy 0.85 (0.83 to 0.86)   own ticket in training 0.34
+split by ticket    accuracy 0.73 (0.73 to 0.74)   own ticket in training 0.00
+split by customer  accuracy 0.72 (0.70 to 0.74)   own ticket in training 0.00

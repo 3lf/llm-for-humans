@@ -1,0 +1,18 @@
+150 steps, 3 seeds         val loss   busiest  quietest
+dense                  5.73 to 5.82
+none                   5.77 to 5.95      2.99      0.12
+loss                   5.77 to 5.81      1.30      0.76
+bias                   5.74 to 5.87      1.31      0.68
+
+first expert guessed from the token id alone, on new text
+layer 0: 87%, blind guess 19%
+layer 1: 74%, blind guess 24%
+layer 2: 73%, blind guess 20%
+layer 3: 67%, blind guess 18%
+
+share of experts that a batch touches: formula, measured
+  1 tokens    25%    25%
+  2 tokens    44%    43%
+  4 tokens    68%    67%
+  8 tokens    90%    89%
+ 16 tokens    99%    98%

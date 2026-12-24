@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="470" viewBox="0 0 900 470">
+<rect width="900" height="470" fill="#ffffff"/>
+<defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" stroke="#a31545" stroke-width="2" stroke-opacity="0.45"/></pattern></defs>
+<text x="880.0" y="44.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="start" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1f2937">۵ درصد متن آموزشش فارسی بوده</text>
+<text x="20.0" y="44.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="end" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">۲۳ توکن</text>
+<rect x="846.2" y="72.0" width="33.8" height="56.0" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+<text x="863.1" y="100.0" font-family="JetBrains Mono" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">D8</text>
+<rect x="807.5" y="72.0" width="33.8" height="56.0" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+<text x="824.3" y="100.0" font-family="JetBrains Mono" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">AD</text>
+<rect x="773.4" y="72.0" width="29.0" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="787.9" y="100.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">ا</text>
+<rect x="739.4" y="72.0" width="29.0" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="753.9" y="100.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">ف</text>
+<rect x="700.6" y="72.0" width="33.8" height="56.0" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+<text x="717.5" y="100.0" font-family="JetBrains Mono" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">D8</text>
+<rect x="661.8" y="72.0" width="33.8" height="56.0" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+<text x="678.7" y="100.0" font-family="JetBrains Mono" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">B8</text>
+<rect x="627.8" y="72.0" width="29.0" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="642.3" y="100.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">ه</text>
+<rect x="589.0" y="72.0" width="33.8" height="56.0" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+<rect x="550.2" y="72.0" width="33.8" height="56.0" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+<text x="567.1" y="100.0" font-family="JetBrains Mono" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">D9</text>
+<rect x="511.5" y="72.0" width="33.8" height="56.0" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+<text x="528.4" y="100.0" font-family="JetBrains Mono" font-size="22" font-weight="500" text-anchor="middle" dominant-baseline="central" direction="ltr" unicode-bidi="isolate" fill="#475569">BE</text>
+<rect x="477.4" y="72.0" width="29.0" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="491.9" y="100.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">ر</text>
+<rect x="434.6" y="72.0" width="37.8" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="453.5" y="100.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">می</text>
+<rect x="400.6" y="72.0" width="29.0" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="415.1" y="100.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">ش</text>
+<rect x="366.5" y="72.0" width="29.0" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="381.0" y="100.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">ه</text>
+<rect x="332.5" y="72.0" width="29.0" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="347.0" y="100.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">،</text>
+<rect x="298.4" y="72.0" width="29.0" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="312.9" y="100.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">چ</text>
+<rect x="255.6" y="72.0" width="37.8" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="274.5" y="100.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">ون</text>
+<rect x="221.6" y="72.0" width="29.0" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="236.1" y="100.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">م</text>
+<rect x="178.7" y="72.0" width="37.8" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="197.6" y="100.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">دل</text>
+<rect x="135.9" y="72.0" width="37.8" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="154.8" y="100.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">بر</text>
+<rect x="93.1" y="72.0" width="37.8" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="112.0" y="100.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">ای</text>
+<rect x="59.0" y="72.0" width="29.0" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="73.6" y="100.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">ه</text>
+<rect x="25.0" y="72.0" width="29.0" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="39.5" y="100.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">ر</text>
+<text x="880.0" y="194.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="start" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1f2937">۵۰ درصد متن آموزشش فارسی بوده</text>
+<text x="20.0" y="194.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="end" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">۱۱ توکن</text>
+<rect x="837.0" y="222.0" width="43.0" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="858.5" y="250.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">ح</text>
+<rect x="763.0" y="222.0" width="69.0" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="797.5" y="250.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">افظ</text>
+<rect x="715.0" y="222.0" width="43.0" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="736.5" y="250.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">ه</text>
+<rect x="667.0" y="222.0" width="43.0" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="688.5" y="250.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">پ</text>
+<rect x="619.0" y="222.0" width="43.0" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="640.5" y="250.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">ر</text>
+<rect x="532.0" y="222.0" width="82.0" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="573.0" y="250.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">می‌شه</text>
+<rect x="484.0" y="222.0" width="43.0" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="505.5" y="250.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">،</text>
+<rect x="410.0" y="222.0" width="69.0" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="444.5" y="250.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">چون</text>
+<rect x="336.0" y="222.0" width="69.0" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="370.5" y="250.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">مدل</text>
+<rect x="249.0" y="222.0" width="82.0" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="290.0" y="250.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">برای</text>
+<rect x="188.0" y="222.0" width="56.0" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="216.0" y="250.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">هر</text>
+<text x="880.0" y="344.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="start" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1f2937">۱۰۰ درصد متن آموزشش فارسی بوده</text>
+<text x="20.0" y="344.0" font-family="Vazirmatn" font-size="24" font-weight="700" text-anchor="end" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">۱۰ توکن</text>
+<rect x="837.0" y="372.0" width="43.0" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="858.5" y="400.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">ح</text>
+<rect x="763.0" y="372.0" width="69.0" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="797.5" y="400.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">افظ</text>
+<rect x="715.0" y="372.0" width="43.0" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="736.5" y="400.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">ه</text>
+<rect x="667.0" y="372.0" width="43.0" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="688.5" y="400.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">پ</text>
+<rect x="619.0" y="372.0" width="43.0" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="640.5" y="400.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">ر</text>
+<rect x="519.0" y="372.0" width="95.0" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="566.5" y="400.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">می‌شه،</text>
+<rect x="445.0" y="372.0" width="69.0" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="479.5" y="400.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">چون</text>
+<rect x="371.0" y="372.0" width="69.0" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="405.5" y="400.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">مدل</text>
+<rect x="284.0" y="372.0" width="82.0" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="325.0" y="400.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">برای</text>
+<rect x="223.0" y="372.0" width="56.0" height="56.0" rx="6" fill="#e6eeff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="251.0" y="400.0" font-family="Vazirmatn" font-size="22" font-weight="600" text-anchor="middle" dominant-baseline="central" direction="rtl" unicode-bidi="isolate" fill="#1d4ed8">هر</text>
+</svg>
