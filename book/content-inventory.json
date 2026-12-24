@@ -12,10 +12,10 @@
   },
   "figures": 50,
   "callouts": {
-    "total": 133,
+    "total": 132,
     "byKind": {
       "note": 75,
-      "tip": 39,
+      "tip": 38,
       "warn": 15,
       "date": 2,
       "new": 1,
