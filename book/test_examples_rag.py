@@ -300,5 +300,24 @@ class RAGExamplesTests(unittest.TestCase):
         self.assertEqual([doc.page_content for doc in filtered], [expected["hours:v1:0"]])
 
 
+class ReadmeImports(unittest.TestCase):
+    """The other tests replace the imports, so check here that the real import lines work."""
+
+    def test_both_rag_programs_import_every_name_they_use(self):
+        for example, code in (("capstone", CAPSTONE), ("first RAG", FIRST_RAG)):
+            with self.subTest(example=example):
+                tree, ns = ast.parse(code), {}
+                imports = [node for node in tree.body if isinstance(node, (ast.Import, ast.ImportFrom))]
+                exec(compile(ast.Module(body=imports, type_ignores=[]), "README imports", "exec"), ns)
+                nodes = list(ast.walk(tree))
+                names = [node for node in nodes if isinstance(node, ast.Name)]
+                used = {node.id for node in names if isinstance(node.ctx, ast.Load)}
+                known = {node.id for node in names if isinstance(node.ctx, ast.Store)}
+                known |= {node.arg for node in nodes if isinstance(node, ast.arg)}
+                known |= {node.name for node in nodes
+                          if isinstance(node, (ast.FunctionDef, ast.ClassDef, ast.ExceptHandler))}
+                self.assertEqual(used - known - set(ns) - set(ns["__builtins__"]), set())
+
+
 if __name__ == "__main__":
     unittest.main()

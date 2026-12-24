@@ -18,6 +18,19 @@
       "export": "pdftoppm -f PAGE -l PAGE -r 170 -png -singlefile; inspected PNG bytes copied without cropping, drawing or resizing"
     },
     {
+      "kind": "cover",
+      "physical_pdf_page": 1,
+      "printed_page_number": 0,
+      "path": "images/book-preview-cover.png",
+      "dimensions": [
+        1138,
+        1607
+      ],
+      "dpi": 170,
+      "sha256": "fb40677331493d97404b01f1a75053f1ebece93cb1160ab30ecc2afebc1831f4",
+      "export": "DRAFT, rendered with MuPDF at 170 dpi. Export it again with pdftoppm before the merge."
+    },
+    {
       "kind": "concepts",
       "physical_pdf_page": 14,
       "printed_page_number": 13,
@@ -31,7 +44,7 @@
       "export": "pdftoppm -f PAGE -l PAGE -r 170 -png -singlefile; inspected PNG bytes copied without cropping, drawing or resizing"
     }
   ],
-  "manual_inspection": "Both pages viewed. Intro is actual preface, concepts is stable embedding/semantic-map explanation. Neither is cover/colophon nor shows CI version, price/free-tier/date-sensitive claims or fixed Persian-token ratio. Text and illustrative diagram fit without clipping.",
-  "publication": "Sample internal pages of currently built text; not a newly published release.",
+  "manual_inspection": "All three pages viewed. Intro is actual preface, concepts is stable embedding/semantic-map explanation, cover is page 1 and shows the edition date. The two inner pages show no CI version, price/free-tier/date-sensitive claims or fixed Persian-token ratio. Text and illustrative diagram fit without clipping.",
+  "publication": "Cover and sample internal pages of currently built text; not a newly published release.",
   "source_pdf_availability": "Local validation artifact; regenerated with the locked engine and release metadata. The hash identifies the inspected source, not a published release."
 }
