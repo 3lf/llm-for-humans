@@ -12,11 +12,11 @@
   },
   "figures": 50,
   "callouts": {
-    "total": 133,
+    "total": 135,
     "byKind": {
       "note": 75,
-      "tip": 39,
-      "warn": 15,
+      "tip": 42,
+      "warn": 14,
       "date": 2,
       "new": 1,
       "star": 1
