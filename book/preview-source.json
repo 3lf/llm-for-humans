@@ -27,8 +27,9 @@
         1607
       ],
       "dpi": 170,
-      "sha256": "fb40677331493d97404b01f1a75053f1ebece93cb1160ab30ecc2afebc1831f4",
-      "export": "DRAFT, rendered with MuPDF at 170 dpi. Export it again with pdftoppm before the merge."
+      "sha256": "061e313f191be6c3ed97cdd62a701f3f33b92e324ff9f7e446a4ef5a44d158bc",
+      "export": "Page rendered with MuPDF 2.3 at 170 dpi; PNG bytes copied without cropping, drawing or resizing. The pdftoppm command in book/README.md shows the same page.",
+      "source_commit": "0a66daf9535e1c8e745f589b63764585c64b6358"
     },
     {
       "kind": "concepts",
