@@ -398,6 +398,15 @@ class RealLangChainOutput(unittest.TestCase):
                     self.run_book(*answer)
                 self.assertEqual(self.stdout.getvalue(), "")
 
+    def test_book_exercise_checks_the_format_but_not_the_facts(self):
+        parse = "book = json.loads(reply.text)\n"
+        change = find_python_block('book["year"] = "۱۳۱۵"')
+        with self.assertRaises(ValueError):
+            self.run_book(json.dumps(self.book), code=self.book_code.replace(parse, parse + change))
+        self.run_book(json.dumps(self.book),
+                      code=self.book_code.replace(parse, parse + 'book["year"] = 1400\n'))
+        self.assertIn("1400", self.stdout.getvalue())
+
     def test_weather_only_complete_text_can_be_final_with_or_without_a_tool(self):
         for first in [(), (("completed", [weather_call()]),)]:
             with self.subTest(tool=bool(first)):

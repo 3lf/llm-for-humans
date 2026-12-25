@@ -119,7 +119,7 @@ export default {
     paragraphClassRules: [
       {
         label: 'Prompting chapter closing pagination',
-        startsWith: 'با استفاده از این تکنیک‌ها، می‌تونی از یه کاربر معمولی LLM به یه کاربر حرفه‌ای تبدیل بشی و جواب‌های خیلی دقیق‌تر، مفیدتر و خلاقانه‌تری از این مدل‌ها بگیری!',
+        startsWith: 'تا اینجا دیدی چطور با چند تا تغییر کوچیک',
         className: 'chapter-closing chapter-closing--prompting',
       },
     ],
