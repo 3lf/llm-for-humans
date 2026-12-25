@@ -337,7 +337,7 @@ test('current README keeps the rendered heading and internal-link baseline', () 
   const source = readFileSync(join(import.meta.dirname, '..', 'README.md'), 'utf8');
   const result = validateInternalAnchors(source);
   assert.equal(result.headings.length, 362);
-  assert.equal(result.links.length, 224);
+  assert.equal(result.links.length, 219);
   assert.deepEqual(result.mismatches, []);
 });
 
@@ -355,9 +355,11 @@ test('a deliberately altered current README fragment fails validation', () => {
 });
 
 test('every renamed or consolidated section keeps its previous GitHub destination exactly once', () => {
-  // Published heading fragments from bd349d7, including ZWNJ and variation selectors.
+  // Previous heading fragments, including ZWNJ and variation selectors.
   const legacy = [
     'مقدار-temperature-دمای-خلاقیت--دقت-️',
+    'مقدار-frequency-penalty-جریمه-تکرار-کلمه-',
+    'مقدار-presence-penalty-جریمه-تکرار-موضوعتوکن-',
     '۳-زنجیره-تفکر-chain-of-thought-prompting---cot-',
     '۴-درخت-تفکر-tree-of-thoughts---tot-',
     '۵-استدلال-و-عمل-react---reasoning-and-acting-️',
@@ -372,6 +374,7 @@ test('every renamed or consolidated section keeps its previous GitHub destinatio
     'د-مقایسه-جفتی-و-امتیازدهی-elo-',
     '-جستجوی-کلمه‌ای-keyword-search--bm25',
     '-جستجوی-برداری-dense--vector-retrieval',
+    'مشکل-توکن-فارسی-چرا-بیشتر-پول-می‌دیم-',
     'مدل‌های-فارسی‌زبان-متن‌باز-',
     'یه-نگاه-سریع-به-مدل‌های-محبوب-اسنپ‌شات-',
     'دسترسی-رایگان-به-api-برای-استفاده-از-llmها-',
@@ -380,6 +383,7 @@ test('every renamed or consolidated section keeps its previous GitHub destinatio
     '۳-قاطی-کردن-زبان‌ها-بدون-دلیل-',
     'نصب-کتابخانه‌ها-',
     '۵-حافظه-بیرونی-external-memory-',
+    '۲-تاخیر-latency-',
   ];
   const source = readFileSync(join(import.meta.dirname, '..', 'README.md'), 'utf8');
   const { headings, explicitAnchors } = validateInternalAnchors(source);

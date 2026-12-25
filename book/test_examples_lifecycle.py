@@ -4,12 +4,12 @@ Definitions and output expressions come from README, not copies of their logic.
 HTTP fixtures exercise the real SDK integration; no live API calls are allowed.
 """
 
-import ast
 import base64
 import contextlib
 from copy import deepcopy
 import io
 import json
+import re
 import socket
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -17,7 +17,7 @@ from types import SimpleNamespace as NS
 import unittest
 from unittest.mock import Mock, patch
 
-from example_source import execute_definitions, find_python_block
+from example_source import README, execute_definitions, find_python_block
 
 
 def response(text="ANSWER", finish="stop", refusal=None):
@@ -119,32 +119,54 @@ class HistoryExamples(unittest.TestCase):
 
 
 class ResponsesExample(unittest.TestCase):
+    setup = "from openai import OpenAI\nclient = OpenAI()\n"
+    chat_code = find_python_block("choice.message.content or choice.message.refusal")
     code = find_python_block("client.responses.create(")
 
-    def display(self, status, text):
-        create = Mock(return_value=NS(status=status, output_text=text))
-        client = NS(responses=NS(create=create))
-        output = io.StringIO()
-        with contextlib.redirect_stdout(output):
-            exec(compile(self.code, "README Responses", "exec"), {"client": client})
-        create.assert_called_once()
-        self.assertFalse(create.call_args.kwargs.get("tools"))
+    def run_with_sdk(self, code, path, payload):
+        """Run a whole program with the real SDK and one local HTTP answer."""
+        import httpx2
+        from openai import OpenAI
+
+        requests = []
+
+        def fixture(request):
+            requests.append(request)
+            return httpx2.Response(200, json={"id": "local", "model": "gpt-6-astra", **payload})
+
+        with (patch.object(socket.socket, "connect", side_effect=AssertionError("Live network")),
+              httpx2.Client(transport=httpx2.MockTransport(fixture)) as http,
+              patch("openai.OpenAI", return_value=OpenAI(api_key="local", http_client=http,
+                                                         max_retries=0)) as factory,
+              contextlib.redirect_stdout(io.StringIO()) as output):
+            exec(compile(code, "first_call.py", "exec"), {})
+            factory.assert_called_once_with()
+        self.assertEqual([r.url.path for r in requests], [path])
+        self.assertFalse(json.loads(requests[0].content).get("tools"))
         return output.getvalue()
 
-    def test_completed_response_prints_the_answer(self):
-        self.assertEqual(self.display("completed", "سلام دنیا"), "سلام دنیا\n")
+    def test_first_block_is_a_complete_program_with_one_request(self):
+        # The later blocks reuse the client, so these two lines must open the first block.
+        self.assertTrue(self.chat_code.startswith(self.setup))
+        payload = {"object": "chat.completion", "created": 0, "choices": [{
+            "index": 0, "finish_reason": "stop",
+            "message": {"role": "assistant", "content": "سلام دنیا"},
+        }]}
+        self.assertEqual(self.run_with_sdk(self.chat_code, "/v1/chat/completions", payload),
+                         "سلام دنیا\nدلیل پایان: stop\n")
 
-    def test_unfinished_response_never_prints_partial_text(self):
-        for status in ("queued", "in_progress", "incomplete", "failed", "cancelled", None):
-            with self.subTest(status=status):
-                output = self.display(status, "PARTIAL_ANSWER")
-                self.assertNotIn("PARTIAL_ANSWER", output)
-                self.assertRegex(output, "جواب|پاسخ|متن")
-
-    def test_completed_but_empty_response_explains_the_missing_text(self):
-        for text in ("", "  \t\n"):
-            with self.subTest(text=text):
-                self.assertRegex(self.display("completed", text), "جواب|پاسخ|متن")
+    def test_responses_prints_the_text_and_the_status(self):
+        refusal_only = [{"id": "msg_local", "type": "message", "role": "assistant", "status": "completed",
+                         "content": [{"type": "refusal", "refusal": "Cannot comply"}]}]
+        for status, output, expected in [
+            ("completed", message("سلام دنیا")[1], "سلام دنیا\nوضعیت: completed\n"),
+            ("incomplete", message("نصفه")[1], "نصفه\nوضعیت: incomplete\n"),
+            ("completed", refusal_only, "[متنی نرسید]\nوضعیت: completed\n"),
+            ("failed", [], "[متنی نرسید]\nوضعیت: failed\n"),
+        ]:
+            with self.subTest(status=status, expected=expected):
+                payload = {"object": "response", "created_at": 0, "status": status, "output": output}
+                self.assertEqual(self.run_with_sdk(self.setup + self.code, "/v1/responses", payload), expected)
 
 
 def chunk(text=None, finish=None, refusal=None):
@@ -244,6 +266,12 @@ def weather_call(city="تهران", call_id="a", name="get_weather"):
 class RealLangChainOutput(unittest.TestCase):
     book_code = find_python_block('response_format={"type": "json_object"}')
     weather_code = find_python_block("def get_weather(city: str)")
+    math_code = find_python_block("tools=[multiply, add]")
+    currency_code = find_python_block("def get_exchange_rate(currency: str)")
+    raw_response = (
+        "from langchain_openai import ChatOpenAI\n"
+        'reply = ChatOpenAI(model="gpt-6-astra", output_version="responses/v1").invoke("نمونه")'
+    )
     book = {"title": "بوف کور", "author": "صادق هدایت", "year": 1315}
 
     def run_example(self, code, *responses):
@@ -260,7 +288,7 @@ class RealLangChainOutput(unittest.TestCase):
             self.assertLessEqual(len(self.requests), len(responses))
             status, output = responses[len(self.requests) - 1]
             return httpx.Response(200, json={
-                "id": "resp_local", "object": "response", "created_at": 0,
+                "id": f"resp_{len(self.requests)}", "object": "response", "created_at": 0,
                 "status": status, "model": "gpt-6-astra", "output": output,
             })
 
@@ -303,6 +331,13 @@ class RealLangChainOutput(unittest.TestCase):
               contextlib.redirect_stdout(self.stdout)):
             exec(compile(code or self.book_code, "README", "exec"), {})
 
+    def test_book_sample_is_the_line_that_python_prints(self):
+        section = README.read_text(encoding="utf-8").split(self.book_code, 1)[1].split("\n---", 1)[0]
+        sample = re.search(r"```python\n(\{.*?\})\n```", section)
+        self.assertIsNotNone(sample)
+        self.run_book(json.dumps(self.book))
+        self.assertEqual(self.stdout.getvalue().strip(), sample[1])
+
     def test_book_json_checks_keys_and_year_and_stops_on_bad_answers(self):
         valid = json.dumps(self.book)
         self.run_book(valid)
@@ -334,18 +369,26 @@ class RealLangChainOutput(unittest.TestCase):
                 code = self.weather_code.replace('tool_choice="auto"', f'tool_choice="{choice}"')
                 self.run_example(code, ("completed", [weather_call()]), message("۲۸ درجه"))
                 self.assertEqual([r["tool_choice"] for r in self.requests], [choice, "none"])
-                self.assertIn("جواب نهایی: ۲۸ درجه", self.stdout.getvalue())
+                self.assertIn("نتیجه ابزار برای تهران: آفتابی، ۲۸ درجه", self.stdout.getvalue())
+                self.assertIn("جواب مدل: ۲۸ درجه", self.stdout.getvalue())
 
-    def test_weather_only_complete_text_can_be_final_with_or_without_a_tool(self):
+    def test_weather_shows_the_tool_result_and_the_model_answer(self):
+        for calls in [[], [weather_call("رشت")], [weather_call(), weather_call("شیراز", "b")]]:
+            with self.subTest(calls=calls):
+                first = [("completed", calls)] if calls else []
+                self.run_example(self.weather_code, *first, message("تهران ۱۱ درجه است"))
+                output = self.stdout.getvalue()
+                self.assertIn("جواب مدل: تهران ۱۱ درجه است", output)
+                self.assertEqual(output.count("نتیجه ابزار برای"), len(calls))
+
+    def test_weather_rejects_incomplete_text_with_or_without_tools(self):
         for first in [(), (("completed", [weather_call()]),)]:
             with self.subTest(tool=bool(first)):
-                self.run_example(self.weather_code, *first, message("آفتابی"))
-                self.assertIn("جواب نهایی: آفتابی", self.stdout.getvalue())
                 for reply in [message("  "), message("متن", status="incomplete"),
                               message("متن", refused=True)]:
                     with self.subTest(reply=reply), self.assertRaises(ValueError):
                         self.run_example(self.weather_code, *first, reply)
-                    self.assertNotIn("جواب نهایی", self.stdout.getvalue())
+                    self.assertNotIn("جواب مدل", self.stdout.getvalue())
 
     def test_weather_links_both_results_and_stops_before_a_second_round(self):
         calls = [weather_call(), weather_call("اصفهان", "b")]
@@ -354,9 +397,11 @@ class RealLangChainOutput(unittest.TestCase):
         self.assertEqual(self.requests[0]["tools"][0]["name"], "get_weather")
         results = [(b["call_id"], b["output"]) for b in self.requests[1]["input"]
                    if b["type"] == "function_call_output"]
+        self.assertEqual([b["call_id"] for b in self.requests[1]["input"] if b["type"] == "function_call"],
+                         ["a", "b"])  # each result needs its own call
         self.assertEqual(results, [("a", "آفتابی، ۲۸ درجه"), ("b", "ابری، ۲۲ درجه")])
         self.assertIn("ناتمام", self.stdout.getvalue())
-        self.assertNotIn("جواب نهایی", self.stdout.getvalue())
+        self.assertNotIn("جواب مدل", self.stdout.getvalue())
 
     def test_weather_skips_incomplete_unknown_or_malformed_tool_calls(self):
         for reply in [("incomplete", [weather_call()]),
@@ -368,54 +413,122 @@ class RealLangChainOutput(unittest.TestCase):
                 self.assertEqual(len(self.requests), 1)
                 self.assertNotIn("نتیجه ابزار", self.stdout.getvalue())
 
-    def test_unknown_currency_is_not_a_rate_even_when_the_tool_succeeds(self):
-        from langchain_core.messages import ToolMessage
-        from langchain_core.tools import tool
+    def run_agent(self, code, reply=None):
+        """Stub only the graph runner. Use the README tools and real LangChain messages."""
+        class GraphRecursionError(Exception):
+            pass
 
-        code = find_python_block("def get_exchange_rate(currency: str)")
-        ns = execute_definitions(code, ["get_exchange_rate", "show_result"], {"tool": tool})
-        reply = self.run_example(self.weather_code, message("نمونه"))["reply"]
-        for currency, valid in [("USD", True), ("JPY", False)]:
-            rate = ns["get_exchange_rate"].invoke({"currency": currency})
-            result = ToolMessage(name="get_exchange_rate", content=str(rate),
-                                 tool_call_id="rate", status="success")
-            with self.subTest(currency=currency), contextlib.redirect_stdout(io.StringIO()) as out:
-                ns["show_result"]([result, reply])
-                self.assertEqual("جواب نهایی" in out.getvalue(), valid)
-                self.assertEqual("نرخی نداریم" in out.getvalue(), not valid)
+        invoke = Mock(return_value={"messages": [reply]})
+        if reply is None:
+            invoke.side_effect = GraphRecursionError
+        modules = {
+            "langchain.agents": NS(create_agent=Mock(return_value=NS(invoke=invoke))),
+            "langgraph.errors": NS(GraphRecursionError=GraphRecursionError),
+        }
+        with patch.dict("sys.modules", modules):
+            ns = self.run_example(code)
+        invoke.assert_called_once()
+        self.assertEqual(invoke.call_args.kwargs["config"]["recursion_limit"], 10)
+        return ns
 
-    def test_agents_distinguish_tool_status_from_a_complete_text_reply(self):
-        from langchain_core.messages import ToolMessage
+    def test_math_agent_reports_an_unfinished_run_at_the_step_limit(self):
+        self.run_agent(self.math_code)
+        self.assertIn("ناتمام", self.stdout.getvalue())
+        self.assertNotIn("جواب نهایی", self.stdout.getvalue())
 
+    def tool_turn(self, ns, **calls):
+        from langchain_core.messages import AIMessage
+
+        request = AIMessage(content="", tool_calls=[
+            {"id": str(i), "name": name, "args": args}
+            for i, (name, args) in enumerate(calls.items())
+        ])
+        results = [ns[c["name"]].invoke(c) for c in reversed(request.tool_calls)]
+        return [request, *results]
+
+    def display_agent(self, ns, history):
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            ns["show_result"](history)
+        return out.getvalue()
+
+    def run_currency(self, code, calls, answer):
+        """Run the README tools for real; only the graph runner is a stub."""
+        from langchain_core.messages import AIMessage
+
+        def create_agent(llm, tools):
+            by_name = {t.name: t for t in tools}
+
+            def invoke(payload, config):
+                self.assertEqual(config["recursion_limit"], 10)
+                self.question = payload["messages"][0][1]
+                results = [by_name[name].invoke({"type": "tool_call", "id": str(i), "name": name, "args": args})
+                           for i, (name, args) in enumerate(calls)]
+                return {"messages": [*results, AIMessage(content=answer)]}
+            return NS(invoke=invoke)
+
+        with patch.dict("sys.modules", {"langchain.agents": NS(create_agent=create_agent)}):
+            self.run_example(code)
+        return self.stdout.getvalue()
+
+    def test_currency_shows_the_agent_answer_beside_our_own_product(self):
+        for amount, rate in [(150, 68500), (150, 70000), (2, 68500)]:
+            with self.subTest(amount=amount, rate=rate):
+                code = self.currency_code.replace('"USD": 68500', f'"USD": {rate}')
+                code = code.replace('150, "USD"', f'{amount}, "USD"')
+                output = self.run_currency(code, [
+                    ("get_exchange_rate", {"currency": "usd"}),
+                    ("multiply", {"a": 15, "b": rate}),
+                ], "یه جواب غلط")
+                self.assertIn(f"{amount} USD", self.question)
+                self.assertIn(f"ابزار: get_exchange_rate success {rate}", output)
+                self.assertIn(f"ابزار: multiply success {15 * rate}", output)
+                self.assertIn("جواب ایجنت: یه جواب غلط", output)
+                self.assertIn(f"حساب خودمون: {amount * rate:,} تومان", output)
+
+    def test_yen_has_no_rate_even_when_the_tool_succeeds(self):
+        output = self.run_currency(self.currency_code.replace('150, "USD"', '150, "JPY"'),
+                                   [("get_exchange_rate", {"currency": "JPY"})], "نرخی برای ین نداریم")
+        self.assertIn("150 JPY", self.question)
+        self.assertIn("ابزار: get_exchange_rate success ارز پیدا نشد", output)
+        self.assertNotIn("حساب خودمون", output)
+
+    def test_currency_agent_runs_with_the_real_create_agent(self):
+        from langgraph.errors import GraphRecursionError
+
+        def rate_call(call_id):
+            return {"id": f"fc_{call_id}", "type": "function_call", "name": "get_exchange_rate",
+                    "call_id": call_id, "arguments": json.dumps({"currency": "USD"})}
+
+        self.run_example(self.currency_code, ("completed", [rate_call("r1")]), message("یه جواب"))
+        self.assertEqual({tool["name"] for tool in self.requests[0]["tools"]},
+                         {"multiply", "get_exchange_rate"})
+        self.assertIn("جواب ایجنت: یه جواب", self.stdout.getvalue())
+        loop = [("completed", [rate_call(f"r{turn}")]) for turn in range(5)]
+        with self.assertRaises(GraphRecursionError):
+            self.run_example(self.currency_code, *loop)
+
+    def test_math_agent_requires_successful_tools_and_a_complete_text_reply(self):
         text = "متن فارسی با نیم‌فاصله"
-        reply = self.run_example(self.weather_code, message(text))["reply"]
+        reply = self.run_example(self.raw_response, message(text))["reply"]
         self.assertIsInstance(reply.content, list)
-        failed = ToolMessage(name="multiply", content="bad input", tool_call_id="a", status="error")
-        success = ToolMessage(name="multiply", content="105", tool_call_id="b")
-        raw_response = (
-            "from langchain_openai import ChatOpenAI\n"
-            'reply = ChatOpenAI(model="gpt-6-astra", output_version="responses/v1").invoke("نمونه")'
-        )
         invalid = [
-            self.run_example(raw_response, reply_data)["reply"]
-            for reply_data in [message("partial", status="incomplete"), message("refused", refused=True),
-                               message(" "), ("completed", [weather_call()])]
+            self.run_example(self.raw_response, data)["reply"]
+            for data in [message("partial", status="incomplete"), message("refused", refused=True),
+                         message(" "), ("completed", [weather_call()])]
         ]
-        for marker in ["tools=[multiply, add]", "def get_exchange_rate(currency: str)"]:
-            code = find_python_block(marker)
-            namespace = execute_definitions(code, ["show_result"], {})
-            for history in ([reply], [success, reply]):
-                with self.subTest(marker=marker), contextlib.redirect_stdout(io.StringIO()) as out:
-                    namespace["show_result"](history)
-                    self.assertIn(f"جواب نهایی: {text}", out.getvalue())
-                    self.assertNotIn("{'type':", out.getvalue())
-                    if len(history) == 2:
-                        self.assertIn("multiply success 105", out.getvalue())
-            for history in [[failed, reply], [success], *[[item] for item in invalid]]:
-                with self.subTest(marker=marker, history=history), contextlib.redirect_stdout(io.StringIO()) as out:
-                    namespace["show_result"](history)
-                    self.assertNotIn("جواب نهایی", out.getvalue())
-                    self.assertTrue(out.getvalue().strip())
+        ns = self.run_agent(self.math_code, reply)
+        self.assertIn(f"جواب نهایی: {text}", self.stdout.getvalue())
+        turn = self.tool_turn(ns, multiply={"a": 15, "b": 7})
+        output = self.display_agent(ns, [*turn, reply])
+        self.assertIn(f"جواب نهایی: {text}", output)
+        self.assertNotIn("{'type':", output)
+        self.assertIn("multiply success 105", output)
+        failed = turn[-1].model_copy(update={"status": "error"})
+        for history in [[turn[0], failed, reply], turn, *[[*turn, item] for item in invalid]]:
+            with self.subTest(history=history):
+                output = self.display_agent(ns, history)
+                self.assertNotIn("جواب نهایی", output)
+                self.assertTrue(output.strip())
 
 
 class AdditionalExamples(unittest.TestCase):
