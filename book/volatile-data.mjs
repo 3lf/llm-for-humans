@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { toJalaali } from 'jalaali-js';
+import { isValidJalaaliDate, toJalaali } from 'jalaali-js';
+import { MODEL_TABLE_HEADER, snapshotRows } from './source-contracts.mjs';
 
 const MARKER_PATTERN = /<!-- volatile-data-reviewed: (\d{4})-(\d{2}) -->/g;
 const PERSIAN_MONTHS = [
@@ -18,6 +19,8 @@ const SNAPSHOT_LABEL_PATTERN = new RegExp(
   'gu',
 );
 const CONTEXT_TABLE_HEADER = '| مدل | پنجره کانتکست |';
+const PRICE_TABLE_HEADER = '| مدل | ورودی (هر 1M توکن) | خروجی (هر 1M توکن) |';
+const ROW_DATE = new RegExp(`(?<![۰-۹])([۰-۹]{1,2}) (${PERSIAN_MONTHS.join('|')}) ([۰-۹]{4})(?![۰-۹])`, 'gu');
 const CONTEXT_QUALIFIER_PATTERN = /(?:^|\s)(?:حدود|تا)(?:\s|$)/u;
 
 function toPersianDigits(value) {
@@ -34,26 +37,23 @@ export function fullCalendarMonthsBetween(reviewedMonth, now) {
 }
 
 export function extractContextWindowCells(source) {
-  const lines = source.split(/\r?\n/u);
-  const headerIndex = lines.findIndex((line) => line.trim() === CONTEXT_TABLE_HEADER);
-  if (headerIndex === -1) {
-    throw new Error('Could not find the model context-window table.');
-  }
+  return snapshotRows(source, CONTEXT_TABLE_HEADER).map(([model, context]) => {
+    if (!context) throw new Error(`Missing context window for ${model}.`);
+    return context;
+  });
+}
 
-  const cells = [];
-  for (const line of lines.slice(headerIndex + 2)) {
-    if (!line.trim().startsWith('|')) break;
-    const columns = line.split('|').slice(1, -1).map((column) => column.trim());
-    if (columns.length !== 2 || !columns[1]) {
-      throw new Error(`Malformed model context-window row: ${line.trim()}`);
-    }
-    cells.push(columns[1]);
+function neonReviewDate(source, header) {
+  const rows = snapshotRows(source, header).filter(([model]) => model.includes('[Gemini 4 Neon]'));
+  if (rows.length !== 1) throw new Error(`Expected one Gemini 4 Neon row in ${header}`);
+  const dates = [...rows[0].join('|').matchAll(ROW_DATE)];
+  if (dates.length !== 1) throw new Error(`Expected one Gemini 4 Neon date in ${header}`);
+  const [[date, day, month, year]] = dates;
+  const number = (value) => Number(value.replace(/[۰-۹]/gu, (digit) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)));
+  if (!isValidJalaaliDate(number(year), PERSIAN_MONTHS.indexOf(month) + 1, number(day))) {
+    throw new Error(`Invalid Gemini 4 Neon date: ${date}`);
   }
-
-  if (cells.length === 0) {
-    throw new Error('The model context-window table has no data rows.');
-  }
-  return cells;
+  return date;
 }
 
 export function readerVisibleSnapshotLabel({ year, month }) {
@@ -87,6 +87,9 @@ export function validateVolatileData(source, now = new Date()) {
   const visibleOccurrences = visibleLabels.filter((label) => label === expectedLabel).length;
   if (visibleLabels.length !== 6 || visibleOccurrences !== 6) {
     throw new Error(`Expected all 6 reader-visible snapshot dates to be "${expectedLabel}"; found ${visibleOccurrences}/${visibleLabels.length}.`);
+  }
+  if (neonReviewDate(source, PRICE_TABLE_HEADER) !== neonReviewDate(source, MODEL_TABLE_HEADER)) {
+    throw new Error('Gemini 4 Neon review dates differ between prices and model details.');
   }
 
   const qualifiedContextCells = extractContextWindowCells(source)

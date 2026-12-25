@@ -17,7 +17,29 @@ const juneSnapshot = '<!-- volatile-data-reviewed: 2026-06 -->\n'
   + 'خرداد ۱۴۰۵ (ژوئن ۲۰۲۶)\n'.repeat(6)
   + '| مدل | پنجره کانتکست |\n'
   + '| :--- | :--- |\n'
-  + '| مدل نمونه | 262K توکن |\n';
+  + '| مدل نمونه | 262K توکن |\n\n'
+  + '| مدل | ورودی (هر 1M توکن) | خروجی (هر 1M توکن) |\n'
+  + '|---|---|---|\n'
+  + '| مدل نمونه | $1.00 | $5.00 |\n'
+  + '| مدل [Gemini 4 Neon](price)<br>۴ تیر ۱۴۰۵ | $3.00 | $15.00 |\n\n'
+  + '| مدل | ارائه‌دهنده | نوع | کانتکست | ورودی و خروجی | نکته کلیدی |\n'
+  + '|---|---|---|---|---|---|\n'
+  + '| مدل نمونه | Google | بسته | 1M | متن | نمونه |\n'
+  + '| مدل [Gemini 4 Neon](model) | Google | بسته | 1M | متن | (۴ تیر ۱۴۰۵) |\n';
+
+test('both Neon rows need the same valid date, independently of the general review', () => {
+  const check = (source) => validateVolatileData(source, new Date('2026-08-24T00:00:00Z'));
+  assert.doesNotThrow(() => check(juneSnapshot.replaceAll('۴ تیر', '۵ تیر').replaceAll('\n', '\r\n')));
+  assert.throws(() => check(juneSnapshot.replace('۴ تیر', '۵ تیر')), /review dates differ/u);
+  assert.throws(() => check(juneSnapshot.replaceAll('۴ تیر', '۳۲ تیر')), /Invalid Gemini 4 Neon date/u);
+  assert.throws(() => check(juneSnapshot.replaceAll('۴ تیر ۱۴۰۵', '')), /one Gemini 4 Neon date/u);
+  for (const key of ['price', 'model']) {
+    const removed = juneSnapshot.split('\n').filter((line) => !line.includes(`(${key})`)).join('\n');
+    assert.throws(() => check(removed), /one Gemini 4 Neon row/u);
+  }
+  assert.throws(() => check(juneSnapshot.replace(' | $15.00', '')), /Expected 3 columns/u);
+  assert.throws(() => check(juneSnapshot.replace(' | Google', '')), /Expected 6 columns/u);
+});
 
 test('the README marker agrees with all six reader-visible snapshot dates', () => {
   const [, yearText, monthText] = readme.match(/<!-- volatile-data-reviewed: (\d{4})-(\d{2}) -->/u);
