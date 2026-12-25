@@ -1,0 +1,2 @@
+# Keep the GitHub preview byte boundary and PDF source hash stable on every checkout.
+/README.md text eol=lf
