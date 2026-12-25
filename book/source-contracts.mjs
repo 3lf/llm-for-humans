@@ -1,17 +1,37 @@
-const MODEL_TABLE_HEADER = '| مدل | ارائه‌دهنده | نوع | کانتکست | چندوجهی | فارسی | نکته کلیدی |';
+export const MODEL_TABLE_HEADER = '| مدل | ارائه‌دهنده | نوع | کانتکست | ورودی و خروجی | نکته کلیدی |';
 export const additionalMixedDirectionTokens = ['Persian-Phi'];
 
+// Snapshot tables use outer pipes and contain no literal pipes in their cells.
+export function snapshotRows(source, header) {
+  const lines = source.split(/\r?\n/u);
+  const start = lines.findIndex((line) => line.trim() === header);
+  if (start < 0) throw new Error(`Missing table: ${header}`);
+  const width = header.split('|').length - 2;
+  const rows = [];
+  for (const line of lines.slice(start + 1)) {
+    const row = line.trim();
+    if (!row.startsWith('|')) break;
+    const cells = row.split('|').slice(1, -1).map((cell) => cell.trim());
+    if (!row.endsWith('|') || cells.length !== width) {
+      throw new Error(`Expected ${width} columns: ${row}`);
+    }
+    rows.push(cells);
+  }
+  const separator = rows.shift();
+  if (!separator?.every((cell) => /^:?-+:?$/u.test(cell)) || !rows.length) {
+    throw new Error(`Missing separator or data rows: ${header}`);
+  }
+  return rows;
+}
+
 export function extractModelContextTokens(source) {
-  const tableStart = source.indexOf(MODEL_TABLE_HEADER);
-  if (tableStart < 0) throw new Error('Model snapshot table is missing.');
-  const tableEnd = source.indexOf('\n\n', tableStart);
-  const table = source.slice(tableStart, tableEnd < 0 ? source.length : tableEnd);
-  const rows = table.split(/\r?\n/u).slice(2).filter((line) => line.startsWith('|'));
-  const tokens = rows.flatMap((row) => {
-    const context = row.split('|')[4]?.trim() ?? '';
-    return [...context.matchAll(/[0-9]+(?:\.[0-9]+)?[MK]/gu)].map((match) => match[0]);
+  const tokens = snapshotRows(source, MODEL_TABLE_HEADER).map((row) => {
+    const context = row[3];
+    if (!/^[0-9]+(?:\.[0-9]+)?[MK]$/u.test(context)) {
+      throw new Error(`Model row without a valid context token: ${row}`);
+    }
+    return context;
   });
-  if (tokens.length === 0) throw new Error('Model snapshot table has no context tokens.');
   return [...new Set(tokens)];
 }
 

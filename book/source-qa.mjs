@@ -5,6 +5,10 @@ import { pathToFileURL } from 'node:url';
 const STRONG_CHARACTER = /[\p{Script=Arabic}\p{Script=Latin}]/u;
 const LATIN_CHARACTER = /\p{Script=Latin}/u;
 const SLUG_CHARACTER = /[\p{Alphabetic}\p{Mark}\p{Number}]/u;
+export const GITHUB_README_RENDER_LIMIT_BYTES = 500 * 1024;
+const FULL_README = 'https://github.com/3lf/llm-for-humans/blob/main/README.md';
+// Both addresses show the whole text. The first one is rendered, so new links use it.
+const FULL_TEXT_LINK = /\]\((https:\/\/(?:github\.com\/3lf\/llm-for-humans\/blob\/main|raw\.githubusercontent\.com\/3lf\/llm-for-humans\/(?:refs\/heads\/)?main)\/README\.md)(?:#[^\s)]*)?\)/u;
 
 function splitBlockQuotePrefix(line) {
   let cursor = 0;
@@ -66,13 +70,39 @@ function isIndentedCodeLine(line) {
   return false;
 }
 
+function stripHtmlCommentLine(line, inComment) {
+  const codeMasked = maskInlineCode(line);
+  const visible = [];
+  let cursor = 0;
+  while (cursor < line.length) {
+    if (inComment) {
+      const end = line.indexOf('-->', cursor);
+      if (end < 0) break;
+      cursor = end + 3;
+      inComment = false;
+    } else {
+      const start = codeMasked.indexOf('<!--', cursor);
+      if (start < 0) {
+        visible.push(line.slice(cursor));
+        break;
+      }
+      visible.push(line.slice(cursor, start));
+      cursor = start + 4;
+      inComment = true;
+    }
+  }
+  return { line: visible.join(''), inComment };
+}
+
 function sourceLines(source) {
   const result = [];
   let fence = null;
   let indentedCode = false;
+  let htmlComment = false;
   let previousLineWasBlank = true;
 
-  for (const [index, line] of source.split(/\r?\n/u).entries()) {
+  for (const [index, rawLine] of source.split(/\r?\n/u).entries()) {
+    let line = rawLine;
     if (fence) {
       if (isFenceCloser(line, fence)) {
         fence = null;
@@ -94,7 +124,7 @@ function sourceLines(source) {
       startsAfterCode = true;
     }
 
-    const opener = parseFenceOpener(line);
+    const opener = htmlComment ? null : parseFenceOpener(line);
     if (opener) {
       fence = opener;
       previousLineWasBlank = false;
@@ -102,13 +132,14 @@ function sourceLines(source) {
       continue;
     }
 
-    if (previousLineWasBlank && line.trim() && isIndentedCodeLine(line)) {
+    if (!htmlComment && previousLineWasBlank && line.trim() && isIndentedCodeLine(line)) {
       indentedCode = true;
       previousLineWasBlank = false;
       result.push({ closingFence: false, inFence: true, line, lineNumber: index + 1 });
       continue;
     }
 
+    ({ line, inComment: htmlComment } = stripHtmlCommentLine(line, htmlComment));
     result.push({ closingFence: false, inFence: false, line, lineNumber: index + 1, startsAfterCode });
     previousLineWasBlank = !line.trim();
   }
@@ -238,12 +269,17 @@ function decodeFragment(fragment) {
 export function validateInternalAnchors(source) {
   const headings = [];
   const links = [];
+  const explicitAnchors = new Set();
   const occupied = new Set();
   const nextSuffix = new Map();
   let nearestHeading = null;
 
   for (const entry of sourceLines(source)) {
     if (entry.inFence) continue;
+
+    for (const match of maskInlineCode(entry.line).matchAll(/^ {0,3}<a\s+[^>]*\b(?:id|name)=["']([^"']+)["'][^>]*>/giu)) {
+      explicitAnchors.add(decodeHtmlEntities(match[1]));
+    }
 
     const heading = extractHeading(entry.line);
     if (heading) {
@@ -262,7 +298,8 @@ export function validateInternalAnchors(source) {
 
     const linkSource = maskInlineCode(entry.line);
     const linkPattern = /\[[^\]\r\n]*\]\(\s*(#[^\s)]+)(?:\s+[^)]*)?\)/gu;
-    for (const match of linkSource.matchAll(linkPattern)) {
+    // A link to a heading of the full page must name a real heading too.
+    for (const match of linkSource.replaceAll(`](${FULL_README}#`, '](#').matchAll(linkPattern)) {
       const fragment = match[1];
       links.push({
         fragment,
@@ -274,10 +311,45 @@ export function validateInternalAnchors(source) {
   }
 
   const mismatches = links
-    .filter((link) => !occupied.has(link.target))
+    .filter((link) => !occupied.has(link.target) && !explicitAnchors.has(link.target))
     .map(({ fragment, line, nearestHeading }) => ({ fragment, line, nearestHeading }));
 
   return { headings, links, mismatches };
+}
+
+export function validateGitHubReadmeVisibility(source) {
+  const byteLength = Buffer.byteLength(source, 'utf8');
+  const exceedsRenderLimit = byteLength > GITHUB_README_RENDER_LIMIT_BYTES;
+  const notice = source.match(/<!-- github-full-readme -->\r?\n(> [^\r\n]+)/u);
+  const fullTextUrl = notice?.[1].match(FULL_TEXT_LINK)?.[1] ?? null;
+  const toc = validateInternalAnchors(source).headings.find(({ text }) => text.startsWith('فهرست مطالب'));
+  const noticeLine = notice ? source.slice(0, notice.index).split(/\r?\n/u).length : null;
+  const noticeIsVisible = notice
+    && sourceLines(source).some((entry) => !entry.inFence && entry.lineNumber === noticeLine + 1 && entry.line === notice[1])
+    && Buffer.byteLength(source.slice(0, notice.index + notice[0].length), 'utf8') <= GITHUB_README_RENDER_LIMIT_BYTES
+    && (!toc || noticeLine < toc.line);
+
+  if (exceedsRenderLimit && (!fullTextUrl || !noticeIsVisible)) {
+    throw new Error('README exceeds GitHub\'s render limit; add a visible full-text notice with a link to the whole README before the table of contents.');
+  }
+  if (exceedsRenderLimit) {
+    // A heading can exist in the full file but be missing from GitHub's preview.
+    const preview = Buffer.from(source).subarray(0, GITHUB_README_RENDER_LIMIT_BYTES).toString();
+    const lines = sourceLines(preview);
+    const hasFallback = (entry) => !entry.inFence
+      && FULL_TEXT_LINK.test(maskInlineCode(entry.line));
+    const tocFallback = lines.find((entry) => entry.lineNumber > toc?.line
+      && entry.line.startsWith('> ') && hasFallback(entry));
+    const broken = validateInternalAnchors(preview).mismatches.filter(({ line, nearestHeading }) => {
+      if (hasFallback(lines[line - 1])) return false;
+      return !(nearestHeading === toc?.text && tocFallback?.lineNumber < line);
+    });
+    if (broken.length) {
+      throw new Error('Links beyond GitHub preview without a full-text fallback on lines: '
+        + broken.map(({ line }) => line).join(', '));
+    }
+  }
+  return { byteLength, exceedsRenderLimit, fullTextUrl, noticeLine };
 }
 
 function formatLines(lines) {
@@ -302,6 +374,15 @@ function runCli() {
         `line ${mismatch.line}: fragment "${mismatch.fragment}" (nearest heading: "${mismatch.nearestHeading}")`,
       );
     }
+    failed = true;
+  }
+  try {
+    const visibility = validateGitHubReadmeVisibility(source);
+    if (visibility.exceedsRenderLimit) {
+      console.warn(`README is ${visibility.byteLength} bytes (GitHub limit: ${GITHUB_README_RENDER_LIMIT_BYTES}); the visible notice links to the whole README.`);
+    }
+  } catch (error) {
+    console.error(error.message);
     failed = true;
   }
   if (failed) {
