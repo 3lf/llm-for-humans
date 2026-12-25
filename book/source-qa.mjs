@@ -269,7 +269,7 @@ function decodeFragment(fragment) {
 export function validateInternalAnchors(source) {
   const headings = [];
   const links = [];
-  const explicitAnchors = new Set();
+  const explicitAnchors = [];
   const occupied = new Set();
   const nextSuffix = new Map();
   let nearestHeading = null;
@@ -278,7 +278,7 @@ export function validateInternalAnchors(source) {
     if (entry.inFence) continue;
 
     for (const match of maskInlineCode(entry.line).matchAll(/^ {0,3}<a\s+[^>]*\b(?:id|name)=["']([^"']+)["'][^>]*>/giu)) {
-      explicitAnchors.add(decodeHtmlEntities(match[1]));
+      explicitAnchors.push(decodeHtmlEntities(match[1]));
     }
 
     const heading = extractHeading(entry.line);
@@ -311,10 +311,10 @@ export function validateInternalAnchors(source) {
   }
 
   const mismatches = links
-    .filter((link) => !occupied.has(link.target) && !explicitAnchors.has(link.target))
+    .filter((link) => !occupied.has(link.target) && !explicitAnchors.includes(link.target))
     .map(({ fragment, line, nearestHeading }) => ({ fragment, line, nearestHeading }));
 
-  return { headings, links, mismatches };
+  return { headings, links, mismatches, explicitAnchors };
 }
 
 export function validateGitHubReadmeVisibility(source) {

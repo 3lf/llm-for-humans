@@ -6,16 +6,16 @@
   "subheadings": 295,
   "tocEntries": 71,
   "pages": {
-    "normal": 307,
-    "print": 307,
-    "high": 307
+    "normal": 311,
+    "print": 311,
+    "high": 311
   },
   "figures": 50,
   "callouts": {
-    "total": 135,
+    "total": 136,
     "byKind": {
       "note": 75,
-      "tip": 42,
+      "tip": 43,
       "warn": 14,
       "date": 2,
       "new": 1,

@@ -67,6 +67,18 @@ class ExampleSourceTests(unittest.TestCase):
 
 
 class ReaderSetupTests(unittest.TestCase):
+    def test_todo_schema_distinguishes_invalid_shape_from_valid_but_wrong_priority(self):
+        definition = find_python_block("class AddTodoItem(BaseModel)")
+        validation = find_python_block("item = AddTodoItem.model_validate(data)")
+        namespace = {}
+        with redirect_stdout(StringIO()):
+            exec(definition, namespace)
+        schema = namespace["AddTodoItem"].model_json_schema()
+        self.assertEqual(set(schema["required"]), {"title", "priority"})
+        with redirect_stdout(StringIO()) as output:
+            exec(validation, namespace)
+        self.assertEqual(output.getvalue().splitlines(), ["enum", "missing", "low"])
+
     def test_token_limit_example_sends_only_one_request_and_shows_why_it_ended(self):
         setup = find_python_block("from openai import OpenAI\nclient = OpenAI()")
         example = find_python_block("max_completion_tokens=50,")
