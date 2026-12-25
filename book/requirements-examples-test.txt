@@ -1,11 +1,11 @@
 # Keyless README integration tests, Python 3.12. No API keys are required.
-langchain-core==1.7.4
-langchain-openai==1.6.3
+langchain-core==1.9.6
+langchain-openai==1.8.11
 langchain-text-splitters==1.2.0
 langchain-chroma==1.2.0
 chromadb==1.5.9
-openai==3.48.0
-pydantic==2.14.3
-httpx==0.28.1
-httpx2==2.16.0
+openai==3.74.1
+pydantic==2.14.4
+httpx==0.29.0
+httpx2==2.18.1
 tiktoken==0.14.0
