@@ -13,7 +13,6 @@ from uuid import uuid4
 
 import httpx2
 from langchain_core.embeddings import DeterministicFakeEmbedding
-from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnableLambda, RunnablePassthrough
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
@@ -31,7 +30,8 @@ def no_network(*args, **kwargs):
     raise AssertionError("Network disabled: only local MockTransport is allowed")
 
 
-def source_namespace(code, state, *, response_errors=(), retrieval_error=None):
+def source_namespace(code, state, *, response_errors=(), retrieval_error=None,
+                     answer="Local fake answer", finish_reason="stop", refusal=None):
     """Run actual snippet setup, replacing storage and HTTP only."""
     class Store:
         @classmethod
@@ -69,8 +69,8 @@ def source_namespace(code, state, *, response_errors=(), retrieval_error=None):
             })
         return httpx2.Response(200, json={
             "id": "chatcmpl_local", "object": "chat.completion", "created": 0,
-            "model": "gpt-6-luna", "choices": [{"index": 0, "finish_reason": "stop",
-                "message": {"role": "assistant", "content": "Local fake answer"}}],
+            "model": "gpt-6-luna", "choices": [{"index": 0, "finish_reason": finish_reason,
+                "message": {"role": "assistant", "content": answer, "refusal": refusal}}],
             "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2},
         })
 
@@ -87,7 +87,7 @@ def source_namespace(code, state, *, response_errors=(), retrieval_error=None):
         "RateLimitError": RateLimitError, "ChatOpenAI": chat_model,
         "OpenAIEmbeddings": OpenAIEmbeddings, "Chroma": Store,
         "RecursiveCharacterTextSplitter": RecursiveCharacterTextSplitter,
-        "ChatPromptTemplate": ChatPromptTemplate, "StrOutputParser": StrOutputParser,
+        "ChatPromptTemplate": ChatPromptTemplate,
         "RunnablePassthrough": RunnablePassthrough,
     }
     # Imports and top-level example invoke/print are omitted; definitions,
@@ -212,24 +212,52 @@ class RAGExamplesTests(unittest.TestCase):
         self.assertNotIn("First unique question", json.dumps(observed["requests"][1]))
         self.assertIn("Second unique question", json.dumps(observed["requests"][1]))
 
-    def test_capstone_requires_exact_fallback_without_invented_price(self):
+    def test_both_chains_reject_incomplete_blank_and_refused_answers(self):
+        for code, name in [(CAPSTONE, "chain"), (FIRST_RAG, "rag_chain")]:
+            for inputs in [{"finish_reason": "length"}, {"answer": "  "},
+                           {"answer": None, "refusal": "Cannot answer"},
+                           {"finish_reason": "content_filter"}]:
+                with self.subTest(chain=name, inputs=inputs), patch("builtins.print"):
+                    ns, observed = self.build(code, **inputs)
+                    with self.assertRaises(ValueError):
+                        ns[name].invoke("Hours?")
+                    self.assertEqual(observed["response_attempts"], 1)
+                    self.assertEqual(observed["retrieval_attempts"], 1)
+
+    def test_capstone_checks_each_answer_including_negation_and_wrong_times(self):
         ns, _ = self.build()
         fallback = ns["fallback"]
         messages = ns["prompt"].invoke({"context": "", "question": "?"}).to_messages()
         self.assertIn(fallback, messages[0].content)
         code = find_python_block("قیمت پیتزا چنده؟")
-        for answer, expected in [(fallback, True), (fallback + " احتمالاً ۲۰۰ هزار تومنه.", False),
-                                 ("اطلاعاتی ندارم، ولی احتمالاً ۲۰۰ هزار تومنه.", False)]:
-            with self.subTest(answer=answer), patch("builtins.print"):
+        hours = "پشتیبانی شنبه تا چهارشنبه، ۹ صبح تا ۵ عصر بازه."
+        password = "به «تنظیمات حساب» و بعد «تغییر رمز» برو."
+        questions = ["ساعت کاری پشتیبانی چیه؟", "چطور رمز عوض کنم؟", "قیمت پیتزا چنده؟"]
+        cases = [
+            ([hours, password, fallback], [True, True, True]),
+            (["پشتیبانی از شنبه تا چهارشنبه، از ساعت ۹ تا ۱۷ بازه.",
+              "از «تنظیمات حساب» گزینه «تغییر رمز» رو انتخاب کن.",
+              fallback + " احتمالاً ۲۰۰ هزار تومنه."], [True, True, False]),
+            (["پنجشنبه تعطیلیم.", "گزینه تغییر رمز تو تنظیمات وجود نداره.", fallback],
+             [False, False, True]),
+            ([hours.replace("۵ عصر", "۴ عصر"), password, "احتمالاً ۲۰۰ هزار تومنه."],
+             [False, True, False]),
+        ]
+        for answers, expected in cases:
+            with self.subTest(answers=answers), patch("builtins.print"):
                 ns["chain"] = Mock()
-                ns["chain"].invoke.side_effect = ("شنبه", "تنظیمات", answer)
+                ns["chain"].invoke.side_effect = answers
                 exec(code, ns)
-                self.assertEqual(ns["chain"].invoke.call_args.args, ("قیمت پیتزا چنده؟",))
-                self.assertEqual(ns["passed"], expected)
+                self.assertEqual([call.args[0] for call in ns["chain"].invoke.call_args_list],
+                                 questions)
+                self.assertEqual(ns["results"], dict(zip(questions, expected, strict=True)))
 
     def test_first_rag_metadata_ids_boundaries(self):
         ns, observed = self.build(FIRST_RAG)
-        self.assertEqual(ns["rag_chain"].invoke("Hours?"), "Local fake answer")
+        with patch("builtins.print") as debug:
+            self.assertEqual(ns["rag_chain"].invoke("Hours?"), "Local fake answer")
+        self.assertEqual(observed["retrieval_attempts"], 1)
+        debug.assert_called_once_with("سندها:", [("hours", "v1"), ("returns", "v1")])
         self.assertEqual(ns["chunk_ids"], ["hours:v1:0", "returns:v1:0", "address:v1:0", "support:v1:0"])
         self.assertEqual(observed["store_options"]["ids"], ns["chunk_ids"])
         self.assertEqual([doc.metadata["source"] for doc in ns["chunks"]],
