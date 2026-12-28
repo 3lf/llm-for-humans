@@ -1,0 +1,11 @@
+# The groups of the automatic notes of a release. The first group is the list of corrections for readers of the PDF.
+changelog:
+  exclude:
+    authors: ['dependabot[bot]']
+  categories:
+    - title: اشتباه‌هایی که درست شدن
+      labels: [bug]
+    - title: قیمت‌ها، مدل‌ها و نسخه‌ها
+      labels: [data]
+    - title: بقیه تغییرها
+      labels: ['*']

@@ -1,0 +1,107 @@
+name: PDF
+
+on:
+  pull_request:
+    paths:
+      - basics/README.md
+      - basics/part-*.md
+      - basics/figures/**
+      - engineering/README.md
+      - engineering/part-*.md
+      - engineering/figures/**
+      - engineering/code/llmeng/__init__.py
+      - engineering/code/llmeng/book.py
+      - images/**
+      - press/**
+      - .github/actions/**
+      - .github/workflows/pdf.yml
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        description: The version for the title of the PDFs, for example v2.0.0
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  # A release has its own group, so that a pull request never stops it.
+  group: pdf-${{ inputs.version || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build and check the four PDFs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      RELEASE_VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: press/package-lock.json
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: ./.github/actions/book-python
+
+      - name: Install the qpdf version that pikepdf uses
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o qpdf.zip https://github.com/qpdf/qpdf/releases/download/v12.4.4/qpdf-12.4.4-bin-linux-x86_64.zip
+          echo '97a6a97d983827e9e89694b02936c41bd832af0646a7dd0058825cb4f6da4f04  qpdf.zip' | sha256sum -c -
+          unzip -q qpdf.zip -d qpdf
+          qpdf/bin/qpdf --version | grep -Fx 'qpdf version 12.4.4'
+          qpdf/bin/qpdf --empty - > /dev/null
+          echo "$RUNNER_TEMP/qpdf/bin" >> "$GITHUB_PATH"
+
+      - name: Install the two browsers
+        run: |
+          npm ci --ignore-scripts --prefix press
+          (cd press/node_modules/readme-press && npx --no-install puppeteer browsers install chrome)
+          (cd engineering/code && uv run playwright install --only-shell chromium)
+
+      - name: Test the programs that make the PDFs
+        run: npm test --prefix press
+
+      - name: Draw the figures
+        run: npm run figures --prefix press
+
+      - name: Build the books
+        shell: bash
+        working-directory: press
+        run: |
+          set -euo pipefail
+          for book in basics engineering; do
+            npm run "$book" | tee -a build.log
+            npm run "$book" print | tee -a build.log
+          done
+          if grep -E 'runs? out of the page|breaks the title' build.log; then
+            echo '::error::Something does not fit on its page. The lines above say where.'
+            exit 1
+          fi
+
+      - name: Check the PDFs
+        run: |
+          uv run press/check_pdf.py basics --version "$RELEASE_VERSION"
+          uv run press/check_pdf.py engineering --version "$RELEASE_VERSION"
+
+      - name: Collect the files and their checksums
+        run: |
+          mkdir release
+          cp press/dist/*/llm-*.pdf release/
+          cp release/llm-for-humans-book.pdf release/llm-for-humans-book-high-quality.pdf # old links use this name
+          cd release
+          sha256sum -- *.pdf | tee SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: books
+          path: release/
+          if-no-files-found: error
+          retention-days: 14

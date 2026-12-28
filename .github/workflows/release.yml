@@ -1,0 +1,107 @@
+name: Release
+run-name: Draft release ${{ inputs.version }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: A new version like v2.0.0, or v2.1.0-rc.1 for a test
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  VERSION: ${{ inputs.version }}
+
+jobs:
+  ready:
+    name: Is this version ready
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the branch and the version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$GITHUB_REF" != refs/heads/main ]]; then
+            echo "::error::Start a release from main, not from $GITHUB_REF."
+            exit 1
+          fi
+          if ! [[ "$VERSION" =~ ^v[1-9][0-9]*\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-rc\.[1-9][0-9]*)?$ ]]; then
+            echo "::error::$VERSION is not a version like v2.0.0 or v2.1.0-rc.1."
+            exit 1
+          fi
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$VERSION" >/dev/null 2>&1; then
+            echo "::error::The tag $VERSION is there already."
+            exit 1
+          fi
+      - name: Check the age of the tables
+        run: python3 basics/tests/test_tables.py --age
+      - name: Check the download links of the pages
+        run: |
+          expected="https://github.com/$GITHUB_REPOSITORY/releases/latest/download"
+          books="$(sed -nE "s/^  pdf: '([^']+)'.*/\1/p" press/*.config.mjs)"
+          pages=(README.md basics/README.md basics/part-*.md engineering/README.md engineering/part-*.md)
+          grep -hoE 'https://github\.com/[^")]+\.pdf' "${pages[@]}" | sort -u | while read -r url; do
+            name="$(basename "$url" .pdf)"
+            if [[ "${url%/*}" != "$expected" ]] || ! grep -qxF "${name%-print}" <<< "$books"; then
+              echo "::error::This link does not point to a file of the latest release: $url"
+              exit 1
+            fi
+          done
+
+  pdf:
+    name: PDFs
+    needs: ready
+    uses: ./.github/workflows/pdf.yml
+    with:
+      version: ${{ inputs.version }}
+
+  draft:
+    name: Create the draft release
+    needs: pdf
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: books
+          path: release
+      - name: Check the checksums
+        working-directory: release
+        run: sha256sum --check --strict SHA256SUMS.txt
+      - name: Create the draft
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          size() { echo "$(( ($(stat -c %s "$1") + 500000) / 1000000 )) MB"; }
+          cat > "$RUNNER_TEMP/notes.md" <<EOF
+          | کتاب | نمایشگر | چاپ |
+          |---|---|---|
+          | جلد اول، کاربردی | \`llm-for-humans-book.pdf\` ($(size llm-for-humans-book.pdf)) | \`llm-for-humans-book-print.pdf\` ($(size llm-for-humans-book-print.pdf)) |
+          | جلد دوم، تخصصی | \`llm-engineering-for-humans-book.pdf\` ($(size llm-engineering-for-humans-book.pdf)) | \`llm-engineering-for-humans-book-print.pdf\` ($(size llm-engineering-for-humans-book-print.pdf)) |
+          EOF
+          flags=(--draft --target "$GITHUB_SHA" --title "LLM به زبان آدمیزاد، هر دو جلد، $VERSION" --notes-file "$RUNNER_TEMP/notes.md" --generate-notes)
+          if [[ "$VERSION" == *-rc.* ]]; then
+            flags+=(--prerelease --latest=false)
+          fi
+          gh release create "$VERSION" --repo "$GITHUB_REPOSITORY" "${flags[@]}" \
+            "llm-for-humans-book.pdf#جلد اول، برای نمایشگر" \
+            "llm-for-humans-book-print.pdf#جلد اول، برای چاپ" \
+            "llm-engineering-for-humans-book.pdf#جلد دوم، برای نمایشگر" \
+            "llm-engineering-for-humans-book-print.pdf#جلد دوم، برای چاپ" \
+            "llm-for-humans-book-high-quality.pdf#جلد اول، برای نمایشگر (همون فایل با اسم قدیمی)" \
+            SHA256SUMS.txt
+          echo "The draft is ready. Read it, open the four PDFs, and publish it by hand." >> "$GITHUB_STEP_SUMMARY"
