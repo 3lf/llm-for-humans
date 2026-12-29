@@ -38,6 +38,8 @@
 <details dir="rtl">
 <summary>متن کامل و دانلود PDF هر دو جلد</summary>
 <p>متن تازهٔ هر دو جلد همین‌جاست. <a href="basics/README.md">جلد اول رو بخون</a> یا <a href="engineering/README.md">مستقیم برو سراغ جلد دوم</a>.</p>
+<p dir="rtl"><a href="basics/README.md#فهرست-مطالب-">فهرست جلد اول</a> و <a href="basics/examples" title="کد مثال‌های جلد اول">کد مثال‌هاش</a> رو ببین.<br>
+<a href="engineering/README.md#فهرست-مطالب">فهرست جلد دوم</a> و <a href="engineering/code/README.md" title="راهنمای اجرای کدهای جلد دوم">راهنمای اجرای کدها</a> رو ببین.</p>
 <p>لینک‌های دانلود به آخرین نسخهٔ منتشرشده می‌رن. تا انتشار نسخهٔ دوجلدی، فقط PDF قدیمی جلد اول در دسترسه.</p>
 <p dir="rtl">برای جلد اول، <a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book.pdf">نسخهٔ PDF برای مطالعه</a> یا <a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book-print.pdf">نسخهٔ مخصوص چاپ</a> رو بگیر.</p>
 <p dir="rtl">بعد از انتشار، <a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book.pdf">نسخهٔ PDF جلد دوم برای مطالعه</a> و <a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book-print.pdf">نسخهٔ چاپی جلد دوم</a> هم از همین‌جا دانلود می‌شن.</p>
