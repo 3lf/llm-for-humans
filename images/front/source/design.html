@@ -59,24 +59,32 @@
 
   /* The two halves link to separate pages. GitHub can put one below the other. */
   #stage:has(.tile) { padding-block: 2px }
-  .tile { position: relative; width: 384px; height: 380px; padding: 26px 22px 20px; overflow: hidden; border-radius: 18px; background: #fdeadf }
+  .tile { position: relative; width: 384px; height: 380px; padding: 20px 22px 20px; overflow: hidden; border-radius: 18px; background: #fdeadf }
   .tile.two { background: #24262b; color: #fff }
   .tile > img { position: absolute; inset: -14px 0 auto; width: 100%; mask: linear-gradient(#000 87%, #0000) }
-  .tile h2 { margin-top: 16px; font-size: 28px; font-weight: 880; line-height: 1.45; letter-spacing: -.025em }
-  .tile p { margin-top: 14px; color: #483128; font-size: 20px; line-height: 1.6; text-wrap: balance }
-  .tile.two p { color: #d7dce6 }
-  .tile .facts { margin-top: 26px; gap: 8px }
-  .tile .facts li { font-size: 16.5px; height: 42px; padding-inline: 9px; justify-content: center; flex: auto; white-space: nowrap }
+  .tile h2 { margin-top: 8px; font-size: 28px; font-weight: 880; line-height: 1.45; letter-spacing: -.025em }
+  .tile p { margin-top: 14px; color: #483128; font-size: 20px; line-height: 1.43; text-wrap: balance }
+  .tile.two p { color: #e0e3ec }
+  .tile strong { color: #933608; font-weight: 760; white-space: nowrap }
+  .tile.two strong { color: #ffad81 }
+  .tile .facts { position: absolute; inset: auto 22px 101px; margin: 0; gap: 10px }
+  .tile .facts li { background: none; box-shadow: none; padding: 0; font-size: 16.5px; height: 32px; white-space: nowrap }
+  .tile .facts li + li::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: .45; margin-inline-end: 5px }
   .tile .button { position: absolute; inset: auto 22px 20px; height: 64px; gap: 10px; padding-bottom: 5px; font-size: 20px; font-weight: 800 }
   .tile .icon { width: 24px; height: 24px; stroke-width: 2 }
   .sample { background: #fff; box-shadow: inset 0 0 0 1px #26160d21, inset 0 -5px 0 #dfcabb }
   .two .sample { background: #393c44; box-shadow: inset 0 0 0 1px #ffffff40, inset 0 -5px 0 #111216 }
 
   /* The title has two keys. Each key links to a volume. */
-  .pick { display: flex; align-items: center; justify-content: center; height: 156px; padding-bottom: 14px; border-radius: 28px; font: 900 62px/1.15 Estedad; letter-spacing: -.027em; white-space: nowrap }
-  .pick.orange { width: 500px; background: linear-gradient(165deg, #ff813e, #ff6525); box-shadow: inset 0 0 0 2px #8f280c50, inset 0 -14px 0 #d34b13, inset 0 -16px 0 #ff9361 }
-  .pick.black { width: 394px; gap: 26px; background: linear-gradient(160deg, #33373c, #212227); box-shadow: inset 0 0 0 2px #ffffff36, inset 0 -14px 0 #0c0d12, inset 0 -16px 0 #ffffff18 }
-  .pick.black::after { content: ''; width: 16px; height: 16px; border-radius: 50%; align-self: start; margin-top: 34px; background: #ff6b31; box-shadow: 0 0 0 6px #141416c0, 0 0 24px 4px #ff65256e, inset 0 4px 2px #ffae74 }
+  .pick { display: flex; align-items: center; width: 480px; height: 182px; padding-bottom: 14px; overflow: hidden; border-radius: 26px; font: 900 47px/1.32 Estedad; letter-spacing: -.027em; white-space: nowrap }
+  .pick img { flex: none; width: 180px; height: 168px; object-fit: cover; mask: linear-gradient(to right, transparent, #000 22%) }
+  .pick span { margin-right: -15px; flex: auto; display: grid; justify-items: center }
+  .pick small { display: flex; align-items: center; gap: 14px; font-size: 39px; font-weight: 690 }
+  .pick .icon { width: 28px; height: 28px; stroke-width: 2.5; transform: rotate(-90deg) }
+  .pick.orange { background: linear-gradient(to right, #ff702d 0%, #ff955e 48%, #fdeadf 77%); box-shadow: inset 0 0 0 2px #8f280c50, inset 0 -14px 0 #d34b13, inset 0 -16px 0 #ff9361 }
+  .pick.black { background: linear-gradient(to right, #222328, #363940 48%, #696d77 77%); box-shadow: inset 0 0 0 2px #ffffff36, inset 0 -14px 0 #0c0d12, inset 0 -16px 0 #ffffff18 }
+  .tool { display: flex; gap: 8px; justify-content: center; align-items: center; width: 156px; height: 62px; padding-bottom: 4px; border-radius: 13px; color: #27282d; background: linear-gradient(165deg,#fdfcfa,#f3f2ed); box-shadow: inset 0 0 0 1px #1b1c2026, inset 0 -4px 0 #d9d8d3; font: 735 16.5px Estedad }
+  .tool .icon { width: 20px; height: 20px; stroke-width: 2 }
 
   /* The switch between the volumes: the key of this page is pressed. */
   .switch { display: flex; height: 82px }
@@ -99,15 +107,17 @@
 const BOOKS = [
   { tone: 'one', n: '۱', volume: 'جلد اول', kind: 'کاربردی', chapters: '۳۰', pages: '۳۲۵', size: '۱۲ مگابایت', needs: 'برنامه‌نویسی لازم نیست',
     title: 'LLM به زبان آدمیزاد', big: 'LLM', sub: 'هر چیزی که برای فهم مدل‌های زبانی لازمه، ساده و روشن',
-    pick: 'از کار با مدل زبانی', requirement: 'شروع بدون کد', question: 'چطور سوالم رو بپرسم که جواب بهتری بگیرم؟', example: 'مثال خرید بستهٔ اینترنت',
+    pick: 'کار با مدل‌ها', requirement: 'شروع بدون کد', description: 'فرض کن می‌پرسی<br>«کدوم بستهٔ اینترنت رو بخرم؟»<br>می‌گه <strong>«۲۰۰ گیگی»</strong>. تو که هنوز نگفتی<br>ماهی چند گیگ مصرف می‌کنی!',
+    example: 'دو تا جواب رو مقایسه کن',
     read: 'جلد اول رو بخون', go: 'برو به جلد اول', near: 'جلد قبلی' },
   { tone: 'two', n: '۲', volume: 'جلد دوم', kind: 'تخصصی', chapters: '۲۴', pages: '۷۷۴', size: '۲۴ مگابایت', needs: 'پایتون لازمه',
     title: 'مهندسی LLM به زبان آدمیزاد', big: 'مهندسی LLM', sub: 'از معماری و آموزش تا اجرای سریع مدل‌های زبانی',
-    pick: 'تا ساختنش', requirement: 'پایتون پایه', question: 'اگه بخوام خودم یه مدل زبانی بسازم، از کجا شروع کنم؟', example: 'مثال ساخت مدل روی کاغذ',
+    pick: 'ساخت مدل', requirement: 'پایتون پایه', description: 'روی گوشی می‌نویسی<br>«سفارش من هنوز به دستم…»<br>خودش پیشنهاد می‌ده <strong>«نرسیده»</strong>.<br>مگه گوشی می‌دونه بسته‌ت کجاست؟',
+    example: 'با سه تا پیام یه مدل بساز',
     read: 'جلد دوم رو بخون', go: 'برو به جلد دوم', near: 'جلد بعدی' },
 ];
 const REST = 'به زبان آدمیزاد', START = 'از فصل اول شروع کن', PDF = 'دانلود PDF', ALL = 'هر دو جلد', HERE = 'الان این‌جایی';
-const PATHS = { down: 'M12 4v11M7 10.500l5 5 5-5M5 20h14', next: 'M14.500 5.500L8 12l6.500 6.500', book: 'M4 5c3-1.500 6-1 8 .8C14 4 17 3.500 20 5v14c-3-1.500-6-1-8 .8C10 18 7 17.500 4 19zM12 5.800V19.800' };
+const PATHS = { contents: 'M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5', code: 'M6 6l-5 6 5 6M18 6l5 6-5 6M14 3l-4 18', down: 'M12 4v11M7 10.500l5 5 5-5M5 20h14', next: 'M14.500 5.500L8 12l6.500 6.500', book: 'M4 5c3-1.500 6-1 8 .8C14 4 17 3.500 20 5v14c-3-1.500-6-1-8 .8C10 18 7 17.500 4 19zM12 5.800V19.800' };
 
 const icon = (name, more = '') => `<svg class="icon ${more}" viewBox="0 0 24 24"><path d="${PATHS[name]}"/></svg>`;
 const volume = (b) => `<div class="volume"><span class="key ${b.tone === 'one' ? 'black' : 'white'}">${b.n}</span><b>${b.volume}</b><i></i><span>${b.kind}</span></div>`;
@@ -116,8 +126,9 @@ const buttons = (b) => `<div class="buttons"><div class="button go">${START}</di
 const home = (b, phone) => `<div class="panel ${b.tone}"><img src="${phone ? 'stand' : 'panel'}-${BOOKS.indexOf(b) + 1}.webp"><div class="words">${volume(b)}<h1>${b.big}<span>${REST}</span></h1><p>${b.sub}</p>${facts(b)}${buttons(b)}</div></div>`;
 
 const cover = (b, n) => `<div class="tile ${b.tone}"><img src="stand-${n}.webp"><div class="button go">${icon('book')}${b.read}</div></div>`;
-const example = (b) => `<div class="tile ${b.tone}">${volume(b)}<h2>${b.title}</h2><p>${b.question}</p>${facts(b, b.requirement)}<div class="button sample">${b.example}${icon('next')}</div></div>`;
-const pick = (b) => `<div class="pick ${b.tone === 'one' ? 'orange' : 'black'}">${b.pick}</div>`;
+const example = (b) => `<div class="tile ${b.tone}">${volume(b)}<h2>${b.title}</h2><p>${b.description}</p>${facts(b, b.requirement)}<div class="button sample">${b.example}${icon('next')}</div></div>`;
+const tool = (name, text) => `<div class="tool">${icon(name)}${text}</div>`;
+const pick = (b, n) => `<div class="pick ${b.tone === 'one' ? 'orange' : 'black'}"><img src="stand-${n}.webp"><span><small>${b.volume}${icon('next')}</small>${b.pick}</span></div>`;
 
 /** The key for the current volume has no arrow. */
 const change = (here, phone) => `<div class="switch"><a class="all">${icon('book')}${ALL}</a>${BOOKS.map((b, i) => {
@@ -149,8 +160,9 @@ const slots = (here, phone) => () => [...stage.querySelectorAll('.all, .slot')].
 const pictures = [];
 BOOKS.forEach((b, i) => {
   const n = i + 1;
-  pictures.push([cover(b, n), whole(`book-${n}-read`)], [example(b), whole(`book-${n}-example`)], [pick(b), whole(`pick-${n}`)]);
+  pictures.push([cover(b, n), whole(`book-${n}-read`)], [example(b), whole(`book-${n}-example`)], [pick(b, n), whole(`pick-${n}`)]);
 });
+pictures.push([tool('contents', 'فهرست فصل‌ها'), whole('contents')], [tool('code', 'کد مثال‌ها'), whole('code')]);
 const frontCount = pictures.length;
 for (const phone of [false, true]) {
   BOOKS.forEach((b, i) => {
