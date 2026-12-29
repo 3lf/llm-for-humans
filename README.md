@@ -1,46 +1,40 @@
 <div dir="rtl">
 
-<h1 align="center" dir="rtl">از کار با مدل زبانی تا ساختنش</h1>
-<p align="center" dir="rtl">هر دو جلد فارسی و رایگانن. برای خوندن جلد دوم لازم نیست اولی رو تموم کرده باشی.</p>
+<p align="center" dir="rtl">
+<a id="از-کار-با-مدل-زبانی-تا-ساختنش"></a>
+<a href="#volume-1" title="برو به جلد اول، کاربردی"><img src="images/front/pick-1.webp" width="48%" align="top" alt="از کار با مدل زبانی، جلد اول"></a>
+<a href="#volume-2" title="برو به جلد دوم، تخصصی"><img src="images/front/pick-2.webp" width="37.82%" align="top" alt="تا ساختنش، جلد دوم"></a>
+</p>
 
-<table dir="rtl" align="center">
-<tr>
-<td align="center" valign="top" width="50%" dir="rtl">
+<p align="center" dir="rtl">دو کتاب فارسی و رایگان دربارهٔ مدل‌های زبانی. از هر کدوم خواستی شروع&nbsp;کن.</p>
+
+<p align="center" dir="ltr">
 <a id="volume-1"></a>
-<a href="basics/README.md"><img src="images/front/source/stand-1.webp" width="100%" alt="جلد اول، LLM به زبان آدمیزاد، ۳۰ فصل، ۳۲۵ صفحه"></a>
-<p align="center" dir="rtl"><b>LLM به زبان آدمیزاد</b></p>
-می‌خوای بدون کدنویسی از مدل‌ها جواب بهتری بگیری؟<br>
-<a href="basics/README.md#مقدمه-">مثال خرید بسته اینترنت</a>
-</td>
-<td align="center" valign="top" width="50%" dir="rtl">
+<a href="basics/README.md"><img src="images/front/book-1-read.webp" width="364" align="top" dir="rtl" alt="جلد اول رو بخون، LLM به زبان آدمیزاد"></a>
+<a href="basics/README.md#مقدمه-"><img src="images/front/book-1-example.webp" width="364" align="top" dir="rtl" alt="چطور سوالم رو بپرسم که جواب بهتری بگیرم؟ ۳۰ فصل، ۳۲۵ صفحه، شروع بدون کد. مثال خرید بستهٔ اینترنت رو ببین."></a>
+</p>
+<p align="center" dir="rtl">
+<a href="basics/README.md" title="متن کامل جلد اول"><b>جلد&nbsp;اول</b></a> &ensp;
+<a href="basics/README.md#فهرست-مطالب-" title="فهرست فصل‌های جلد اول">فهرست</a> &ensp;
+<a href="basics/examples" title="کد مثال‌های جلد اول">کد</a> &ensp;
+<a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book.pdf" title="دانلود PDF جلد اول برای مطالعه">PDF</a>&nbsp;&ensp;&nbsp;<a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book-print.pdf" title="دانلود PDF جلد اول برای چاپ">چاپ</a>
+</p>
+
+<p align="center" dir="ltr">
 <a id="volume-2"></a>
-<a href="engineering/README.md"><img src="images/front/source/stand-2.webp" width="100%" alt="جلد دوم، مهندسی LLM به زبان آدمیزاد، ۲۴ فصل، ۷۷۴ صفحه"></a>
-<p align="center" dir="rtl"><b>مهندسی LLM به زبان آدمیزاد</b></p>
-پایتون بلدی و دوست داری خودت یه مدل زبانی بسازی؟<br>
-<a href="engineering/README.md#یه-مدل-که-خودت-می‌تونی-روی-کاغذ-بسازی">مثال ساخت مدل روی کاغذ</a>
-</td>
-</tr>
-<tr>
-<td align="center" dir="rtl">
-<a href="basics/README.md"><b>جلد اول رو بخون</b></a><br>
-<a href="basics/README.md#فهرست-مطالب-">فهرست فصل‌ها</a><br>
-<a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book.pdf">PDF مطالعه</a><br>
-<a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book-print.pdf">PDF چاپ</a><br>
-<a href="basics/examples">کد مثال‌ها</a>
-</td>
-<td align="center" dir="rtl">
-<a href="engineering/README.md"><b>جلد دوم رو بخون</b></a><br>
-<a href="engineering/README.md#فهرست-مطالب">فهرست فصل‌ها</a><br>
-<a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book.pdf">PDF مطالعه</a><br>
-<a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book-print.pdf">PDF چاپ</a><br>
-<a href="engineering/code/README.md">کد مثال‌ها</a>
-</td>
-</tr>
-</table>
+<a href="engineering/README.md"><img src="images/front/book-2-read.webp" width="364" align="top" dir="rtl" alt="جلد دوم رو بخون، مهندسی LLM به زبان آدمیزاد"></a>
+<a href="engineering/README.md#یه-مدل-که-خودت-می‌تونی-روی-کاغذ-بسازی"><img src="images/front/book-2-example.webp" width="364" align="top" dir="rtl" alt="اگه بخوام خودم یه مدل زبانی بسازم، از کجا شروع کنم؟ ۲۴ فصل، ۷۷۴ صفحه، پایتون پایه. مثال ساخت مدل روی کاغذ رو ببین."></a>
+</p>
+<p align="center" dir="rtl">
+<a href="engineering/README.md" title="متن کامل جلد دوم"><b>جلد&nbsp;دوم</b></a> &ensp;
+<a href="engineering/README.md#فهرست-مطالب" title="فهرست فصل‌های جلد دوم">فهرست</a> &ensp;
+<a href="engineering/code/README.md" title="کد مثال‌های جلد دوم">کد</a> &ensp;
+<a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book.pdf" title="دانلود PDF جلد دوم برای مطالعه">PDF</a>&nbsp;&ensp;&nbsp;<a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book-print.pdf" title="دانلود PDF جلد دوم برای چاپ">چاپ</a>
+</p>
 
-<p align="center" dir="rtl">اگه این کتاب‌ها به کارت اومدن، یه استار به ریپو بده تا بقیه هم راحت‌تر پیداشون کنن.</p>
+<p align="center" dir="rtl">اگه این کتاب‌ها به کارت اومدن، با یه استار کمک کن بقیه هم پیداشون کنن.</p>
 
-<p align="center" dir="rtl">اشتباهی دیدی؟ <a href="https://github.com/3lf/llm-for-humans/issues">اینجا بنویس</a> کدوم جلد، کدوم صفحه و کدوم جمله بود. اگه می‌خوای خودت درستش کنی، <a href="CONTRIBUTING.md">راهنمای مشارکت</a> رو بخون.</p>
+<p align="center" dir="rtl">اشتباهی دیدی؟ <a href="https://github.com/3lf/llm-for-humans/issues">جلد و صفحه‌ش رو بگو</a> یا با <a href="CONTRIBUTING.md">راهنمای مشارکت</a> خودت درستش کن.</p>
 
 <p align="center" dir="rtl"><a id="مقدمه-"></a><a id="فهرست-مطالب-"></a>با یه لینک قدیمی اومدی؟ <a href="basics/README.md#فهرست-مطالب-">فهرست جلد اول رو اینجا ببین.</a></p>
 

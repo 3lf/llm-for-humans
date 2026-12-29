@@ -33,7 +33,11 @@ for (const [i, [book, pdf]] of Object.entries(FILES).entries()) {
     need(found.length, `no line with ${mark}`);
     return found;
   };
-  for (const [file, text, mark] of [['README.md', front, `images/front/source/stand-${i + 1}.webp`], [`${book}/README.md`, page, `home-${i + 1}.webp`]]) {
+  const index = `${book}/README.md`, card = `images/front/book-${i + 1}`;
+  for (const line of lines(front, `images/front/pick-${i + 1}.webp`)) need(line.includes(`href="#volume-${i + 1}"`), `The title must link to #volume-${i + 1}`);
+  for (const line of lines(front, `${card}-read.webp`)) need(line.includes(`href="${index}"`), `The cover must open ${index}`);
+  for (const line of lines(front, `${card}-example.webp`)) need(line.includes(`href="${index}#`), `The example must open a section in ${index}`);
+  for (const [file, text, mark] of [['README.md', front, `${card}-example.webp`], [index, page, `home-${i + 1}.webp`]]) {
     for (const line of lines(text, mark)) need(line.includes(facts), `${file}: the alt text of ${mark} must have «${facts}»`);
     const buttons = lines(text, `href="${RELEASE}${pdf}.pdf"`).filter((line) => line.includes('<img '));
     if (file !== 'README.md') need(buttons.length, `${file}: no image link to ${pdf}.pdf`);

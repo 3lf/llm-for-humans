@@ -3,10 +3,9 @@
 <meta charset="utf-8">
 <title>Pictures of the front page and of the first screen of both volumes</title>
 <!--
-  Two volumes, two colour worlds: volume 1 is orange, volume 2 is black and white.
-  build.py opens this file, draws each picture with design.show and cuts it into the parts
-  that the README files join again, so that every button is a real link.
-  For a new text or a new page count change BOOKS, then run build.py.
+  Volume 1 is orange. Volume 2 is black and white.
+  Each button has its own image and link. The front page puts the images side by side or stacks them.
+  Update BOOKS for new text or page counts. Then run build.py.
 -->
 <style>
   @font-face { font-family: Estedad; src: url(Estedad-Variable.woff2); font-weight: 100 900 }
@@ -26,7 +25,6 @@
 
   .volume { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: 21px; font-weight: 750; line-height: 1.4 }
   .volume b { font-weight: 850 } .volume i { width: 2px; height: 17px; border-radius: 1px; background: currentColor; opacity: .35 }
-  .volume .after { margin-inline-start: 6px; padding: 2px 12px 3px; border-radius: 14px; background: #ffffff24; font: 650 14px/1.7 Estedad }
 
   .facts { display: flex; gap: 9px; margin: 13px 0 }
   .facts li { display: flex; align-items: center; gap: 5px; height: 40px; padding: 0 14px 4px; border-radius: 9px; background: #fff; box-shadow: inset 0 0 0 1px #0000001a, inset 0 -4px 0 #dcdbd5; font-size: 15.5px; font-weight: 720; line-height: 1 }
@@ -45,32 +43,40 @@
   .panel { position: relative; height: 436px; border-radius: 18px; overflow: hidden; background: #fdeadf }
   .panel.two { background: #24262b; color: #fff }
   .panel > img { position: absolute; left: 0; top: 0; width: 1012px; height: 436px; object-fit: cover }
-  .two > img { -webkit-mask: linear-gradient(90deg, #000 40%, #0000 78%); mask: linear-gradient(90deg, #000 40%, #0000 78%) }
+  .panel.two > img { -webkit-mask: linear-gradient(90deg, #000 40%, #0000 78%); mask: linear-gradient(90deg, #000 40%, #0000 78%) }
   .words { position: absolute; right: 50px; top: 50%; width: 484px; transform: translateY(-50%) }
-  .words h2 { margin-top: 6px; font-size: 34px; font-weight: 880; line-height: 1.5; letter-spacing: -.02em }
   .words h1 { margin-top: 4px; font-size: 72px; font-weight: 900; line-height: 1.15; letter-spacing: -.02em }
   .words h1 span { font-size: 43px; font-weight: 830; line-height: 1.38; display: block } .two .words h1 { font-size: 58px; line-height: 1.32 }
-  .words p { color: #3d3431; text-wrap: balance } .two .words p { color: #e3e6eb } .words .topics { font-size: 15.5px; margin-bottom: 14px }
-  .home .words p { margin-top: 3px; font-size: 17.5px; font-weight: 550 } .home .facts { margin-bottom: 21px }
+  .words p { margin-top: 3px; font-size: 17.5px; font-weight: 550; color: #3d3431; text-wrap: balance } .two .words p { color: #e3e6eb }
+  .words .facts { margin-bottom: 21px }
   .phone .panel { height: auto }
   .phone .panel > img { position: static; display: block; width: 390px; height: 340px }
   .phone .two > img { -webkit-mask: linear-gradient(#000 78%, #0000); mask: linear-gradient(#000 78%, #0000) }
   .phone .words { position: static; width: auto; padding: 16px 24px 26px; transform: none }
-  .phone .words h2 { font-size: 27px } .phone .words p { font-size: 17px } .phone .words .topics { font-size: 16.5px }
+  .phone .words p { font-size: 17px }
   .phone .words h1 { margin-top: 8px; font-size: 68px } .phone .words h1 span { font-size: 40px } .phone .two .words h1 { font-size: 56px }
-  .phone .facts { flex-wrap: wrap } .phone .facts li, .phone .button.pdf small { font-size: 16px } .phone .volume .after { font-size: 16px; padding-inline: 9px; margin-inline-start: 0 } .phone .buttons { flex-direction: column } .phone .button.go { flex: none } .phone .button.pdf { justify-content: space-between; padding: 0 22px }
+  .phone .facts { flex-wrap: wrap } .phone .facts li, .phone .button.pdf small { font-size: 16px } .phone .buttons { flex-direction: column } .phone .button.go { flex: none } .phone .button.pdf { justify-content: space-between; padding: 0 22px }
 
-  /* The title of the front page. It has a second version for dark pages. */
-  .title { padding: 22px 6px 20px } .title h1 { font-size: 52px; font-weight: 900; line-height: 1.4; letter-spacing: -.02em } .title p { font-size: 19px; color: #59606b }
-  .title.dark h1 { color: #f0f6fc } .title.dark p { color: #9198a1 }
-  .phone .title { padding: 14px 8px 18px; text-align: center } .phone .title h1 { font-size: 36px } .phone .title p { font-size: 17px; text-wrap: balance }
+  /* The two halves link to separate pages. GitHub can put one below the other. */
+  #stage:has(.tile) { padding-block: 2px }
+  .tile { position: relative; width: 384px; height: 380px; padding: 26px 22px 20px; overflow: hidden; border-radius: 18px; background: #fdeadf }
+  .tile.two { background: #24262b; color: #fff }
+  .tile > img { position: absolute; inset: -14px 0 auto; width: 100%; mask: linear-gradient(#000 87%, #0000) }
+  .tile h2 { margin-top: 16px; font-size: 28px; font-weight: 880; line-height: 1.45; letter-spacing: -.025em }
+  .tile p { margin-top: 14px; color: #483128; font-size: 20px; line-height: 1.6; text-wrap: balance }
+  .tile.two p { color: #d7dce6 }
+  .tile .facts { margin-top: 26px; gap: 8px }
+  .tile .facts li { font-size: 16.5px; height: 42px; padding-inline: 9px; justify-content: center; flex: auto; white-space: nowrap }
+  .tile .button { position: absolute; inset: auto 22px 20px; height: 64px; gap: 10px; padding-bottom: 5px; font-size: 20px; font-weight: 800 }
+  .tile .icon { width: 24px; height: 24px; stroke-width: 2 }
+  .sample { background: #fff; box-shadow: inset 0 0 0 1px #26160d21, inset 0 -5px 0 #dfcabb }
+  .two .sample { background: #393c44; box-shadow: inset 0 0 0 1px #ffffff40, inset 0 -5px 0 #111216 }
 
-  /* On a phone, two small books lead to the two volumes below. */
-  .pick { display: flex; gap: 14px; padding-bottom: 24px }
-  .pick div { flex: 1; overflow: hidden; border-radius: 13px; background: #ff6426; text-align: center } .pick .two { background: #1b1c20; color: #fff }
-  .pick img { display: block; width: 100%; height: 170px; object-fit: cover; -webkit-mask: none !important; mask: none !important }
-  .pick p { display: flex; justify-content: center; align-items: center; gap: 6px; padding-top: 8px; font: 850 19px/1.5 Estedad } .pick .icon { width: 17px; height: 17px; stroke-width: 2.4 }
-  .pick b { display: block; font-size: 16px; font-weight: 750; line-height: 1.6 } .pick small { display: block; padding-bottom: 12px; font-size: 16px }
+  /* The title has two keys. Each key links to a volume. */
+  .pick { display: flex; align-items: center; justify-content: center; height: 156px; padding-bottom: 14px; border-radius: 28px; font: 900 62px/1.15 Estedad; letter-spacing: -.027em; white-space: nowrap }
+  .pick.orange { width: 500px; background: linear-gradient(165deg, #ff813e, #ff6525); box-shadow: inset 0 0 0 2px #8f280c50, inset 0 -14px 0 #d34b13, inset 0 -16px 0 #ff9361 }
+  .pick.black { width: 394px; gap: 26px; background: linear-gradient(160deg, #33373c, #212227); box-shadow: inset 0 0 0 2px #ffffff36, inset 0 -14px 0 #0c0d12, inset 0 -16px 0 #ffffff18 }
+  .pick.black::after { content: ''; width: 16px; height: 16px; border-radius: 50%; align-self: start; margin-top: 34px; background: #ff6b31; box-shadow: 0 0 0 6px #141416c0, 0 0 24px 4px #ff65256e, inset 0 4px 2px #ffae74 }
 
   /* The switch between the volumes: the key of this page is pressed. */
   .switch { display: flex; height: 82px }
@@ -93,31 +99,27 @@
 const BOOKS = [
   { tone: 'one', n: '۱', volume: 'جلد اول', kind: 'کاربردی', chapters: '۳۰', pages: '۳۲۵', size: '۱۲ مگابایت', needs: 'برنامه‌نویسی لازم نیست',
     title: 'LLM به زبان آدمیزاد', big: 'LLM', sub: 'هر چیزی که برای فهم مدل‌های زبانی لازمه، ساده و روشن',
-    text: 'برای هر کسی که با ChatGPT و بقیه مدل‌های زبانی کار می‌کنه، ساده و با مثال.',
-    topics: ['پرامپت‌نویسی', 'کار با API', 'ایجنت و ابزار', 'کار با سند و RAG', 'انتخاب مدل و هزینه', 'امنیت و ارزیابی'],
+    pick: 'از کار با مدل زبانی', requirement: 'شروع بدون کد', question: 'چطور سوالم رو بپرسم که جواب بهتری بگیرم؟', example: 'مثال خرید بستهٔ اینترنت',
     read: 'جلد اول رو بخون', go: 'برو به جلد اول', near: 'جلد قبلی' },
-  { tone: 'two', n: '۲', volume: 'جلد دوم', kind: 'تخصصی', after: 'ادامه جلد اول', chapters: '۲۴', pages: '۷۷۴', size: '۲۴ مگابایت', needs: 'پایتون لازمه',
+  { tone: 'two', n: '۲', volume: 'جلد دوم', kind: 'تخصصی', chapters: '۲۴', pages: '۷۷۴', size: '۲۴ مگابایت', needs: 'پایتون لازمه',
     title: 'مهندسی LLM به زبان آدمیزاد', big: 'مهندسی LLM', sub: 'از معماری و آموزش تا اجرای سریع مدل‌های زبانی',
-    text: 'برای کسی که پایتون بلده و می‌خواد بدونه داخل مدل چه خبره، با نکته‌های فنی و کد.',
-    topics: ['معماری Transformer', 'آموزش مدل', 'فاین‌تیون و LoRA', 'یادگیری تقویتی', 'کوانتیزه‌کردن', 'اجرای سریع'],
+    pick: 'تا ساختنش', requirement: 'پایتون پایه', question: 'اگه بخوام خودم یه مدل زبانی بسازم، از کجا شروع کنم؟', example: 'مثال ساخت مدل روی کاغذ',
     read: 'جلد دوم رو بخون', go: 'برو به جلد دوم', near: 'جلد بعدی' },
 ];
-const TITLE = 'دو جلد، دو کتاب جداگانه', BOTH = 'هر دو کتاب درباره مدل‌های زبانیه، فارسی و رایگان. جلد دوم ادامه جلد اوله، ولی هر جلد صفحه و PDF خودش رو داره.';
 const REST = 'به زبان آدمیزاد', START = 'از فصل اول شروع کن', PDF = 'دانلود PDF', ALL = 'هر دو جلد', HERE = 'الان این‌جایی';
 const PATHS = { down: 'M12 4v11M7 10.500l5 5 5-5M5 20h14', next: 'M14.500 5.500L8 12l6.500 6.500', book: 'M4 5c3-1.500 6-1 8 .8C14 4 17 3.500 20 5v14c-3-1.500-6-1-8 .8C10 18 7 17.500 4 19zM12 5.800V19.800' };
 
 const icon = (name, more = '') => `<svg class="icon ${more}" viewBox="0 0 24 24"><path d="${PATHS[name]}"/></svg>`;
-/** A Latin word before a Persian comma would change places with the next Latin word. */
-const list = (words) => words.join('، ').replace(/([A-Za-z])،/g, '$1،\u200f');
-const volume = (b, more = '') => `<div class="volume"><span class="key ${b.tone === 'one' ? 'black' : 'white'}">${b.n}</span><b>${b.volume}</b><i></i><span>${b.kind}</span>${more}</div>`;
-const facts = (b) => `<ul class="facts"><li><b>${b.chapters}</b> فصل</li><li><b>${b.pages}</b> صفحه</li><li>${b.needs}</li></ul>`;
-const buttons = (b, go) => `<div class="buttons"><div class="button go">${go}</div><div class="button pdf"><span>${icon('down')}${PDF}</span><small>${b.size}</small></div></div>`;
-const panel = (b, phone, words, more = '') => `<div class="panel ${b.tone} ${more}"><img src="${phone ? 'stand' : 'panel'}-${BOOKS.indexOf(b) + 1}.webp"><div class="words">${volume(b, !more && b.after ? `<span class="after">${b.after}</span>` : '')}${words}</div></div>`;
-const front = (b, phone) => panel(b, phone, `<h2>${b.title}</h2><p>${b.text}</p>${facts(b)}<p class="topics">${list(b.topics.slice(0, phone ? 6 : 4))}</p>${buttons(b, b.read)}`);
-const home = (b, phone) => panel(b, phone, `<h1>${b.big}<span>${REST}</span></h1><p>${b.sub}</p>${facts(b)}${buttons(b, START)}`, 'home');
-const title = (dark) => `<div class="title ${dark}"><h1>${TITLE}</h1><p>${BOTH}</p></div>`;
-const pick = () => `<div class="pick">${BOOKS.map((b, i) => `<div class="${b.tone}"><img src="stand-${i + 1}.webp"><p>${b.volume}${icon('next')}</p><b>${b.kind}</b><small>${b.needs}</small></div>`).join('')}</div>`;
-/** here is the volume of the page. Its key is pressed and has no arrow. */
+const volume = (b) => `<div class="volume"><span class="key ${b.tone === 'one' ? 'black' : 'white'}">${b.n}</span><b>${b.volume}</b><i></i><span>${b.kind}</span></div>`;
+const facts = (b, needs = b.needs) => `<ul class="facts"><li><b>${b.chapters}</b> فصل</li><li><b>${b.pages}</b> صفحه</li><li>${needs}</li></ul>`;
+const buttons = (b) => `<div class="buttons"><div class="button go">${START}</div><div class="button pdf"><span>${icon('down')}${PDF}</span><small>${b.size}</small></div></div>`;
+const home = (b, phone) => `<div class="panel ${b.tone}"><img src="${phone ? 'stand' : 'panel'}-${BOOKS.indexOf(b) + 1}.webp"><div class="words">${volume(b)}<h1>${b.big}<span>${REST}</span></h1><p>${b.sub}</p>${facts(b)}${buttons(b)}</div></div>`;
+
+const cover = (b, n) => `<div class="tile ${b.tone}"><img src="stand-${n}.webp"><div class="button go">${icon('book')}${b.read}</div></div>`;
+const example = (b) => `<div class="tile ${b.tone}">${volume(b)}<h2>${b.title}</h2><p>${b.question}</p>${facts(b, b.requirement)}<div class="button sample">${b.example}${icon('next')}</div></div>`;
+const pick = (b) => `<div class="pick ${b.tone === 'one' ? 'orange' : 'black'}">${b.pick}</div>`;
+
+/** The key for the current volume has no arrow. */
 const change = (here, phone) => `<div class="switch"><a class="all">${icon('book')}${ALL}</a>${BOOKS.map((b, i) => {
   const on = i === here, key = `<span class="key ${on ? (i ? 'white' : 'black') : i ? 'black' : 'orange'}">${b.n}</span>`, next = on ? '' : icon('next', 'next');
   const words = phone ? `<span><b>${b.volume}</b><small>${on ? HERE : b.kind}</small></span>` : `<b>${b.volume}</b><i></i>${b.kind}${on ? `<small>${HERE}</small>` : ''}`;
@@ -126,42 +128,48 @@ const other = (b) => `<div class="other ${b.tone}"><img src="stand-${BOOKS.index
 
 /** Every picture: how to draw it and where to cut it. A cut is [file, left, top, width, height] in px. */
 const stage = document.querySelector('#stage'), box = (s) => stage.querySelector(s).getBoundingClientRect();
-const whole = (file) => () => [[file, 0, 0, stage.offsetWidth, stage.offsetHeight]];
-/** Each panel has a top and two buttons. On wide home panels the buttons include the lower edge.
-    The README wraps both buttons in <sub><sup> to move them up by 1.5 px and keep their lower edges level.
-    Other panels have a separate fourth part for the lower edge. Their last three parts overlap by different amounts.
-    On phones the second button is below the first. */
-const four = (file, go, phone) => () => {
-  const a = box('.button.go'), p = box('.button.pdf'), W = stage.offsetWidth, H = stage.offsetHeight, top = Math.floor(a.top - 1), end = Math.ceil(Math.max(a.bottom, p.bottom) + 6);
-  const part = (name, x, from, to, w) => [name && `${file}-${name}` || file, x, from, w, to - from];
-  if (phone) { const middle = Math.round((a.bottom + p.top) / 2); return [part('', 0, 0, top, W), part(go, 0, top - 2, middle, W), part('pdf', 0, middle - 2.5, end, W), part('end', 0, end - 2.5, H, W)]; }
-  const x = Math.round(a.left);
-  // For the wide home panels, include the lower edge in both buttons. A separate row leaves a gap on narrow screens.
-  if (go === 'start') return [part('', 0, 0, top, W), part(go, x, top - 1.5, H, W - x), part('pdf', 0, top - 1.5, H, x)];
-  return [part('', 0, 0, top, W), part(go, x, top - 1.5, end, W - x), part('pdf', 0, top - 3.5, end, x), part('end', 0, end - 2.5, H, W)];
+const whole = (file) => () => {
+  const { left, width } = stage.firstElementChild.getBoundingClientRect();
+  return [[file, left, 0, width, stage.offsetHeight]];
+};
+/** Only the volume pages use these cuts. On a phone, the second button is below the first. */
+const homeParts = (file, phone) => () => {
+  const a = box('.button.go'), p = box('.button.pdf'), W = stage.offsetWidth, H = stage.offsetHeight;
+  const top = Math.floor(a.top - 1), head = [file, 0, 0, W, top];
+  if (phone) {
+    const middle = Math.round((a.bottom + p.top) / 2), end = Math.ceil(Math.max(a.bottom, p.bottom) + 6);
+    return [head, [file + '-start', 0, top - 2, W, middle - top + 2],
+      [file + '-pdf', 0, middle - 2.5, W, end - middle + 2.5],
+      [file + '-end', 0, end - 2.5, W, H - end + 2.5]];
+  }
+  const x = Math.round(a.left), y = top - 1.5;
+  return [head, [file + '-start', x, y, W - x, H - y], [file + '-pdf', 0, y, x, H - y]];
 };
 const slots = (here, phone) => () => [...stage.querySelectorAll('.all, .slot')].map((e, i) => { const r = e.getBoundingClientRect(); return [i ? `switch-${i}${i - 1 === here ? '-on' : ''}` : 'switch', Math.round(r.left), Math.round(r.top), Math.round(r.width), !phone ? 82 : i ? 78 : 42]; });
 const pictures = [];
+BOOKS.forEach((b, i) => {
+  const n = i + 1;
+  pictures.push([cover(b, n), whole(`book-${n}-read`)], [example(b), whole(`book-${n}-example`)], [pick(b), whole(`pick-${n}`)]);
+});
+const frontCount = pictures.length;
 for (const phone of [false, true]) {
-  for (const dark of ['', 'dark']) pictures.push([title(dark), whole(dark ? 'title-dark' : 'title'), phone]);
   BOOKS.forEach((b, i) => {
-    pictures.push([front(b, phone), four(`book-${i + 1}`, 'read', phone), phone, i ? 0 : 10], [home(b, phone), four(`home-${i + 1}`, 'start', phone), phone]);
+    pictures.push([home(b, phone), homeParts(`home-${i + 1}`, phone), phone]);
     pictures.push([change(i, phone), slots(i, phone), phone], [other(b), whole(`other-${i + 1}`), phone]);
   });
 }
 // The switch of a page that belongs to no volume: both keys are free, so the space beside them is wider.
 pictures.push([change(-1, false), () => [['switch-wide', ...slots(-1, false)()[0].slice(1)]], false]);
-pictures.push([pick(), () => [0, 1].map((i) => [`pick-${i + 1}`, i ? 0 : 195, 0, 195, stage.offsetHeight]), true]);
 
 window.design = {
-  count: pictures.length,
+  frontCount, count: pictures.length,
   /** Draw picture n. The result is the list of its parts: [file, x, y, width, height]. */
   async show(n) {
-    const [html, cuts, phone, gap = 0] = pictures[n];
-    stage.className = phone ? 'phone' : ''; stage.innerHTML = html; stage.style.paddingBottom = `${gap}px`;
+    const [html, cuts, phone] = pictures[n];
+    stage.className = phone ? 'phone' : ''; stage.innerHTML = html;
     await Promise.all([...stage.querySelectorAll('img')].map((i) => i.decode()));
     await Promise.all([...document.fonts].map((f) => f.load())); await document.fonts.ready;
-    return cuts().map(([file, ...place]) => [phone && !file.startsWith('pick') ? `${file}-phone` : file, ...place]);
+    return cuts().map(([file, ...place]) => [phone ? `${file}-phone` : file, ...place]);
   },
 };
 </script>
