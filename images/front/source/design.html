@@ -57,34 +57,46 @@
   .phone .words h1 { margin-top: 8px; font-size: 68px } .phone .words h1 span { font-size: 40px } .phone .two .words h1 { font-size: 56px }
   .phone .facts { flex-wrap: wrap } .phone .facts li, .phone .button.pdf small { font-size: 16px } .phone .buttons { flex-direction: column } .phone .button.go { flex: none } .phone .button.pdf { justify-content: space-between; padding: 0 22px }
 
-  /* The two halves link to separate pages. GitHub can put one below the other. */
-  #stage:has(.tile) { padding-block: 2px }
-  .tile { position: relative; width: 384px; height: 380px; padding: 20px 22px 20px; overflow: hidden; border-radius: 18px; background: #fdeadf }
-  .tile.two { background: #24262b; color: #fff }
-  .tile > img { position: absolute; inset: -14px 0 auto; width: 100%; mask: linear-gradient(#000 87%, #0000) }
-  .tile h2 { margin-top: 8px; font-size: 28px; font-weight: 880; line-height: 1.45; letter-spacing: -.025em }
-  .tile p { margin-top: 14px; color: #483128; font-size: 20px; line-height: 1.43; text-wrap: balance }
-  .tile.two p { color: #e0e3ec }
-  .tile strong { color: #933608; font-weight: 760; white-space: nowrap }
-  .tile.two strong { color: #ffad81 }
-  .tile .facts { position: absolute; inset: auto 22px 101px; margin: 0; gap: 10px }
-  .tile .facts li { background: none; box-shadow: none; padding: 0; font-size: 16.5px; height: 32px; white-space: nowrap }
-  .tile .facts li + li::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: .45; margin-inline-end: 5px }
-  .tile .button { position: absolute; inset: auto 22px 20px; height: 64px; gap: 10px; padding-bottom: 5px; font-size: 20px; font-weight: 800 }
+  /* The front cover and its lesson touch along a vertical or horizontal edge. */
+  .tile { width: 408px; height: 418px; position: relative; overflow: hidden; background: #fae7db }
+  .tile.two { background: #393c44; color: #fff }
+  .story.two { background: linear-gradient(#393c44, #393c4400 24%), linear-gradient(to right, #393c44, #24262b 70%) }
+  .cover { border-radius: 20px 0 0 }
+  .cover img { position: absolute; inset: 0 auto auto 0; width: 100%; height: 350px; object-fit: cover; mask: linear-gradient(90deg, #000 75%, #0005 91%, transparent 100%), linear-gradient(#000 88%, transparent 100%); mask-composite: intersect }
+  .story { padding: 22px 28px 0; border-radius: 0 0 20px }
+  .story h2 { font-size: 50px; font-weight: 900; margin: 6px 0 4px; line-height: 1.19 }
+  .story h2 span { display: block; font-size: 39px; line-height: 1.42 }
+  .story p { color: #483128; font-size: 19.5px; line-height: 1.48; text-wrap: balance }
+  .story strong { color: #973606; font-weight: 800; white-space: nowrap }
+  .story.two strong { color: #ffae80 }
+  .story.two p { color: #dde1eb }
+  .story .facts { margin: 12px 0 0; gap: 8px }
+  .story .facts li { padding-inline: 11px; font-size: 16.5px }
+  .tile .button { position: absolute; inset-inline: 28px; bottom: 23px; height: 58px; gap: 13px; font-size: 20px; font-weight: 800 }
   .tile .icon { width: 24px; height: 24px; stroke-width: 2 }
-  .sample { background: #fff; box-shadow: inset 0 0 0 1px #26160d21, inset 0 -5px 0 #dfcabb }
-  .two .sample { background: #393c44; box-shadow: inset 0 0 0 1px #ffffff40, inset 0 -5px 0 #111216 }
 
-  /* The title has two keys. Each key links to a volume. */
-  .pick { display: flex; align-items: center; width: 480px; height: 182px; padding-bottom: 14px; overflow: hidden; border-radius: 26px; font: 900 47px/1.32 Estedad; letter-spacing: -.027em; white-space: nowrap }
-  .pick img { flex: none; width: 180px; height: 168px; object-fit: cover; mask: linear-gradient(to right, transparent, #000 22%) }
-  .pick span { margin-right: -15px; flex: auto; display: grid; justify-items: center }
-  .pick small { display: flex; align-items: center; gap: 14px; font-size: 39px; font-weight: 690 }
-  .pick .icon { width: 28px; height: 28px; stroke-width: 2.5; transform: rotate(-90deg) }
-  .pick.orange { background: linear-gradient(to right, #ff702d 0%, #ff955e 48%, #fdeadf 77%); box-shadow: inset 0 0 0 2px #8f280c50, inset 0 -14px 0 #d34b13, inset 0 -16px 0 #ff9361 }
-  .pick.black { background: linear-gradient(to right, #222328, #363940 48%, #696d77 77%); box-shadow: inset 0 0 0 2px #ffffff36, inset 0 -14px 0 #0c0d12, inset 0 -16px 0 #ffffff18 }
-  .tool { display: flex; gap: 8px; justify-content: center; align-items: center; width: 156px; height: 62px; padding-bottom: 4px; border-radius: 13px; color: #27282d; background: linear-gradient(165deg,#fdfcfa,#f3f2ed); box-shadow: inset 0 0 0 1px #1b1c2026, inset 0 -4px 0 #d9d8d3; font: 735 16.5px Estedad }
-  .tool .icon { width: 20px; height: 20px; stroke-width: 2 }
+  /* The conveyor belt joins the pictures on the first page. */
+  .pick { position: relative; width: 440px; height: 418px; overflow: hidden; color: #211e1d; font: 900 54px/1.27 Estedad }
+  .pick img { position: absolute; width: 440px; top: -139px; right: 0 }
+  .pick.one { border-radius: 0 20px 20px 0 }
+  .pick.two { border-radius: 20px 0 0 20px; background: #212226; color: white }
+  .pick.two img { width: 340px; top: -24px; mask: linear-gradient(90deg, transparent, #000 36%) }
+  /* The two cameras see the belt at different scales. Join the belt edges at the spine. */
+  .pick.two::after {
+    content: ""; position: absolute; inset: -24px 0 auto; height: 446px;
+    clip-path: path("M365 310C396 289 405 265 440 248V262Z M368 335L440 281V298Z");
+    background: linear-gradient(153deg, transparent 76.7%, #341d2290 76.9%),
+      repeating-linear-gradient(42deg, transparent 0 6px, #ffffff28 6.5px 7px, transparent 7.5px 9px),
+      linear-gradient(120deg, #27292f 70%, #57585c 97%);
+  }
+  .pick span { position: absolute; right: 30px; bottom: 35px }
+  .pick.two span { inset: 19px auto auto 28px; text-align: left }
+  .pick small { display: flex; align-items: center; gap: 12px; font: 720 36px/1.25 Estedad }
+  .pick.two small { justify-content: flex-end; color: #ff9c65 }
+  .pick .icon { width: 33px; height: 33px; stroke-width: 2.3; transform: rotate(-90deg) }
+
+  .tool { display: flex; gap: 7px; justify-content: center; align-items: center; width: 156px; height: 60px; padding-bottom: 4px; border-radius: 12px; color: #27282d; background: linear-gradient(#fff, #f2f0ed); box-shadow: inset 0 0 0 1px #19150f26, inset 0 -4px #d8d4d0, inset 0 -6px #fffd; font: 725 16.5px Estedad }
+  .tool .icon { width: 20px; height: 20px; stroke-width: 2.1 }
 
   /* The switch between the volumes: the key of this page is pressed. */
   .switch { display: flex; height: 82px }
@@ -107,12 +119,12 @@
 const BOOKS = [
   { tone: 'one', n: '۱', volume: 'جلد اول', kind: 'کاربردی', chapters: '۳۰', pages: '۳۲۵', size: '۱۲ مگابایت', needs: 'برنامه‌نویسی لازم نیست',
     title: 'LLM به زبان آدمیزاد', big: 'LLM', sub: 'هر چیزی که برای فهم مدل‌های زبانی لازمه، ساده و روشن',
-    pick: 'کار با مدل‌ها', requirement: 'شروع بدون کد', description: 'فرض کن می‌پرسی<br>«کدوم بستهٔ اینترنت رو بخرم؟»<br>می‌گه <strong>«۲۰۰ گیگی»</strong>. تو که هنوز نگفتی<br>ماهی چند گیگ مصرف می‌کنی!',
+    pick: 'کار با مدل‌ها', requirement: 'شروع بدون کد', description: 'می‌پرسی «کدوم بستهٔ اینترنت رو بخرم؟»<br>می‌گه <strong>«۲۰۰ گیگی»</strong>. تو که هنوز نگفتی<br>ماهی چند گیگ مصرف می‌کنی!',
     example: 'دو تا جواب رو مقایسه کن',
     read: 'جلد اول رو بخون', go: 'برو به جلد اول', near: 'جلد قبلی' },
   { tone: 'two', n: '۲', volume: 'جلد دوم', kind: 'تخصصی', chapters: '۲۴', pages: '۷۷۴', size: '۲۴ مگابایت', needs: 'پایتون لازمه',
     title: 'مهندسی LLM به زبان آدمیزاد', big: 'مهندسی LLM', sub: 'از معماری و آموزش تا اجرای سریع مدل‌های زبانی',
-    pick: 'ساخت مدل', requirement: 'پایتون پایه', description: 'روی گوشی می‌نویسی<br>«سفارش من هنوز به دستم…»<br>خودش پیشنهاد می‌ده <strong>«نرسیده»</strong>.<br>مگه گوشی می‌دونه بسته‌ت کجاست؟',
+    pick: 'ساخت مدل', requirement: 'پایتون پایه', description: 'می‌نویسی «سفارش من هنوز به دستم…»<br>گوشی می‌گه <strong>«نرسیده»</strong>.<br>مگه می‌دونه بسته‌ت کجاست؟',
     example: 'با سه تا پیام یه مدل بساز',
     read: 'جلد دوم رو بخون', go: 'برو به جلد دوم', near: 'جلد بعدی' },
 ];
@@ -125,10 +137,10 @@ const facts = (b, needs = b.needs) => `<ul class="facts"><li><b>${b.chapters}</b
 const buttons = (b) => `<div class="buttons"><div class="button go">${START}</div><div class="button pdf"><span>${icon('down')}${PDF}</span><small>${b.size}</small></div></div>`;
 const home = (b, phone) => `<div class="panel ${b.tone}"><img src="${phone ? 'stand' : 'panel'}-${BOOKS.indexOf(b) + 1}.webp"><div class="words">${volume(b)}<h1>${b.big}<span>${REST}</span></h1><p>${b.sub}</p>${facts(b)}${buttons(b)}</div></div>`;
 
-const cover = (b, n) => `<div class="tile ${b.tone}"><img src="stand-${n}.webp"><div class="button go">${icon('book')}${b.read}</div></div>`;
-const example = (b) => `<div class="tile ${b.tone}">${volume(b)}<h2>${b.title}</h2><p>${b.description}</p>${facts(b, b.requirement)}<div class="button sample">${b.example}${icon('next')}</div></div>`;
+const cover = (b, n) => `<div class="tile cover ${b.tone}"><img src="stand-${n}.webp"><div class="button go">${icon('book')}${b.read}</div></div>`;
+const example = (b) => `<div class="tile story ${b.tone}">${volume(b)}<h2>${b.big}<span>${REST}</span></h2><p>${b.description}</p>${facts(b, b.requirement)}<div class="button pdf">${b.example}${icon('next')}</div></div>`;
 const tool = (name, text) => `<div class="tool">${icon(name)}${text}</div>`;
-const pick = (b, n) => `<div class="pick ${b.tone === 'one' ? 'orange' : 'black'}"><img src="stand-${n}.webp"><span><small>${b.volume}${icon('next')}</small>${b.pick}</span></div>`;
+const pick = (b, n) => `<div class="pick ${b.tone}"><img src="../../art/cover-${n}.webp"><span><small>${b.volume}${icon('next')}</small>${b.pick}</span></div>`;
 
 /** The key for the current volume has no arrow. */
 const change = (here, phone) => `<div class="switch"><a class="all">${icon('book')}${ALL}</a>${BOOKS.map((b, i) => {

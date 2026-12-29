@@ -5,20 +5,18 @@
 
 <p align="center" dir="rtl">دو جلد کتاب فارسی و رایگان دربارهٔ مدل‌های&nbsp;زبانی</p>
 
-<p align="center" dir="rtl">تا حالا شده جواب ChatGPT رو بخونی و بگی «اینو دیگه از کجا&nbsp;آورد؟»</p>
-
-<p align="center" dir="rtl">توی <b>جلد&nbsp;اول</b> می‌بینیم چطور سوالمون رو بپرسیم و کِی به جوابش شک&nbsp;کنیم.<br>
-توی <b>جلد&nbsp;دوم</b> با پایتون یه مدل زبانی کوچیک می‌سازیم و با بخش‌هایی از همین کتاب آموزشش&nbsp;می‌دیم.</p>
-
 <p align="center" dir="rtl">
-<a href="#volume-1" title="معرفی جلد اول"><img src="images/front/pick-1.webp" width="43.5%" align="top" alt="جلد اول، کار با مدل‌ها"></a>
-<a href="#volume-2" title="اگه یه کم پایتون بلدی، می‌تونی مستقیم از جلد دوم شروع کنی"><img src="images/front/pick-2.webp" width="43.5%" align="top" alt="جلد دوم، ساخت مدل"></a>
+<a href="#volume-1" title="معرفی جلد اول"><img src="images/front/pick-1.webp" width="48.65%" align="top" alt="جلد اول، کار با مدل‌ها"></a><!--
+--><a href="#volume-2" title="اگه یه کم پایتون بلدی، می‌تونی مستقیم از جلد دوم شروع کنی"><img src="images/front/pick-2.webp" width="48.65%" align="top" alt="جلد دوم، ساخت مدل"></a>
 </p>
+
+<p align="center" dir="rtl">توی <b>جلد&nbsp;اول</b> می‌بینیم چطور از ChatGPT جواب بهتری بگیریم و کِی به جوابش شک&nbsp;کنیم.<br>
+توی <b>جلد&nbsp;دوم</b> با پایتون یه مدل کوچیک می‌سازیم و با بخشی از همین کتاب آموزشش&nbsp;می‌دیم.</p>
 
 <p align="center" dir="ltr">
 <a id="volume-1"></a>
-<a href="basics/README.md"><img src="images/front/book-1-read.webp" width="364" align="top" dir="rtl" alt="جلد اول رو بخون، LLM به زبان آدمیزاد"></a>
-<a href="basics/README.md#مقدمه-"><img src="images/front/book-1-example.webp" width="364" align="top" dir="rtl" alt="LLM به زبان آدمیزاد. فرض کن می‌پرسی «کدوم بستهٔ اینترنت رو بخرم؟» می‌گه «۲۰۰ گیگی». تو که هنوز نگفتی ماهی چند گیگ مصرف می‌کنی! ۳۰ فصل، ۳۲۵ صفحه، شروع بدون کد. دو تا جواب رو مقایسه کن."></a>
+<a href="basics/README.md"><img src="images/front/book-1-read.webp" width="408" align="top" dir="rtl" alt="جلد اول رو بخون، LLM به زبان آدمیزاد"></a><!--
+--><a href="basics/README.md#مقدمه-"><img src="images/front/book-1-example.webp" width="408" align="top" dir="rtl" alt="LLM به زبان آدمیزاد. می‌پرسی «کدوم بستهٔ اینترنت رو بخرم؟» می‌گه «۲۰۰ گیگی». تو که هنوز نگفتی ماهی چند گیگ مصرف می‌کنی! ۳۰ فصل، ۳۲۵ صفحه، شروع بدون کد. دو تا جواب رو مقایسه کن."></a>
 </p>
 <p align="center" dir="rtl">
 <a href="basics/README.md#فهرست-مطالب-" title="فهرست فصل‌های جلد اول"><img src="images/front/contents.webp" width="122" align="top" alt="فهرست فصل‌های جلد اول"></a>
@@ -27,8 +25,8 @@
 
 <p align="center" dir="ltr">
 <a id="volume-2"></a>
-<a href="engineering/README.md"><img src="images/front/book-2-read.webp" width="364" align="top" dir="rtl" alt="جلد دوم رو بخون، مهندسی LLM به زبان آدمیزاد"></a>
-<a href="engineering/README.md#یه-مدل-که-خودت-می‌تونی-روی-کاغذ-بسازی"><img src="images/front/book-2-example.webp" width="364" align="top" dir="rtl" alt="مهندسی LLM به زبان آدمیزاد. روی گوشی می‌نویسی «سفارش من هنوز به دستم…» خودش پیشنهاد می‌ده «نرسیده». مگه گوشی می‌دونه بسته‌ت کجاست؟ ۲۴ فصل، ۷۷۴ صفحه، پایتون پایه. با سه تا پیام یه مدل بساز."></a>
+<a href="engineering/README.md"><img src="images/front/book-2-read.webp" width="408" align="top" dir="rtl" alt="جلد دوم رو بخون، مهندسی LLM به زبان آدمیزاد"></a><!--
+--><a href="engineering/README.md#یه-مدل-که-خودت-می‌تونی-روی-کاغذ-بسازی"><img src="images/front/book-2-example.webp" width="408" align="top" dir="rtl" alt="مهندسی LLM به زبان آدمیزاد. می‌نویسی «سفارش من هنوز به دستم…» گوشی می‌گه «نرسیده». مگه می‌دونه بسته‌ت کجاست؟ ۲۴ فصل، ۷۷۴ صفحه، پایتون پایه. با سه تا پیام یه مدل بساز."></a>
 </p>
 <p align="center" dir="rtl">
 <a href="engineering/README.md#فهرست-مطالب" title="فهرست فصل‌های جلد دوم"><img src="images/front/contents.webp" width="122" align="top" alt="فهرست فصل‌های جلد دوم"></a>
