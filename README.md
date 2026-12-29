@@ -3,55 +3,49 @@
 <a id="از-کار-با-مدل-زبانی-تا-ساختنش"></a>
 <h1 align="center" dir="rtl">LLM به زبان آدمیزاد</h1>
 
-<p align="center" dir="rtl">دو جلد کتاب فارسی و رایگان دربارهٔ مدل‌های&nbsp;زبانی</p>
-
 <p align="center" dir="rtl">
 <a href="#volume-1" title="معرفی جلد اول"><img src="images/front/pick-1.webp" width="48.65%" align="top" alt="جلد اول، کار با مدل‌ها"></a><!--
 --><a href="#volume-2" title="اگه یه کم پایتون بلدی، می‌تونی مستقیم از جلد دوم شروع کنی"><img src="images/front/pick-2.webp" width="48.65%" align="top" alt="جلد دوم، ساخت مدل"></a>
 </p>
 
-<p align="center" dir="rtl">توی <b>جلد&nbsp;اول</b> می‌بینیم چطور از ChatGPT جواب بهتری بگیریم و کِی به جوابش شک&nbsp;کنیم.<br>
-توی <b>جلد&nbsp;دوم</b> با پایتون یه مدل کوچیک می‌سازیم و با بخشی از همین کتاب آموزشش&nbsp;می‌دیم.</p>
-
 <p align="center" dir="ltr">
 <a id="volume-1"></a>
-<a href="basics/README.md"><img src="images/front/book-1-read.webp" width="408" align="top" dir="rtl" alt="جلد اول رو بخون، LLM به زبان آدمیزاد"></a><!--
---><a href="basics/README.md#مقدمه-"><img src="images/front/book-1-example.webp" width="408" align="top" dir="rtl" alt="LLM به زبان آدمیزاد. می‌پرسی «کدوم بستهٔ اینترنت رو بخرم؟» می‌گه «۲۰۰ گیگی». تو که هنوز نگفتی ماهی چند گیگ مصرف می‌کنی! ۳۰ فصل، ۳۲۵ صفحه، شروع بدون کد. دو تا جواب رو مقایسه کن."></a>
-</p>
-<p align="center" dir="rtl">
-<a href="basics/README.md#فهرست-مطالب-" title="فهرست فصل‌های جلد اول"><img src="images/front/contents.webp" width="122" align="top" alt="فهرست فصل‌های جلد اول"></a>
-<a href="basics/examples" title="کد مثال‌های جلد اول"><img src="images/front/code.webp" width="122" align="top" alt="کد مثال‌های جلد اول"></a>
+<a href="basics/README.md" title="جلد اول"><img src="images/front/book-1-cover.webp" width="408" align="top" dir="rtl" alt="جلد اول، LLM به زبان آدمیزاد"></a><!--
+--><a href="basics/README.md#فهرست-مطالب-" title="فهرست جلد اول"><img src="images/front/book-1-overview.webp" width="408" align="top" dir="rtl" alt="فهرست جلد اول، LLM به زبان آدمیزاد، ۳۰ فصل، ۳۲۵ صفحه، شروع بدون کد. پرامپت‌نویسی، ایجنت‌ها، کار با سند"></a><!--
+--><a href="basics/README.md" title="مطالعهٔ آنلاین جلد اول"><img src="images/front/book-1-read.webp" width="408" align="top" dir="rtl" alt="مطالعهٔ آنلاین جلد اول"></a><!--
+--><a href="#pdf-1" title="وضعیت PDF جلد اول"><img src="images/front/book-1-download.webp" width="408" align="top" dir="rtl" alt="دانلود PDF جلد اول، بعد از انتشار"></a>
 </p>
 
 <p align="center" dir="ltr">
 <a id="volume-2"></a>
-<a href="engineering/README.md"><img src="images/front/book-2-read.webp" width="408" align="top" dir="rtl" alt="جلد دوم رو بخون، مهندسی LLM به زبان آدمیزاد"></a><!--
---><a href="engineering/README.md#یه-مدل-که-خودت-می‌تونی-روی-کاغذ-بسازی"><img src="images/front/book-2-example.webp" width="408" align="top" dir="rtl" alt="مهندسی LLM به زبان آدمیزاد. می‌نویسی «سفارش من هنوز به دستم…» گوشی می‌گه «نرسیده». مگه می‌دونه بسته‌ت کجاست؟ ۲۴ فصل، ۷۷۴ صفحه، پایتون پایه. با سه تا پیام یه مدل بساز."></a>
-</p>
-<p align="center" dir="rtl">
-<a href="engineering/README.md#فهرست-مطالب" title="فهرست فصل‌های جلد دوم"><img src="images/front/contents.webp" width="122" align="top" alt="فهرست فصل‌های جلد دوم"></a>
-<a href="engineering/code/README.md" title="کد و راهنمای اجرای آزمایش‌های جلد دوم"><img src="images/front/code.webp" width="122" align="top" alt="کد مثال‌های جلد دوم و راهنمای اجراشون"></a>
+<a href="engineering/README.md" title="جلد دوم"><img src="images/front/book-2-cover.webp" width="408" align="top" dir="rtl" alt="جلد دوم، مهندسی LLM به زبان آدمیزاد"></a><!--
+--><a href="engineering/README.md#فهرست-مطالب" title="فهرست جلد دوم"><img src="images/front/book-2-overview.webp" width="408" align="top" dir="rtl" alt="فهرست جلد دوم، مهندسی LLM به زبان آدمیزاد، ۲۴ فصل، ۷۷۴ صفحه، پایتون پایه. ترنسفورمر، آموزش مدل، فاین‌تیون"></a><!--
+--><a href="engineering/README.md" title="مطالعهٔ آنلاین جلد دوم"><img src="images/front/book-2-read.webp" width="408" align="top" dir="rtl" alt="مطالعهٔ آنلاین جلد دوم"></a><!--
+--><a href="#pdf-2" title="وضعیت PDF جلد دوم"><img src="images/front/book-2-download.webp" width="408" align="top" dir="rtl" alt="دانلود PDF جلد دوم، بعد از انتشار"></a>
 </p>
 
 <details dir="rtl">
-<summary>متن کامل و دانلود PDF هر دو جلد</summary>
-<p>متن تازهٔ هر دو جلد همین‌جاست. <a href="basics/README.md">جلد اول رو بخون</a> یا <a href="engineering/README.md">مستقیم برو سراغ جلد دوم</a>.</p>
-<p dir="rtl"><a href="basics/README.md#فهرست-مطالب-">فهرست جلد اول</a> و <a href="basics/examples" title="کد مثال‌های جلد اول">کد مثال‌هاش</a> رو ببین.<br>
-<a href="engineering/README.md#فهرست-مطالب">فهرست جلد دوم</a> و <a href="engineering/code/README.md" title="راهنمای اجرای کدهای جلد دوم">راهنمای اجرای کدها</a> رو ببین.</p>
-<p>لینک‌های دانلود به آخرین نسخهٔ منتشرشده می‌رن. تا انتشار نسخهٔ دوجلدی، فقط PDF قدیمی جلد اول در دسترسه.</p>
-<p dir="rtl">برای جلد اول، <a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book.pdf">نسخهٔ PDF برای مطالعه</a> یا <a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book-print.pdf">نسخهٔ مخصوص چاپ</a> رو بگیر.</p>
-<p dir="rtl">بعد از انتشار، <a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book.pdf">نسخهٔ PDF جلد دوم برای مطالعه</a> و <a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book-print.pdf">نسخهٔ چاپی جلد دوم</a> هم از همین‌جا دانلود می‌شن.</p>
+<summary><a id="pdf-1"></a><b>جلد اول</b> · فهرست، کد و PDF قبلی</summary>
+<p>فایل PDF جدید <b>جلد اول</b> هنوز منتشر نشده. <a href="https://github.com/3lf/llm-for-humans/releases/tag/v1.1.0">نسخهٔ قبلی رو از اینجا بگیر</a>.</p>
+<p><a href="basics/README.md">جلد اول رو آنلاین بخون</a> یا برو سراغ <a href="basics/README.md#فهرست-مطالب-">فهرست فصل‌ها</a> و <a href="basics/examples" title="کد مثال‌های جلد اول">کد مثال‌ها</a>.</p>
 </details>
 
 <details dir="rtl">
-<summary>گزارش اشتباه، مشارکت و مجوزها</summary>
+<summary><a id="pdf-2"></a><b>جلد دوم</b> · فهرست و کد، PDF در راهه</summary>
+<p>فایل PDF <b>جلد دوم</b> هنوز منتشر نشده.</p>
+<p><a href="engineering/README.md">جلد دوم رو آنلاین بخون</a> یا برو سراغ <a href="engineering/README.md#فهرست-مطالب">فهرست فصل‌ها</a> و <a href="engineering/code/README.md" title="راهنمای اجرای کدهای جلد دوم">راهنمای اجرای کدها</a>.</p>
+<p align="center" dir="ltr"><sub><b>LLMs in Plain Persian.</b> Two free books in Persian. Learn to use language models or build one with the <a href="engineering/code/README.md">Python examples</a>.</sub></p>
+</details>
+
+<details dir="rtl">
+<summary>مشارکت، گزارش اشتباه و مجوزها</summary>
 <p>یه جا اشتباه کردم یا بد توضیح دادم؟ <a href="https://github.com/3lf/llm-for-humans/issues">بهم بگو کدوم جلد و کدوم صفحه بود</a>. اگه دوست داری خودت درستش کنی، <a href="CONTRIBUTING.md">راهنمای مشارکت رو بخون</a>.</p>
 <p>برای استفاده از کتاب، <a href="LICENSE">مجوز متن و شکل‌ها (CC BY-SA 4.0)</a> و <a href="engineering/code/LICENSE">مجوز کدها (MIT)</a> رو ببین.</p>
 </details>
 
 <a id="مقدمه-"></a><a id="فهرست-مطالب-"></a>
 <details dir="rtl">
-<summary>با لینک قدیمی اومدی؟ فصل‌های جلد اول اینجان</summary>
+<summary>لینک‌های قدیمی جلد اول</summary>
 <p><a href="basics/README.md#فهرست-مطالب-">فهرست کامل جلد اول رو ببین</a> یا از همین‌جا برو سراغ فصل مورد نظرت.</p>
 <ul dir="rtl">
 <li><a id="مدل‌های-زبانی-بزرگ-llm-چی-هستن-اصلاً-"></a><a href="basics/part-01.md#مدل‌های-زبانی-بزرگ-llm-چی-هستن-اصلاً-">فصل ۱، مدل‌های زبانی بزرگ (LLM) چی هستن اصلاً؟</a></li>
@@ -87,8 +81,6 @@
 </ul>
 </details>
 
-<p align="center" dir="rtl">اگه کتاب به کارت اومد، به ریپو <b>استار</b> بده تا بقیه هم راحت‌تر پیداش کنن.</p>
-
-<p align="center" dir="ltr"><sub><b>LLMs in Plain Persian.</b> Two free books in Persian. Learn to use language models or build one with the <a href="engineering/code/README.md">Python examples</a>.</sub></p>
+<p align="center" dir="rtl">اگه کتاب به کارت اومد، به ریپو <b>استار</b> بده.</p>
 
 </div>

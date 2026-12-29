@@ -57,23 +57,31 @@
   .phone .words h1 { margin-top: 8px; font-size: 68px } .phone .words h1 span { font-size: 40px } .phone .two .words h1 { font-size: 56px }
   .phone .facts { flex-wrap: wrap } .phone .facts li, .phone .button.pdf small { font-size: 16px } .phone .buttons { flex-direction: column } .phone .button.go { flex: none } .phone .button.pdf { justify-content: space-between; padding: 0 22px }
 
-  /* The front cover and its lesson touch along a vertical or horizontal edge. */
-  .tile { width: 408px; height: 418px; position: relative; overflow: hidden; background: #fae7db }
-  .tile.two { background: #393c44; color: #fff }
-  .story.two { background: linear-gradient(#393c44, #393c4400 24%), linear-gradient(to right, #393c44, #24262b 70%) }
-  .cover { border-radius: 20px 0 0 }
-  .cover img { position: absolute; inset: 0 auto auto 0; width: 100%; height: 350px; object-fit: cover; mask: linear-gradient(90deg, #000 75%, #0005 91%, transparent 100%), linear-gradient(#000 88%, transparent 100%); mask-composite: intersect }
-  .story { padding: 22px 28px 0; border-radius: 0 0 20px }
-  .story h2 { font-size: 50px; font-weight: 900; margin: 6px 0 4px; line-height: 1.19 }
-  .story h2 span { display: block; font-size: 39px; line-height: 1.42 }
-  .story p { color: #483128; font-size: 19.5px; line-height: 1.48; text-wrap: balance }
-  .story strong { color: #973606; font-weight: 800; white-space: nowrap }
-  .story.two strong { color: #ffae80 }
-  .story.two p { color: #dde1eb }
-  .story .facts { margin: 12px 0 0; gap: 8px }
-  .story .facts li { padding-inline: 11px; font-size: 16.5px }
-  .tile .button { position: absolute; inset-inline: 28px; bottom: 23px; height: 58px; gap: 13px; font-size: 20px; font-weight: 800 }
-  .tile .icon { width: 24px; height: 24px; stroke-width: 2 }
+  /* Each volume uses four links. They form two rows or one column. */
+  .tile { width: 408px; height: 326px; overflow: hidden; background: #fae7db }
+  .tile.two { background: #2a2c32; color: #fff }
+  .cover { border-top-left-radius: 20px }
+  .cover img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 37%; mask: linear-gradient(90deg, #000 76%, transparent 100%), linear-gradient(#000 88%, transparent 100%); mask-composite: intersect }
+  .overview { padding: 24px 26px 0 }
+  .overview h2 { margin: 12px 0 7px; font: 900 46px/1.19 Estedad }
+  .overview h2 span { display: block; font-size: 37px; line-height: 1.45 }
+  .topics { display: flex; gap: 12px; align-items: center; font: 580 18.5px/1.5 Vazirmatn; color: #56362b }
+  .two .topics { color: #e2e4eb }
+  .topics li + li::before { content: ""; display: inline-block; width: 5px; height: 5px; border-radius: 50%; vertical-align: middle; margin-left: 12px; background: #df5a20 }
+  .two .topics li + li::before { background: #ff8f52 }
+  .specs { display: grid; grid-template-columns: 1fr 1.28fr 1.35fr; gap: 7px; margin-top: 18px; font: 680 17px/1.6 Estedad }
+  .specs li { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 78px; padding-bottom: 5px; border-radius: 12px; background: linear-gradient(#fff, #fff9f4); box-shadow: inset 0 0 0 1px #60331525, inset 0 -5px #d5bfb1, inset 0 -6px #fff, 0 2px 2px #65361512 }
+  .specs b { font-weight: 880; font-size: 24px }
+  .specs .icon { width: 25px; height: 25px; stroke-width: 2; color: #a5380d }
+  .specs span { display: flex; align-items: center; gap: 5px; line-height: 1.4; height: 31px }
+  .two .specs li { background: linear-gradient(#43464f, #383b43); box-shadow: inset 0 0 0 1px #ffffff26, inset 0 -5px #131419, inset 0 -6px #ffffff0d, 0 2px 3px #0002 }
+  .two .specs .icon { color: #ff995e }
+  .action { height: 88px; padding: 5px 26px 18px; display: flex }
+  .action.download { border-bottom-right-radius: 20px }
+  .action .button { width: 100%; gap: 12px; height: 65px; border-radius: 13px; font-size: 23px; font-weight: 800; padding: 0 18px 4px }
+  .action .icon { width: 25px; height: 25px; stroke-width: 2 }
+  .action .button.pdf { justify-content: space-between; padding-bottom: 0 }
+  .action .button.pdf small { font-size: 17px }
 
   /* The conveyor belt joins the pictures on the first page. */
   .pick { position: relative; width: 440px; height: 418px; overflow: hidden; color: #211e1d; font: 900 54px/1.27 Estedad }
@@ -94,9 +102,6 @@
   .pick small { display: flex; align-items: center; gap: 12px; font: 720 36px/1.25 Estedad }
   .pick.two small { justify-content: flex-end; color: #ff9c65 }
   .pick .icon { width: 33px; height: 33px; stroke-width: 2.3; transform: rotate(-90deg) }
-
-  .tool { display: flex; gap: 7px; justify-content: center; align-items: center; width: 156px; height: 60px; padding-bottom: 4px; border-radius: 12px; color: #27282d; background: linear-gradient(#fff, #f2f0ed); box-shadow: inset 0 0 0 1px #19150f26, inset 0 -4px #d8d4d0, inset 0 -6px #fffd; font: 725 16.5px Estedad }
-  .tool .icon { width: 20px; height: 20px; stroke-width: 2.1 }
 
   /* The switch between the volumes: the key of this page is pressed. */
   .switch { display: flex; height: 82px }
@@ -119,17 +124,18 @@
 const BOOKS = [
   { tone: 'one', n: '۱', volume: 'جلد اول', kind: 'کاربردی', chapters: '۳۰', pages: '۳۲۵', size: '۱۲ مگابایت', needs: 'برنامه‌نویسی لازم نیست',
     title: 'LLM به زبان آدمیزاد', big: 'LLM', sub: 'هر چیزی که برای فهم مدل‌های زبانی لازمه، ساده و روشن',
-    pick: 'کار با مدل‌ها', requirement: 'شروع بدون کد', description: 'می‌پرسی «کدوم بستهٔ اینترنت رو بخرم؟»<br>می‌گه <strong>«۲۰۰ گیگی»</strong>. تو که هنوز نگفتی<br>ماهی چند گیگ مصرف می‌کنی!',
-    example: 'دو تا جواب رو مقایسه کن',
-    read: 'جلد اول رو بخون', go: 'برو به جلد اول', near: 'جلد قبلی' },
+    pick: 'کار با مدل‌ها', requirement: 'شروع بدون کد', topics: ['پرامپت‌نویسی', 'ایجنت‌ها', 'کار با سند'],
+    go: 'برو به جلد اول', near: 'جلد قبلی' },
   { tone: 'two', n: '۲', volume: 'جلد دوم', kind: 'تخصصی', chapters: '۲۴', pages: '۷۷۴', size: '۲۴ مگابایت', needs: 'پایتون لازمه',
     title: 'مهندسی LLM به زبان آدمیزاد', big: 'مهندسی LLM', sub: 'از معماری و آموزش تا اجرای سریع مدل‌های زبانی',
-    pick: 'ساخت مدل', requirement: 'پایتون پایه', description: 'می‌نویسی «سفارش من هنوز به دستم…»<br>گوشی می‌گه <strong>«نرسیده»</strong>.<br>مگه می‌دونه بسته‌ت کجاست؟',
-    example: 'با سه تا پیام یه مدل بساز',
-    read: 'جلد دوم رو بخون', go: 'برو به جلد دوم', near: 'جلد بعدی' },
+    pick: 'ساخت مدل', requirement: 'پایتون پایه', topics: ['ترنسفورمر', 'آموزش مدل', 'فاین‌تیون'],
+    go: 'برو به جلد دوم', near: 'جلد بعدی' },
 ];
 const REST = 'به زبان آدمیزاد', START = 'از فصل اول شروع کن', PDF = 'دانلود PDF', ALL = 'هر دو جلد', HERE = 'الان این‌جایی';
-const PATHS = { contents: 'M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5', code: 'M6 6l-5 6 5 6M18 6l5 6-5 6M14 3l-4 18', down: 'M12 4v11M7 10.500l5 5 5-5M5 20h14', next: 'M14.500 5.500L8 12l6.500 6.500', book: 'M4 5c3-1.500 6-1 8 .8C14 4 17 3.500 20 5v14c-3-1.500-6-1-8 .8C10 18 7 17.500 4 19zM12 5.800V19.800' };
+const PATHS = {
+  chapters: 'M7 5h13M7 12h13M7 19h13M3 5h.5M3 12h.5M3 19h.5',
+  pages: 'M6 17V3h10l4 4v10zM15 3v5h5M3 7v14h13M10 12h6',
+  code: 'M6 6l-5 6 5 6M18 6l5 6-5 6M14 3l-4 18', down: 'M12 4v11M7 10.500l5 5 5-5M5 20h14', next: 'M14.500 5.500L8 12l6.500 6.500', book: 'M4 5c3-1.500 6-1 8 .8C14 4 17 3.500 20 5v14c-3-1.500-6-1-8 .8C10 18 7 17.500 4 19zM12 5.800V19.800' };
 
 const icon = (name, more = '') => `<svg class="icon ${more}" viewBox="0 0 24 24"><path d="${PATHS[name]}"/></svg>`;
 const volume = (b) => `<div class="volume"><span class="key ${b.tone === 'one' ? 'black' : 'white'}">${b.n}</span><b>${b.volume}</b><i></i><span>${b.kind}</span></div>`;
@@ -137,9 +143,11 @@ const facts = (b, needs = b.needs) => `<ul class="facts"><li><b>${b.chapters}</b
 const buttons = (b) => `<div class="buttons"><div class="button go">${START}</div><div class="button pdf"><span>${icon('down')}${PDF}</span><small>${b.size}</small></div></div>`;
 const home = (b, phone) => `<div class="panel ${b.tone}"><img src="${phone ? 'stand' : 'panel'}-${BOOKS.indexOf(b) + 1}.webp"><div class="words">${volume(b)}<h1>${b.big}<span>${REST}</span></h1><p>${b.sub}</p>${facts(b)}${buttons(b)}</div></div>`;
 
-const cover = (b, n) => `<div class="tile cover ${b.tone}"><img src="stand-${n}.webp"><div class="button go">${icon('book')}${b.read}</div></div>`;
-const example = (b) => `<div class="tile story ${b.tone}">${volume(b)}<h2>${b.big}<span>${REST}</span></h2><p>${b.description}</p>${facts(b, b.requirement)}<div class="button pdf">${b.example}${icon('next')}</div></div>`;
-const tool = (name, text) => `<div class="tool">${icon(name)}${text}</div>`;
+const cover = (b, n) => `<div class="tile cover ${b.tone}"><img src="stand-${n}.webp"></div>`;
+const specs = (b) => `<ul class="specs"><li>${icon('chapters')}<span><b>${b.chapters}</b> فصل</span></li><li>${icon('pages')}<span><b>${b.pages}</b> صفحه</span></li><li>${icon('code')}<span>${b.requirement}</span></li></ul>`;
+const overview = (b) => `<div class="tile overview ${b.tone}">${volume(b)}<h2>${b.big}<span>${REST}</span></h2><ul class="topics">${b.topics.map((s) => `<li>${s}</li>`).join('')}</ul>${specs(b)}</div>`;
+const read = (b) => `<div class="tile action ${b.tone}"><div class="button go">${icon('book')}مطالعهٔ آنلاین</div></div>`;
+const download = (b) => `<div class="tile action download ${b.tone}"><div class="button pdf"><span>${icon('down')}${PDF}</span><small>بعد از انتشار</small></div></div>`;
 const pick = (b, n) => `<div class="pick ${b.tone}"><img src="../../art/cover-${n}.webp"><span><small>${b.volume}${icon('next')}</small>${b.pick}</span></div>`;
 
 /** The key for the current volume has no arrow. */
@@ -172,9 +180,9 @@ const slots = (here, phone) => () => [...stage.querySelectorAll('.all, .slot')].
 const pictures = [];
 BOOKS.forEach((b, i) => {
   const n = i + 1;
-  pictures.push([cover(b, n), whole(`book-${n}-read`)], [example(b), whole(`book-${n}-example`)], [pick(b, n), whole(`pick-${n}`)]);
+  pictures.push([cover(b, n), whole(`book-${n}-cover`)], [overview(b), whole(`book-${n}-overview`)],
+    [read(b), whole(`book-${n}-read`)], [download(b), whole(`book-${n}-download`)], [pick(b, n), whole(`pick-${n}`)]);
 });
-pictures.push([tool('contents', 'فهرست فصل‌ها'), whole('contents')], [tool('code', 'کد مثال‌ها'), whole('code')]);
 const frontCount = pictures.length;
 for (const phone of [false, true]) {
   BOOKS.forEach((b, i) => {
