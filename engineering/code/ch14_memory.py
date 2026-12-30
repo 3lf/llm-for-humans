@@ -122,14 +122,19 @@ def simulate_failures(
 
 
 # region window-peak
-def window_peak(spec: ModelSpec, recompute: bool) -> float:
-    """Peak bytes of one training window, on top of the state."""
+def window_peaks(spec: ModelSpec, recompute: bool) -> tuple[int, int]:
+    """Estimate forward and backward bytes for one window with eager loss_on."""
     block = saved_bytes(spec, WINDOW)[1]
-    edges = spec.layers * 2 * WINDOW * spec.d_model  # the input of each block
-    output = 2 * 4 * WINDOW * spec.vocab  # FP32 logits and their log-softmax
-    if recompute:  # the output is gone before the first block is rebuilt
-        return edges + max(output, block)
-    return spec.layers * block + output
+    saved = spec.layers * (2 * WINDOW * spec.d_model if recompute else block)
+    work = block if recompute else 0
+    table = 4 * WINDOW * spec.vocab
+    forward = 2 * table  # FP32 logits and log probabilities
+    backward = 3 * table  # log probabilities and both gradients
+    return saved + max(forward, work), saved + max(backward, work)
+
+
+def window_peak(spec: ModelSpec, recompute: bool) -> int:
+    return max(window_peaks(spec, recompute))
 
 
 def windows_that_fit(
@@ -163,9 +168,11 @@ def print_activations() -> None:
     print(f"attention maps      {maps / MIB:>6.0f} MiB more, without a fused kernel")
     print(f"input of one block  {2 * WINDOW * REF_8B.d_model / MIB:>6.0f} MiB")
     print(f"32 blocks           {32 * rest / GIB:>6.1f} GiB")
+    print("estimates in GiB     forward  backward")
     for recompute in (False, True):
-        name = "peak, recompute" if recompute else "peak, keep all"
-        print(f"{name:<19} {window_peak(REF_8B, recompute) / GIB:>6.1f} GiB")
+        name = "recompute" if recompute else "keep all"
+        forward, backward = window_peaks(REF_8B, recompute)
+        print(f"{name:<19}{forward / GIB:>9.2f}{backward / GIB:>10.2f}")
 
 
 def print_recompute() -> None:
@@ -178,7 +185,7 @@ def print_recompute() -> None:
 
 
 def print_plan() -> None:
-    print("\nwindows of 2,048 tokens that fit on each GPU")
+    print("\nestimated windows of 2,048 tokens per GPU")
     print(f"{'':<14}{'':<8}{'keep all':>9}{'recompute':>11}")
     for device, gpus in ((H100, 2), (H100, 8), (RTX_4090, 8)):
         for stage in ("ZeRO-1", "ZeRO-3"):

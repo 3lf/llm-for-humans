@@ -111,10 +111,11 @@ class JudgeExampleTests(unittest.TestCase):
         self.assertIn("رد", failed)
 
     def test_a_missing_score_prints_no_average(self):
-        no_reference = self.code.replace('reference = "این بیت از گلستان سعدیه."', 'reference = ""')
+        no_reference = self.code.replace('reference = "این مصراع از گلستان سعدیه."', 'reference = ""')
         self.assertNotEqual(no_reference, self.code)
         for code, replies in [
             (None, [scores(None, 4, 5), scores(5, 4, None)]),
+            (None, [scores(5, None, 2), scores(1, None, 5)]),
             (no_reference, [scores(5, 5, 5), scores(5, 5, 5)]),
         ]:
             for line in self.run_script(*replies, code=code):

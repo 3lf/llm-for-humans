@@ -48,19 +48,28 @@ assert not any(x.findall('.//{*}sub/{*}a[@href="nav.xhtml#toc"]') for x in after
 assert sum(len(x.findall('.//{*}a[@href]')) for x in after) == int(sys.argv[3])
 original, result = examples(before), examples(after)
 assert [s for s, _ in original] == [s for s, _ in result]
+def tables(chapters):
+    return [table for x in chapters for table in x.findall('.//{*}table')]
+reader = tables(after)
+assert list(map(tostring, reader)) == list(map(tostring, tables(before)))
+assert all(len(t.findall('{*}thead/{*}tr/{*}th')) <= 6 for t in reader)
 if sys.argv[4] == 'basics':
+    assert (r'.\\.venv\\Scripts\\python.exe', 'ltr') in result
     assert any(d == 'rtl' for _, d in result)
     assert any(x.findall('.//{*}pre/{*}code/{*}bdi') for x in after)
     assert sum(s.startswith('{') and d == 'ltr' for s, d in result) >= 3
 else:
     assert any(s.startswith('bytes  tokens') and d == 'ltr' for s, d in result)
-    # The exercise has ten numbered columns and one label. Only its table must change.
-    def tables(chapters):
-        return [table for x in chapters for table in x.findall('.//{*}table')]
-    reader = tables(after)
-    wide, = [t for t in reader if len(t.findall('{*}thead/{*}tr/{*}th')) == 11]
-    assert wide.attrib.pop('style') == 'overflow-wrap: normal'
-    assert list(map(tostring, reader)) == list(map(tostring, tables(before)))
+    # Keep all ten requests in the three columns of the exercise.
+    def values(cells):
+        return [''.join(c.itertext()) for c in cells]
+    headers = ['درخواست', 'توکن اول (ثانیه)', 'میانگین مکث (میلی‌ثانیه)']
+    exercise, = [t for t in reader if values(t.findall('{*}thead/{*}tr/{*}th')) == headers]
+    rows = [values(row.findall('{*}td')) for row in exercise.findall('{*}tbody/{*}tr')]
+    ids, delays, gaps = zip(*rows, strict=True)
+    assert ' '.join(ids) == '۱ ۲ ۳ ۴ ۵ ۶ ۷ ۸ ۹ ۱۰'
+    assert ' '.join(delays) == '۰٫۳ ۰٫۴ ۰٫۶ ۰٫۹ ۱٫۴ ۲٫۲ ۰٫۵ ۰٫۷ ۳٫۱ ۰٫۸'
+    assert ' '.join(gaps) == '۲۸ ۳۵ ۳۱ ۳۸ ۳۰ ۲۹ ۴۴ ۳۹ ۳۳ ۵۲'
 `, input, output, String(final.links), book]);
   }
 });

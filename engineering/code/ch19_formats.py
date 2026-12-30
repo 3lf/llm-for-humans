@@ -123,22 +123,26 @@ def layer_inputs(model: GPT, name: str, ids: Tensor) -> Tensor:
     return captured[0].flatten(0, 1).cpu()
 
 
-def int_product_error(x: Tensor, w: Tensor, exact: Tensor, bits: int) -> float:
-    """Relative error of the output when inputs and weights are both integers.
-
-    One scale for all inputs, one scale for each row of the weights.
-    """
+def int_product(x: Tensor, w: Tensor, bits: int) -> Tensor:
+    """Use one scale for all inputs and one for each row of the weights."""
     q_x = fake_quantize(x, bits, x.numel())
     q_w = fake_quantize(w, bits, w.shape[1])
-    return ((q_x @ q_w.T - exact).norm() / exact.norm()).item() ** 2
+    return q_x @ q_w.T
 
 
 def print_rounding(x: Tensor, w: Tensor, widths: tuple[int, ...]) -> None:
     pairs = [(x, w), smooth(x, w), rotate(x, w)]
+    exact = x @ w.T
     print("bits    plain   SmoothQuant   rotation")
     for bits in widths:
-        errors = [100 * int_product_error(*pair, x @ w.T, bits) for pair in pairs]
+        outputs = [int_product(*pair, bits) for pair in pairs]
+        errors = [
+            100 * ((y - exact).norm() / exact.norm()).item() ** 2 for y in outputs
+        ]
         print(f"{bits:>4} {errors[0]:>8.2f} {errors[1]:>13.2f} {errors[2]:>10.2f}")
+        if bits == 4:
+            plain = outputs[0]
+            print(f"plain INT4: {plain.count_nonzero():,} of {plain.numel():,} nonzero")
 
 
 def print_activations(model: GPT, ids: Tensor) -> None:

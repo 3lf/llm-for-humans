@@ -2,7 +2,15 @@ import pytest
 import torch
 
 import ch19_release
-from ch19_formats import FP4_LEVELS, hadamard, nf4_levels, nvfp4, rotate, smooth
+from ch19_formats import (
+    FP4_LEVELS,
+    hadamard,
+    nf4_levels,
+    nvfp4,
+    print_rounding,
+    rotate,
+    smooth,
+)
 from ch19_qat import RoundedLinear
 from ch19_quantization import (
     fake_quantize,
@@ -57,6 +65,17 @@ def test_smoothing_and_rotation_do_not_change_the_function():
     assert torch.allclose(q @ q.T, torch.eye(64), atol=1e-5)
     for new_x, new_w in (smooth(x, w), rotate(x, w)):
         assert torch.allclose(new_x @ new_w.T, x @ w.T, atol=1e-4)
+
+
+@pytest.mark.parametrize(("a", "b", "count"), [(0.25, 2.0, 0), (0.75, 2 / 3, 1)])
+def test_relative_error_of_100_percent_does_not_imply_zero(a, b, count, capsys):
+    # The exact product is 0.5. The rounded product is either 0 or 1.
+    x = torch.tensor([[15.0, a, 0.0, 0.0]])
+    w = torch.tensor([[0.0, b, 15.0, 0.0]])
+    print_rounding(x, w, (4,))
+    _, row, check = capsys.readouterr().out.splitlines()
+    assert row.split()[1] == "100.00"
+    assert check == f"plain INT4: {count} of 1 nonzero"
 
 
 def test_formats_have_the_published_levels():

@@ -73,17 +73,15 @@ jobs:
           done
       - name: Check the age of the tables
         run: python3 basics/tests/test_tables.py --age
-      - name: Check the download links of the pages
+      - name: Check the links to all seven files
+        shell: bash
         run: |
+          set -euo pipefail
           expected="https://github.com/$GITHUB_REPOSITORY/releases/latest/download"
           pages=(README.md basics/README.md basics/part-*.md engineering/README.md engineering/part-*.md)
-          while read -r url; do
-            name="${url##*/}"
-            if [[ "${url%/*}" != "$expected" ]] || ! grep -qxF -- "$name" <<< "$BOOK_FILES"; then
-              echo "::error::This link does not point to a file of the latest release: $url"
-              exit 1
-            fi
-          done < <(grep -hoE 'https://github\.com/[^") ]+\.(pdf|epub)' "${pages[@]}" | sort -u)
+          diff -u <(sed "s|^|$expected/|" <<< "$BOOK_FILES" | sort) \
+            <(grep -hoE 'https://github\.com/[^") ]+\.(pdf|epub)' "${pages[@]}" | sort -u)
+          node --test press/test/downloads.test.mjs
 
   pdf:
     name: PDFs and EPUBs
@@ -115,18 +113,22 @@ jobs:
       - name: Prepare the release notes
         working-directory: release
         run: |
+          repo="https://github.com/$GITHUB_REPOSITORY"
+          download="$repo/releases/download/$VERSION"
           size() { echo "$(( ($(stat -c %s "$1") + 500000) / 1000000 )) MB"; }
           cat > "$RUNNER_TEMP/notes.md" <<EOF
           | کتاب | گوشی و کتاب‌خوان | نمایشگر | چاپ |
           |---|---|---|---|
-          | جلد اول، کاربردی | \`llm-for-humans-book.epub\` ($(size llm-for-humans-book.epub)) | \`llm-for-humans-book.pdf\` ($(size llm-for-humans-book.pdf)) | \`llm-for-humans-book-print.pdf\` ($(size llm-for-humans-book-print.pdf)) |
-          | جلد دوم، تخصصی | \`llm-engineering-for-humans-book.epub\` ($(size llm-engineering-for-humans-book.epub)) | \`llm-engineering-for-humans-book.pdf\` ($(size llm-engineering-for-humans-book.pdf)) | \`llm-engineering-for-humans-book-print.pdf\` ($(size llm-engineering-for-humans-book-print.pdf)) |
+          | جلد اول، کاربردی | [EPUB]($download/llm-for-humans-book.epub) ($(size llm-for-humans-book.epub)) | [PDF]($download/llm-for-humans-book.pdf) ($(size llm-for-humans-book.pdf)) | [PDF چاپی]($download/llm-for-humans-book-print.pdf) ($(size llm-for-humans-book-print.pdf)) |
+          | جلد دوم، تخصصی | [EPUB]($download/llm-engineering-for-humans-book.epub) ($(size llm-engineering-for-humans-book.epub)) | [PDF]($download/llm-engineering-for-humans-book.pdf) ($(size llm-engineering-for-humans-book.pdf)) | [PDF چاپی]($download/llm-engineering-for-humans-book-print.pdf) ($(size llm-engineering-for-humans-book-print.pdf)) |
 
-          اگه فرمول‌ها توی کتاب‌خوانت درست دیده نمی‌شن، \`llm-engineering-for-humans-book-images.epub\` ($(size llm-engineering-for-humans-book-images.epub)) رو بگیر.
+          اگه فرمول‌ها توی کتاب‌خوانت درست دیده نمی‌شن، [EPUB جلد دوم با عکس فرمول‌ها]($download/llm-engineering-for-humans-book-images.epub) ($(size llm-engineering-for-humans-book-images.epub)) رو بگیر.
+
+          برای اجرای مثال‌ها، [کد هر دو جلد رو از همین نسخه بگیر]($repo/archive/refs/tags/$VERSION.zip). این فایل ZIP جدا از ۱۱ پیوست کتابه.
 
           برای بررسی همهٔ فایل‌ها، ۱۱ پیوست همین انتشار رو توی یه پوشه بذار. توی همون پوشه، روی لینوکس \`sha256sum -c SHA256SUMS.txt\` یا روی مک \`shasum -a 256 -c SHA256SUMS.txt\` رو بزن. باید ۱۰ بار \`OK\` ببینی. این فهرست هفت فایل بالا، کپی PDF مطالعهٔ جلد اول با اسم قدیمی، \`REPORT.md\` و \`collection.json\` رو پوشش می‌ده.
 
-          از این نسخه مشخصات فایل‌ها رو توی \`collection.json\` ببین. برای نسخهٔ \`v1.1.0\` از \`manifest.json\` استفاده کن. برای بررسی اون نسخه، سه PDF و \`SHA256SUMS.txt\` همون نسخه رو جدا بذار و همون دستور رو بزن. باید سه بار \`OK\` ببینی.
+          مشخصات فایل‌ها رو توی \`collection.json\` ببین. برای نسخهٔ \`v1.1.0\` از \`manifest.json\` استفاده کن. برای بررسی اون نسخه، سه PDF و \`SHA256SUMS.txt\` همون نسخه رو جدا بذار و همون دستور رو بزن. باید سه بار \`OK\` ببینی.
           EOF
       - *check_version
       - name: Create the draft
@@ -148,4 +150,4 @@ jobs:
             "llm-engineering-for-humans-book.epub#جلد دوم، برای کتاب‌خوان" \
             "llm-engineering-for-humans-book-images.epub#جلد دوم، با عکس فرمول‌ها" \
             collection.json REPORT.md SHA256SUMS.txt
-          echo "Check all four PDFs and all three EPUBs in the draft. Check the model archive separately before manual publication." >> "$GITHUB_STEP_SUMMARY"
+          echo "Check all four PDFs and all three EPUBs in the draft. Check the links to this version before publication." >> "$GITHUB_STEP_SUMMARY"

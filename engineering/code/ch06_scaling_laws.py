@@ -48,7 +48,7 @@ class Law:
         return self.E + self.A * n**-self.alpha + self.B * d**-self.beta
 
     def optimum(self, flops: float) -> tuple[float, float]:
-        """Best (N, D) for C = 6ND: where both terms fall equally fast."""
+        """At fixed C = 6ND, the two slopes sum to zero at the optimum."""
         a, b = self.alpha, self.beta
         g = (a * self.A / (b * self.B)) ** (1 / (a + b))
         n = g * (flops / 6) ** (b / (a + b))

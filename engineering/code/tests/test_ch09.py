@@ -3,6 +3,7 @@ import math
 import pytest
 import torch
 
+import ch09_position_long_context as position
 from ch09_needle import (
     FIRST_QUESTION,
     LENGTHS,
@@ -59,6 +60,17 @@ def test_flexible_model_equals_the_library_model():
     plain.load_state_dict(model.state_dict())
     tokens = torch.randint(0, 2_048, (2, 20))
     torch.testing.assert_close(model(tokens), plain(tokens))
+
+
+def test_context_comparison_keeps_the_same_8192_targets(monkeypatch):
+    def score(model, ids, time):
+        assert torch.equal(ids[1:], torch.arange(1, 8_193))
+        assert (len(ids) - 1) % time == 0
+        return float(time)
+
+    monkeypatch.setattr(position, "val_loss", score)
+    losses = position.compare_contexts([object()], torch.arange(8_540))
+    assert losses == {"256": [256], "512": [512], "1024": [1024]}
 
 
 def test_ntk_is_a_larger_base():

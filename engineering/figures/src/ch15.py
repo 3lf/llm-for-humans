@@ -63,7 +63,7 @@ def rates() -> Fig:
 
 @figure("ch15-memory")
 def memory() -> Fig:
-    """The reader sees that only the 4-bit base leaves room for a real batch."""
+    """Only QLoRA stays below 24 GiB in this estimate for four tickets."""
     data, batch = results.load("ch15_memory"), 4
     rows = [
         ("full tuning, recompute", "همه وزن‌ها"),
@@ -72,8 +72,9 @@ def memory() -> Fig:
     ]
     fig = Fig(900, 480)
     weights = 2 * REF_8B.params / GIB  # the rest of a full tuning state is extra
-    ax = Axes(fig, 24, 60, 780, 330, (0, 130), (0, 3))
-    ax.frame(range(0, 121, 24), (), f"حافظه یک گام با دسته {fa(batch)} (GiB)")
+    ax = Axes(fig, 24, 60, 780, 330, (0, 136), (0, 3))
+    ax.frame(range(0, 121, 24), (), f"تخمین حافظه یک گام با دسته {fa(batch)} (GiB)")
+    limit = ax.px(RTX_4090.memory_gib)
     for index, (key, name) in enumerate(rows):
         base, adapter, one = data[key]
         y, x = 82 + index * 108, ax.px(0)
@@ -87,10 +88,9 @@ def memory() -> Fig:
                 fig.rect(x, y + 26, max(3, width - 3), 46, color, fill, 4, 0)
                 x += width
         total = base + adapter + batch * one
-        x = ax.px(24) if 14 < total < 30 else x  # not on the red line
+        x = max(x, limit)  # keep the label clear of the limit
         fig.text(x + 14, y + 49, fa(total, 1), 24, weight=700, align="left", halo=True)
         fig.text(ax.px(26), y + 4, name, 24, INK, 700, "left", halo=True)
-    limit = ax.px(RTX_4090.memory_gib)
     fig.line(limit, 50, limit, ax.y + ax.h, "red", 2.5, "8 7")
     fig.text(limit, 30, "RTX 4090", 22, "red", 700)
     legend = [("وزن پایه", "main"), ("وضعیت آموزش", "gray")]

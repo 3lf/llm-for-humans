@@ -1,3 +1,5 @@
+import math
+
 import numpy as np
 import pytest
 import torch
@@ -5,6 +7,7 @@ import torch
 from ch24_evaluation_release import (
     Check,
     Trial,
+    _mcnemar_power,
     calibration_error,
     canary_size,
     confusion,
@@ -42,11 +45,33 @@ def test_mcnemar_looks_only_at_disagreement():
     assert mcnemar(old[:15], new[:15]) == (10, 5, pytest.approx(0.30176, abs=1e-4))
 
 
-def test_tickets_needed_gives_80_percent_power():
+def test_tickets_needed_uses_the_normal_approximation():
     n, rng = tickets_needed(disagree=0.1, change=0.02), np.random.default_rng(0)
     fixed, broken, _ = rng.multinomial(n, [0.06, 0.04, 0.9], 4_000).T
     significant = np.abs(fixed - broken) > 1.96 * np.sqrt(fixed + broken)
     assert significant.mean() == pytest.approx(0.8, abs=0.03)
+
+
+def test_power_matches_the_exact_test_for_each_possible_split():
+    tickets, disagree, change = 12, 0.8, 0.5
+    fix = (disagree + change) / (2 * disagree)
+    expected = 0.0
+    for n in range(tickets + 1):
+        weight = math.comb(tickets, n) * disagree**n * (1 - disagree) ** (tickets - n)
+        for k in range(n + 1):
+            new = np.arange(n) < k
+            if mcnemar(~new, new)[2] <= 0.05:
+                expected += weight * math.comb(n, k) * fix**k * (1 - fix) ** (n - k)
+    for delta in (change, -change):
+        assert _mcnemar_power(tickets, disagree, delta)[-1] == pytest.approx(expected)
+
+
+def test_exact_power_first_reaches_80_percent_at_1605_tickets():
+    power = _mcnemar_power(1_605, 0.019, 0.01)
+    estimate = tickets_needed(0.019, 0.01)
+    assert estimate == 1_488
+    assert power[estimate] == pytest.approx(0.76485471)
+    assert power[:-1].max() < 0.8 <= power[-1]
 
 
 def test_rogan_gladen_recovers_the_true_share():

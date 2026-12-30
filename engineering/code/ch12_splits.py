@@ -4,6 +4,7 @@ import random
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import replace
+from statistics import fmean
 
 from llmeng import results
 from llmeng.data import (
@@ -138,11 +139,37 @@ def print_errors(corpora: dict[int, list[Ticket]]) -> None:
         print(f"{name:<20} {spread(runs)}")
 
 
+def compare_labels(trains: dict[int, list[Ticket]], test: list[Ticket]) -> dict:
+    """Use the same test rows for all models, before and after the filter."""
+    seen = {size: {t.text for t in train} for size, train in trains.items()}
+    common = [t for t in test if all(t.text not in texts for texts in seen.values())]
+    return {
+        size: (
+            score(train, test)[0],
+            sum(t.text in seen[size] for t in test) / len(test),
+            score(train, common)[0],
+        )
+        for size, train in trains.items()
+    }
+
+
 def print_label_count(tests: dict[int, list[Ticket]]) -> None:
-    print("\nmore labels: accuracy on 2,000 new tickets")
-    for size in (100, 300, 1_000, 3_000, 30_000):
+    print("\nmore labels: accuracy on 2,000 test tickets")
+    for size in (100, 300, 1_000):
         runs = [score(make_tickets(size, seed), tests[seed])[0] for seed in SEEDS]
         print(f"{size:>7,} labels       {spread(runs)}")
+    sizes = (3_000, 30_000)
+    comparisons = []
+    for seed in SEEDS:
+        trains = {size: make_tickets(size, seed) for size in sizes}
+        comparisons.append(compare_labels(trains, tests[seed]))
+    for size in sizes:
+        scores, seen, unseen = zip(*(run[size] for run in comparisons), strict=True)
+        print(f"{size:>7,} labels       {spread(scores)}")
+        print(
+            f"  seen text: {fmean(seen):.1%}, accuracy on common unseen rows: "
+            f"{fmean(unseen):.1%}"
+        )
 
 
 def print_noise(corpora: dict[int, list[Ticket]], tests: dict[int, list[Ticket]]):

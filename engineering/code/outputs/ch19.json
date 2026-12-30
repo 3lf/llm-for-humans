@@ -21,6 +21,7 @@
  "   8    14.09          0.01       0.13",
  "   6    98.26          0.15       2.20",
  "   4   100.00          2.75      39.23",
+ "plain INT4: 0 of 1,572,864 nonzero",
  "the large value moves: another channel in each token",
  "bits    plain   SmoothQuant   rotation",
  "   8     1.23          0.82       0.01",

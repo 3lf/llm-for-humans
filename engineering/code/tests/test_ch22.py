@@ -4,6 +4,7 @@ from dataclasses import replace
 import pytest
 import torch
 
+import ch22_hardware
 import ch22_local_speed
 from ch20_serving_engine import Policy, good_share, serve
 from ch22_hardware import (
@@ -23,7 +24,7 @@ from ch22_hardware import (
 )
 from ch22_local_speed import fit_line
 from llmeng.cost import max_sequences, step_time, weight_traffic
-from llmeng.serving import make_requests
+from llmeng.serving import Request, make_requests
 from llmeng.specs import GIB, REF_8B
 
 
@@ -109,6 +110,38 @@ def test_copies_of_hot_experts_balance_the_cards():
 
 def test_a_promise_about_delay_costs_throughput():
     assert best_rate(RTX_4090) < night_rate(RTX_4090)
+
+
+def test_both_engines_skip_the_same_warmup(monkeypatch):
+    def run(spec, device, requests, *args):
+        assert len(requests) == 10_500
+
+    monkeypatch.setattr(ch22_hardware, "simulate", run)
+    monkeypatch.setattr(ch22_hardware, "serve", run)
+    expected = make_requests(24, 10_500, seed=1)[500:]
+    for policy in (None, Policy(token_budget=1_024)):
+        assert ch22_hardware.sample_tickets(H100, 24, 1, policy) == expected
+
+
+def test_separate_seeds_and_the_first_quarter(monkeypatch):
+    fast = Request(0, 1, 1, [0.1])
+    late = Request(0, 1, 1, [1.1])
+
+    def sample(device, rate, seed, policy):
+        count = (5_000, 7_500, 2_500)[seed]
+        return [fast] * count + [late] * (10_000 - count)
+
+    monkeypatch.setattr(ch22_hardware, "sample_tickets", sample)
+    shares = ch22_hardware.chunked_shares(H100, 26.8, Policy(token_budget=1_024))
+    assert shares == (1.0, 0.5, 0.75, 0.25)
+
+
+def test_a_rate_must_pass_for_every_seed(monkeypatch):
+    def passes(device, rate, seed):
+        return rate <= (2.7, 2.6, 2.8)[seed]
+
+    monkeypatch.setattr(ch22_hardware, "meets_target", passes)
+    assert best_rate(RTX_4090) == 2.6
 
 
 def test_cutting_prompts_helps_only_when_compute_and_memory_overlap():

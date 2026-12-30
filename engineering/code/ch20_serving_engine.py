@@ -214,6 +214,7 @@ def disaggregate(
         prompts = [Request(r.arrival, r.prompt, 1) for r in mine]
         serve(REF_8B, device, prompts, policy)
         for request, prompt in zip(mine, prompts, strict=True):
+            # Each transfer gets the full link speed. There is no shared queue.
             move = request.prompt * kv_bytes_per_token(REF_8B) / link
             request.token_times = [prompt.token_times[0] + move]
             arrivals.append(request)

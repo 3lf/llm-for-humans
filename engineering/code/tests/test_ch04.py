@@ -7,8 +7,15 @@ from ch04_roofline import (
     longest_compute_bound_context,
     measure_matmul,
 )
-from llmeng.cost import H100, Device
-from llmeng.specs import REF_8B
+from llmeng.cost import (
+    H100,
+    RTX_4090,
+    Device,
+    kv_bytes_per_token,
+    max_sequences,
+    weight_bytes,
+)
+from llmeng.specs import GIB, REF_8B
 
 
 def test_one_user_does_about_one_flop_per_byte():
@@ -27,6 +34,16 @@ def test_threshold_context_is_exact():
     longest = longest_compute_bound_context(REF_8B, H100)
     assert intensity_limit(REF_8B, longest) > H100.ridge
     assert intensity_limit(REF_8B, longest + 1) <= H100.ridge
+
+
+def test_the_512_token_curve_crosses_the_ridge_beyond_the_4090_memory_limit():
+    assert decode_intensity(REF_8B, 574, 512) < RTX_4090.ridge
+    assert decode_intensity(REF_8B, 575, 512) > RTX_4090.ridge
+    required = weight_bytes(REF_8B) + 575 * 512 * kv_bytes_per_token(REF_8B)
+    assert required / GIB == pytest.approx(50.9, abs=0.05)
+    batch = max_sequences(REF_8B, RTX_4090, context=512, reserve_gib=2)
+    assert batch == 112
+    assert round(decode_intensity(REF_8B, batch, 512)) == 76
 
 
 def test_ridge_is_flops_over_bandwidth():

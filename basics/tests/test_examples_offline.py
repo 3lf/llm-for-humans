@@ -82,16 +82,20 @@ class OfflineExamples(unittest.TestCase):
     def test_sale_prompt_requires_the_exception_and_keeps_the_current_version(self):
         code, shown = find_python_with_output("def make_prompt(question, details, guide):")
         ns, lines = run(code)
-        self.assertEqual(lines, [*shown, ns["details"], ns["question"]])
+        self.assertEqual(lines, shown)
         self.assertNotIn(ns["guide"]["ارسال"], lines)
-        self.assertIn("۲ روز", lines[2])
+        self.assertEqual(lines[1:4], ["راهنمای فروشگاه", ns["guide"]["کفش"], ns["guide"]["حراج"]])
+        self.assertIn("۲ روز", lines[3])
+        self.assertEqual(lines[4:], ["مشخصات سفارش به گفته مشتری", ns["details"], "سوال مشتری", ns["question"]])
+        self.assertIn("سه روز", ns["details"])
         self.assertEqual(run(find_python_block('del guide["حراج"]'), ns)[1], ["None"])
         _, updated = run(find_python_block('guide["حراج"] = "نسخه ۲'), ns)
-        self.assertIn("۵ روز", updated[2])
-        self.assertNotIn("۲ روز", updated[2])
+        self.assertIn("۵ روز", updated[3])
+        self.assertNotIn("۲ روز", updated[3])
+        self.assertEqual(updated[4:], lines[4:])
         ns["tags"].reverse()
         prompt = ns["make_prompt"](ns["question"], ns["details"], ns["guide"])
-        self.assertEqual(prompt.splitlines(), [shown[0], updated[2], shown[1], ns["details"], ns["question"]])
+        self.assertEqual(prompt.splitlines(), [*shown[:2], updated[3], shown[2], *shown[4:]])
 
     def test_sale_exercise_restores_the_original_question_before_the_swap(self):
         code = find_python_block("def make_prompt(question, details, guide):")
@@ -195,12 +199,16 @@ class ExamplesWithAFakeModel(unittest.TestCase):
         self.assertEqual(run(code.replace('150, "USD"', '150, "JPY"'))[1], ["نرخ نداریم."])
 
     def test_checked_total_counts_persian_digits_and_rejects_unreadable_prices(self):
-        ns, lines = run(find_python_block("def checked_total("))
+        code = find_python_block("def checked_total(")
+        ns, lines = run(code)
         self.assertEqual(lines, ["150"])
         self.assertEqual(ns["checked_total"](["۰", "٣٠", 120]), 150)
         for value in ("سی", "", None, True, -1, 3.5):
             with self.subTest(value=value), self.assertRaisesRegex(ValueError, "ردیف 2"):
                 ns["checked_total"]([120, value])
+        for change in ("continue", 'raise ValueError("ردیف 1")'):
+            with self.subTest(change=change), self.assertRaises(AssertionError):
+                run(code.replace('raise ValueError(f"قیمت ردیف {row} رو چک کن")', change))
 
     def test_recipe_pages_match_the_question_and_printed_result(self):
         code, expected = find_python_with_output("def find_pages(")

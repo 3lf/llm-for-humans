@@ -16,10 +16,13 @@ from ch15_memory import (
     block_values,
     held_bytes,
     nf4_base_bytes,
+    print_budget,
     print_check,
+    step_peak_bytes,
 )
 from ch15_merge import grid_step, lost_share, to_grid
 from ch15_rank import energy
+from llmeng import results
 from llmeng.model import GPT, count_params
 from llmeng.specs import GIB, NOKHODI, REF_8B
 from llmeng.tasks import END, IGNORE, encode_chat, sft, trainable
@@ -69,6 +72,16 @@ def test_only_the_new_rows_of_the_table_move():
     assert moved.tolist() == [END]
 
 
+@pytest.mark.parametrize("dtype", [torch.float32, torch.float16, torch.bfloat16])
+def test_new_token_mask_keeps_the_gradient_type(dtype):
+    model = GPT(TINY).to(dtype)
+    train_new_tokens(model, [1, 3])
+    table = model.embed.weight
+    grad = torch.autograd.grad(table.sum(), table)[0]
+    assert grad.dtype == dtype
+    assert grad.any(dim=1).nonzero().flatten().tolist() == [1, 3]
+
+
 def test_broken_masks():
     example = encode_chat("سلام", " مالی\n")
     assert END not in end_is_padding(example)[1]
@@ -104,6 +117,22 @@ def test_numbers_of_the_8b_budget():
     assert adapter_params(REF_8B, 16, ALL_LINEAR) == 41_943_040
     assert nf4_base_bytes(REF_8B) / GIB == pytest.approx(5.31, abs=0.01)
     assert block_values(REF_8B) == 90_112
+
+
+def test_sft_keeps_logits_during_the_loss_and_block_rebuild():
+    for tokens, positions in [(1_200, 1_200), (4_096, 200)]:
+        table = 4 * positions * REF_8B.vocab
+        edges = 2 * tokens * REF_8B.layers * REF_8B.d_model
+        block = 2 * tokens * block_values(REF_8B)
+        peak = step_peak_bytes(REF_8B, tokens, positions, True)
+        assert peak == edges + max(4 * table, block + table)
+        assert step_peak_bytes(REF_8B, tokens, positions, True, False) == peak - table
+
+
+def test_estimates_match_the_recorded_budget(capsys):
+    record = results.read("ch15_memory")["ch15_memory"]
+    assert print_budget() == record["data"]
+    assert capsys.readouterr().out.strip() in "\n".join(record["text"])
 
 
 def test_a_merge_into_4bit_weights_loses_small_updates_and_keeps_large_ones():

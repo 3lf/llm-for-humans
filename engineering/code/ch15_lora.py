@@ -79,7 +79,7 @@ def add_lora(model: GPT, rank: int, names: Iterable[str], alpha: float = 16) -> 
 def train_new_tokens(model: GPT, ids: list[int]) -> None:
     """Let a few rows of the frozen embedding table learn, and no other row."""
     table = model.embed.weight.requires_grad_(True)
-    keep = torch.zeros(len(table), 1, device=table.device)
+    keep = table.new_zeros((len(table), 1))
     keep[ids] = 1
     table.register_hook(lambda gradient: gradient * keep)
 

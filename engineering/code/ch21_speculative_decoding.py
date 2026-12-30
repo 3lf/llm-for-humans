@@ -72,12 +72,15 @@ class MarkovChain:
 
     def __init__(self, table: Tensor):
         self.table = table
+        self.length = 0
 
     def read(self, tokens: list[int]) -> Tensor:
-        return self.table[tokens[-16:]]  # a round never needs more than 16
+        rows = self.table[tokens[self.length :]]
+        self.length = len(tokens)
+        return rows
 
     def forget(self, length: int) -> None:
-        pass
+        self.length = min(self.length, length)
 
 
 # region cached
@@ -169,6 +172,8 @@ class Run:
 def speculate(target, draft, prompt, new, k, rng, verify=verify) -> Run:
     """Generate at least `new` tokens in rounds: guess, read once, keep a prefix."""
     run = Run(list(prompt))
+    for reader in (target, draft):
+        reader.forget(0)
     while len(run.tokens) < len(prompt) + new:
         guesses, qs = draft.propose(run.tokens, k)
         ps = target.read(run.tokens + guesses)[-len(guesses) - 1 :]

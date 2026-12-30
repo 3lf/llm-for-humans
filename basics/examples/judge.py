@@ -40,9 +40,9 @@ def llm_judge(judge, question, reference, model_output):
 if __name__ == "__main__":
     judge = ChatOpenAI(model="gpt-6-astra").with_structured_output(JudgeScore)
     question = "«بنی‌آدم اعضای یکدیگرند» از کیه؟"
-    reference = "این بیت از گلستان سعدیه."
+    reference = "این مصراع از گلستان سعدیه."
     answers = {
-        "الف": "چه سوال زیبایی! این بیت از حافظ شیرازیه و از همدلی آدم‌ها می‌گه.",
+        "الف": "چه سوال زیبایی! این مصراع از حافظ شیرازیه و از همدلی آدم‌ها می‌گه.",
         "ب": "سعدی.",
     }
 
