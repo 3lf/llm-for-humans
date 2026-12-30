@@ -10,7 +10,7 @@ import { unified } from 'unified';
 import remarkParse from 'remark-parse';
 import remarkGfm from 'remark-gfm';
 import { visit } from 'unist-util-visit';
-import { imageAttributes, webRanges } from './github-page.mjs';
+import { contentsEnd, imageAttributes, webRanges } from './github-page.mjs';
 import { books, cleanTitle, readBook } from './parts.mjs';
 
 const here = import.meta.dirname;
@@ -34,7 +34,11 @@ function originalSections(pages) {
       const { line, endLine } = range(node);
       if (excluded.some(r => r.line <= line && line <= r.endLine)) continue;
       if (node.type === 'heading') {
-        if (page === pages[0] && section && node.depth === 1) break;
+        if (page === pages[0] && section && node.depth === 1) {
+          const end = contentsEnd(page.source, node.position.start.offset);
+          omitted.push({ file, line: range(nodes[i + 1]).line, endLine: page.source.slice(0, end).split('\n').length });
+          break;
+        }
         section = { file, ...range(node),
           depth: node.depth, title: title(node), originals: new Map(), blocks: [] };
         sections.push(section);

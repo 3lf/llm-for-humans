@@ -31,7 +31,12 @@ export function combinedTerms(files) {
       if (!body) return;
       const link = body.children.find(node => node.type === 'link' && toString(node).trim() === 'توضیح و مثال');
       if (!link) return;
-      const [term, ...aliases] = toString(head).split(/<br\s*\/?\s*>/iu).map(text => text.trim()).filter(Boolean);
+      const labels = [[]];
+      for (const node of head.children) {
+        if (node.type === 'html' && /^<br\s*\/?\s*>$/iu.test(node.value)) labels.push([]);
+        else labels.at(-1).push(node);
+      }
+      const [term, ...aliases] = labels.map(nodes => toString(nodes, { includeHtml: false }).trim()).filter(Boolean);
       const definition = toString(body.children.slice(0, body.children.indexOf(link)), { includeHtml: false }).trim();
       const target = link.url.startsWith('#') ? file + link.url : posix.join(posix.dirname(file), link.url);
       terms.push({ term, aliases, definition, explanation: target, example: target });
@@ -40,10 +45,13 @@ export function combinedTerms(files) {
   return terms;
 }
 
-// The book numbers exercises by chapter. A chapter can omit its exercise.
 function studyMarkdown(markdown) {
-  return markdown.replace(/\[تمرین [۰-۹]+\]\((basics\/part-\d+\.md#b(\d+)-try)\)/gu,
-    (_, href, n) => `[تمرین ${Number(n).toLocaleString('fa')}](${href})`);
+  return markdown
+    // Press escapes the direction tags around names in rows with two links.
+    .replace(/^\| &lt;span dir="ltr"&gt;([^|\n]+?)&lt;\/span&gt;<br>/gmu, '| $1<br>')
+    // The book numbers exercises by chapter. A chapter can omit its exercise.
+    .replace(/\[تمرین [۰-۹]+\]\((basics\/part-\d+\.md#b(\d+)-try)\)/gu,
+      (_, href, n) => `[تمرین ${Number(n).toLocaleString('fa')}](${href})`);
 }
 
 function verify(report, context) {

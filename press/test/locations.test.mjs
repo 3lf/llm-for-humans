@@ -41,6 +41,30 @@ test('the PDF map retains real source lines and reports uncertain ranges', t => 
   assert.throws(find, /Unverified chapter/);
 });
 
+test('the source map omits the web contents between the introduction and the first chapter', t => {
+  const dir = fixture(t), file = join(dir, 'README.md'), part = join(dir, 'part-01.md');
+  const lines = ['# مقدمه', '', 'متن', '', '# فهرست مطالب ✨', '', 'راهنما', '', '<table>',
+    '<tr><td>فصل اول</td></tr>', '</table>', '', '<!-- web-only:start -->', 'پایان', '<!-- web-only:end -->'];
+  writeFileSync(file, lines.join('\n'));
+  writeFileSync(part, '# فصل اول');
+  const blocks = [1, 5].map((line, i) => ({
+    kind: 'heading', id: 'id' + i, line, boxes: [{ page: i + 1, width: 2, height: 3 }],
+  }));
+  const locations = blocks.map(({ line }, i) => ({ line, page: i + 1, printedPage: String(i + 1) }));
+  const index = matchPages([readPage(file), readPage(part)], '# مقدمه\n\nمتن\n\n# فصل اول', blocks, locations,
+    blocks.map(({ id }) => ({ sourceId: id })));
+  const source = index.chapters[0].file;
+  assert.deepEqual(index.source(source, 3).pages, [1]);
+  for (const line of [7, 9, 10, 11]) {
+    assert.deepEqual(index.source(source, line), {
+      file: source, line: 7, endLine: 11, precision: 'omitted', pages: [], message: 'در PDF نیست',
+    });
+  }
+  assert.equal(index.source(source, 14).line, 13);
+  assert.equal(index.source(source, 16), undefined);
+  assert.deepEqual(index.source(index.chapters[1].file, 1).pages, [2]);
+});
+
 test('a chapter marker links to the printed label and identifies the exact PDF', async t => {
   const dir = fixture(t), raw = join(dir, 'raw.epub'), out = join(dir, 'book.epub'), configFile = join(dir, 'config.mjs');
   writeFileSync(join(dir, 'book.md'), '# مقدمه\n\nسلام');

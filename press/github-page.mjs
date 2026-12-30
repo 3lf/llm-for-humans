@@ -117,12 +117,21 @@ function toPress(page) {
 
 export const contentsRows = /<td\b[^>]*>\s*<b><a href="((?:part-\d+\.md)?#[^"]+)">([^<]+)<\/a><\/b>(?:<br><sub>([^<]+)<\/sub>)?/gu;
 
+// The first chapter follows the contents only after the build joins the pages.
+export function contentsEnd(book, list) {
+  const next = book.indexOf('\n# ', list + 3);
+  const close = '\n</table>';
+  const last = book.lastIndexOf(close, next < 0 ? book.length : next);
+  if (last < list) throw new Error('The contents table is missing.');
+  return last + close.length;
+}
+
 /** The PDF uses the chapter questions from the web, but it makes its own list of page numbers. */
 export function onePage(page, { first, contents }, questions = []) {
   const book = page.replace(/\n<\/div>\s*$/u, '\n');
   const start = book.indexOf(`\n# ${first}`), list = book.indexOf(`\n# ${contents}`);
   if (start < 0 || list < start) throw new Error('The introduction or the contents heading is missing.');
-  const next = book.indexOf('\n# ', list + 3), end = book.lastIndexOf('\n</table>', next) + '\n</table>'.length;
+  const end = contentsEnd(book, list);
   for (const [, , title, words] of book.slice(list, end).matchAll(contentsRows)) {
     if (!words?.trim()) throw new Error(`Missing question in the contents for ${title}`);
     questions.push(words);

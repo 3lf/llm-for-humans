@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import test from 'node:test';
-import { portable, volumeFiles } from '../content.mjs';
+import { combinedTerms, portable, volumeFiles } from '../content.mjs';
 import { epubVariants, volumes } from '../volumes.mjs';
 
 test('the study index resolves both links in all glossary rows and keeps chapter numbers', () => {
@@ -15,6 +15,19 @@ test('the study index resolves both links in all glossary rows and keeps chapter
   }
   assert.ok(result.includes('[تمرین ۲۸](basics/part-09.md#b28-try)'));
   assert.ok(!result.includes('[تمرین ۲۷]'));
+  assert.ok(result.includes('| بنچمارک<br>Benchmark |'));
+  assert.ok(result.includes('| CUDA, ROCm, Metal<br>ابزارهای کار با GPU |'));
+  assert.ok(result.includes('| Baseline, advantage<br>خط مبنا و مزیت |'));
+  assert.ok(!/^\| (?:&lt;|<)span /mu.test(result));
+});
+
+test('a glossary entry with one link keeps its name, alias and both destinations', () => {
+  const terms = combinedTerms(['engineering/part-08.md']);
+  const entry = terms.find(row => row.term === 'CUDA, ROCm, Metal');
+  assert.ok(entry);
+  assert.deepEqual(entry.aliases, ['ابزارهای کار با GPU']);
+  assert.equal(entry.explanation, 'engineering/part-06.md#برای-این-دستگاه-سراغ-کدوم-ابزار-برم');
+  assert.equal(entry.example, entry.explanation);
 });
 
 test('chapter references use portable paths and each book declares its own formats', () => {
