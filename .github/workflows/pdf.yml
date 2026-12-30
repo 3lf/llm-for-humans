@@ -102,7 +102,8 @@ jobs:
       - name: Add the chapter pages from each PDF to its EPUBs
         working-directory: press
         run: |
-          export SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
+          SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
+          export SOURCE_DATE_EPOCH
           node epub.mjs --pages
 
       - name: Check the books against the source commit
