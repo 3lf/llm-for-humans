@@ -1,0 +1,79 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  text:
+    name: Text, formulas and links
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: press/package-lock.json
+      - run: npm ci --ignore-scripts --prefix press
+      - name: Patterns that GitHub shows wrong
+        run: npm run lint --prefix press
+      - name: Code blocks, recorded outputs, links and style
+        run: python3 engineering/tools/check_book.py
+      - name: The list of facts that get old fits the text
+        run: python3 engineering/tools/facts.py
+
+  basics:
+    name: Examples and tables of volume 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Run the examples without API keys
+        run: uv run --locked --directory basics/tests python -m unittest -v
+
+  engineering:
+    name: Code of volume 2
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: ./.github/actions/book-python
+      - name: Ruff
+        working-directory: engineering/code
+        run: |
+          folders=(. ../figures ../tools ../../basics ../../images ../../press)
+          uv run ruff check --output-format github "${folders[@]}"
+          uv run ruff format --check "${folders[@]}"
+      - name: Pytest
+        working-directory: engineering/code
+        run: uv run pytest -q
+
+  workflows:
+    name: Workflow files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uvx --from actionlint-py==1.7.12.25 actionlint -color

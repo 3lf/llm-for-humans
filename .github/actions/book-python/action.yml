@@ -1,0 +1,16 @@
+name: Python for the books
+description: Install the locked packages of engineering/code, with the CPU build of PyTorch
+# On Linux, the normal lock also brings 3 GB of CUDA. No check needs a graphics card.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      working-directory: engineering/code
+      run: |
+        set -euo pipefail
+        export_lock() { uv export --quiet --locked --no-hashes --no-annotate --no-header --no-emit-project "$@"; }
+        export_lock | grep -oE '^torch==[^ ;]+' > "$RUNNER_TEMP/torch.txt"
+        export_lock --group figures --prune torch > "$RUNNER_TEMP/packages.txt"
+        uv venv --python 3.13
+        uv pip install --torch-backend cpu -r "$RUNNER_TEMP/packages.txt" -r "$RUNNER_TEMP/torch.txt"
+        echo UV_NO_SYNC=1 >> "$GITHUB_ENV"

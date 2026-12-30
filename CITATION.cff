@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use these books or their code, please cite them as below."
+title: "LLM به زبان آدمیزاد (LLMs in Plain Persian)"
+abstract: "Two free, open books in Persian (Farsi) about large language models. Volume 1 is practical: prompting, APIs, agents and RAG. Volume 2 is technical: Transformers, training, fine-tuning and serving, with PyTorch code."
+type: software
+authors:
+  - family-names: Najafi
+    given-names: Ali
+version: 2.0.0
+date-released: 2026-12-27
+url: "https://github.com/3lf/llm-for-humans"
+repository-code: "https://github.com/3lf/llm-for-humans"
+license:
+  - CC-BY-SA-4.0
+  - MIT
+keywords:
+  - large language models
+  - Persian
+  - prompt engineering
+  - fine-tuning
+preferred-citation:
+  type: book
+  title: "LLM به زبان آدمیزاد (LLMs in Plain Persian), volumes 1 and 2"
+  authors:
+    - family-names: Najafi
+      given-names: Ali
+  year: 2026
+  languages:
+    - fa
+  url: "https://github.com/3lf/llm-for-humans"

@@ -1,0 +1,17 @@
+name: سوال
+description: یه جای کتاب برات روشن نیست
+labels: [question]
+body:
+  - type: input
+    id: place
+    attributes:
+      label: کجای کتاب؟
+      description: جلد، شماره فصل و اسم بخش
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: کجاش برات روشن نبود؟
+    validations:
+      required: true

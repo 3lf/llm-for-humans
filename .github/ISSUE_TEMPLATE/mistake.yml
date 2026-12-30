@@ -1,0 +1,33 @@
+name: اشتباه توی کتاب
+description: عدد غلط، جمله گیج‌کننده، لینک خراب یا کدی که اجرا نمی‌شه
+labels: [bug]
+body:
+  - type: dropdown
+    id: volume
+    attributes:
+      label: کدوم جلد؟
+      options:
+        - جلد اول، کاربردی
+        - جلد دوم، تخصصی
+        - کد جلد دوم
+        - فایل PDF
+    validations:
+      required: true
+  - type: input
+    id: place
+    attributes:
+      label: کجای کتاب؟
+      description: شماره فصل و اسم بخش، یا شماره صفحه PDF
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: چی غلطه؟
+      description: خود جمله یا عدد رو کپی کن و بنویس چرا غلطه. برای کد، پیام خطا رو هم بذار.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: منبع، اگه داری
