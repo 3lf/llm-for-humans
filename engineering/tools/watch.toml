@@ -1,0 +1,82 @@
+# What gets old in both volumes, and how a machine or a person looks at it.
+# The web table in chapter 22 of volume 1 gives the prices and context limits for the chat models.
+# `python3 engineering/tools/facts.py` checks that this file still fits the text. `--month` asks the web.
+
+[models]  # Names in the web table of volume 1 and their IDs in the LiteLLM list
+"GPT-6 Astra" = "gpt-6-astra"
+"GPT-6 Luna" = "gpt-6-luna"
+"Claude Opus 5.5" = "claude-opus-5-5"
+"Gemini 3.8 Flash" = "gemini/gemini-3.8-flash"
+
+[code]  # Other models in volume 1 and its example files
+others = ["text-embedding-3-small", "qwen3.5:4b"]
+retired = [  # pages where a provider says which model ends
+  "https://developers.openai.com/api/docs/deprecations",
+  "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+  "https://ai.google.dev/gemini-api/docs/deprecations",
+]
+
+[packages]  # the newest major version that the code of volume 1 ran with
+openai = 3
+anthropic = 2
+google-genai = 3
+langchain = 1
+langchain-openai = 1
+langchain-core = 1
+langchain-chroma = 1
+langchain-text-splitters = 1
+langgraph = 1
+pydantic = 2
+requests = 2
+tiktoken = 0
+
+# Sentences outside the tables. Every text must stand exactly one time in its page.
+# `until`: the sentence is wrong after this day.
+# `months = 3`: a person reads the source in March, June, September and December. 2 and 6 work the same way.
+[[watch]]
+page = "basics"
+text = "نرخ‌های ردیف آخر از ۱ ژانویه ۲۰۲۷ حساب می‌شن"
+months = 3
+source = "https://aistudio.google.com/docs/pricing#gemini-3.8-flash"
+
+[[watch]]
+page = "basics"
+text = 'این مدل اجازه می‌ده با <code dir="ltr">reasoning_effort="none"</code> حالت استدلالش رو برای این درخواست خاموش کنیم.'
+months = 3
+source = "https://developers.openai.com/api/docs/models/gpt-6-luna"
+
+[[watch]]
+page = "basics"
+text = "Ollama بعضی از درخواست‌ها رو با فرمت OpenAI هم قبول می‌کنه"
+months = 6
+source = "https://docs.ollama.com/api/openai-compatibility"
+
+[[watch]]
+page = "engineering"
+text = "اجازه نمی‌ده با خروجی مدل‌هاش مدلی بسازی"
+months = 6
+source = "https://openai.com/policies/services-agreement/"
+
+[[watch]]
+page = "engineering"
+text = "گزینه `kv_cache_dtype` با مقدار `fp8` داره"
+months = 6
+source = "https://docs.vllm.ai/en/latest/features/quantization/quantized_kvcache/"
+
+[[watch]]
+page = "engineering"
+text = "توی vLLM برای هرکدوم یه `cache_salt` جدا بذار"
+months = 6
+source = "https://docs.vllm.ai/en/stable/design/prefix_caching/"
+
+[[watch]]
+page = "engineering"
+text = "vllm serve MODEL --max-model-len"
+months = 6
+source = "https://docs.vllm.ai/en/stable/configuration/engine_args/"
+
+[[watch]]
+page = "engineering"
+text = "`client_queue_time` رو هم به فهرست"
+months = 6
+source = "https://docs.vllm.ai/en/stable/cli/bench/serve/"
