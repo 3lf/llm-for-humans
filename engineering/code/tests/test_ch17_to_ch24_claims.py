@@ -1,6 +1,11 @@
+import inspect
+import shlex
+from pathlib import Path
+
 import numpy as np
 import torch
 
+import ch20_serving_engine as engine
 from ch16_policy import encode_answers, encode_prompts, token_logp
 from ch17_grpo import grpo_step
 from ch19_formats import FP4_LEVELS, RoundedKVCache, mxfp4
@@ -12,10 +17,26 @@ from ch20_serving_engine import Policy, serve
 from ch21_speculative_decoding import CachedModel, ModelDraft, speculate
 from ch23_benchmarking import Engine, capped_loop, closed_loop, percentile_interval
 from ch24_evaluation_release import change_of, macro_f1_of
+from llmeng.book import FENCE
 from llmeng.cost import H100
 from llmeng.model import GPT
 from llmeng.serving import Request, make_requests
 from llmeng.specs import NOKHODI, REF_8B
+
+
+def run_example(marker: str) -> dict:
+    part = Path(__file__).resolve().parents[2] / "part-06.md"
+    commands = [
+        body
+        for _, _, language, body in FENCE.findall(part.read_text(encoding="utf-8"))
+        if language == "bash" and marker in body
+    ]
+    assert len(commands) == 1
+    *prefix, code = shlex.split(commands[0])
+    assert prefix == ["uv", "run", "python", "-c"]
+    scope = {}
+    exec(code, scope)
+    return scope
 
 
 # ch17
@@ -98,6 +119,24 @@ def test_a_cached_prefix_shortens_the_first_token():
     assert times[1] < 0.3 * times[0]
 
 
+def test_prompt_priority_delays_the_next_token_across_many_steps(monkeypatch, capsys):
+    marker = "import ch20_serving_engine"
+    run_example(marker)
+    assert capsys.readouterr().out.splitlines()[0] == "19.5 19.5"
+
+    source = inspect.getsource(engine.plan_step)
+    assert source.count("job.missing > 1") == 1
+    scope = vars(engine).copy()
+    exec(source.replace("job.missing > 1", "job.missing == 1"), scope)
+    monkeypatch.setattr(engine, "plan_step", scope["plan_step"])
+    result = run_example(marker)
+    window, header, full = capsys.readouterr().out.splitlines()
+    assert window == "19.7 565.4"
+    assert header == engine.HEAD
+    assert full.split() == ["23", "338", "12.7", "294", "1744"]
+    assert list(result["gaps"]([19, 20, 21, 30])) == [1000]
+
+
 # ch21
 def test_every_right_guess_gives_one_free_token():
     torch.manual_seed(0)
@@ -129,6 +168,15 @@ def test_greedy_speculation_with_many_rejections_changes_no_token():
     run = speculate(CachedModel(main, 0, 64), draft, prompt[0].tolist(), 24, 3, rng)
     assert run.accepted < run.tested
     assert run.tokens[: len(plain)] == plain
+
+
+# ch22
+def test_cost_per_thousand_replies_that_meet_both_limits(capsys):
+    result = run_example("from ch22_hardware import")
+    assert capsys.readouterr().out.splitlines() == ["9527 10000", "7.01 7.36"]
+    sample = result["sample"]
+    assert sample == result["requests"][500:]
+    assert result["count"] / len(sample) == engine.good_share(sample)
 
 
 # ch23

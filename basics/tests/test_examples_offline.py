@@ -135,7 +135,7 @@ class OfflineExamples(unittest.TestCase):
 
     def test_order_checks_reject_partial_fixes(self):
         original = run(find_python_block("def last_orders("))[0]["last_orders"]
-        checks = find_python_block("assert last_orders(orders.copy()")
+        checks = find_python_block("assert last_orders(")
 
         def zero_only(orders, count):
             return [] if count == 0 else original(orders, count)
@@ -143,10 +143,21 @@ class OfflineExamples(unittest.TestCase):
         def oldest(orders, count):
             return sorted(orders, key=lambda order: order["date"])[:count]
 
+        def first(orders, count):
+            return orders[:count]
+
+        def last(orders, count):
+            return orders[-count:] if count else []
+
         def fixed(orders, count):
             return sorted(orders, key=lambda order: order["date"])[-count:] if count else []
 
-        for candidate in (original, zero_only, oldest):
+        def sort_on_zero(orders, count):
+            if not count:
+                orders.sort(key=lambda order: order["date"])
+            return fixed(orders, count)
+
+        for candidate in (original, zero_only, oldest, first, last, sort_on_zero):
             with self.subTest(candidate=candidate), self.assertRaises(AssertionError):
                 run(checks, {"last_orders": candidate})
         run(checks, {"last_orders": fixed})
