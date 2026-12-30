@@ -36,7 +36,7 @@ test('both EPUBs use every original chapter and appendix, without print inputs',
     // Check the actual XHTML in each chapter, including the examples with Persian text.
     execFileSync('python3', ['-I', '-c', `
 import sys, zipfile, re
-from xml.etree.ElementTree import fromstring
+from xml.etree.ElementTree import fromstring, tostring
 def sections(path):
     with zipfile.ZipFile(path) as archive:
         return [fromstring(archive.read(f)) for f in archive.namelist() if f.startswith('EPUB/chapter-')]
@@ -54,6 +54,13 @@ if sys.argv[4] == 'basics':
     assert sum(s.startswith('{') and d == 'ltr' for s, d in result) >= 3
 else:
     assert any(s.startswith('bytes  tokens') and d == 'ltr' for s, d in result)
+    # The exercise has ten numbered columns and one label. Only its table must change.
+    def tables(chapters):
+        return [table for x in chapters for table in x.findall('.//{*}table')]
+    reader = tables(after)
+    wide, = [t for t in reader if len(t.findall('{*}thead/{*}tr/{*}th')) == 11]
+    assert wide.attrib.pop('style') == 'overflow-wrap: normal'
+    assert list(map(tostring, reader)) == list(map(tostring, tables(before)))
 `, input, output, String(final.links), book]);
   }
 });
