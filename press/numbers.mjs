@@ -1,4 +1,4 @@
-// Checks the facts that stand in more than one file: pages, sizes, chapters, names of parts and the links to the PDFs.
+// Checks the facts that stand in more than one file: pages, sizes, chapters, names of parts and download links.
 // The first place is BOOKS in images/front/source/design.html, and PARTS in images/ui/build.py for the names of the parts.
 // With finished PDFs in dist it also compares the facts with the PDFs. Usage: node numbers.mjs
 import { createHash } from 'node:crypto';
@@ -8,21 +8,22 @@ import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sourceFiles } from './parts.mjs';
 import { volumes } from './volumes.mjs';
+import { checkMenu, latest } from './downloads.mjs';
 
 const root = resolve(fileURLToPath(import.meta.url), '../..'), read = (file) => readFileSync(join(root, file), 'utf8');
 const persian = (n) => String(n).replace(/\d/gu, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
 const { PDFDocument } = createRequire(fileURLToPath(import.meta.resolve('readme-press')))('pdf-lib');
 const design = read('images/front/source/design.html'), names = read('images/ui/build.py'), front = read('README.md');
 const FILES = { basics: 'llm-for-humans-book', engineering: 'llm-engineering-for-humans-book' };
-const RELEASE = 'https://github.com/3lf/llm-for-humans/releases/latest/download/';
 let errors = 0;
 const need = (ok, message) => { if (!ok) { console.log(`error: ${message}`); errors += 1; } };
 
 function checkDownload(file, text) {
-  for (const [url] of text.matchAll(/https:\/\/github\.com\/3lf\/[^"]*\.pdf/gu)) need(url.startsWith(RELEASE), `${file}: ${url} must start with ${RELEASE}`);
+  for (const [url] of text.matchAll(/https:\/\/github\.com\/3lf\/[^" )]+\.(?:pdf|epub)/gu)) {
+    need(front.includes(latest) && url.startsWith(latest), `${file}: unexpected download ${url}`);
+  }
 }
 checkDownload('README.md', front);
-const statuses = [...front.matchAll(/<details\b[^>]*>\s*<summary>(.*?)<\/summary>/gsu)];
 const books = [...design.matchAll(/chapters: '([^']*)', pages: '([^']*)', size: '([^']*)'/gu)];
 for (const [i, [book, pdf]] of Object.entries(FILES).entries()) {
   const [, chapters, pages, size] = books[i];
@@ -44,28 +45,21 @@ for (const [i, [book, pdf]] of Object.entries(FILES).entries()) {
   for (const [file, text, mark] of [['README.md', front, `${card}-overview.webp`], [index, page, `home-${i + 1}.webp`]]) {
     for (const line of lines(text, mark)) need(line.includes(facts), `${file}: the alt text of ${mark} must have «${facts}»`);
   }
-  // Before release, each download button opens the status of its own volume.
-  const link = `href="${RELEASE}${pdf}.pdf"`, target = `pdf-${i + 1}`;
-  const volume = `جلد ${i === 0 ? 'اول' : 'دوم'}`, id = `id="${target}"`;
-  need(!front.includes(`id="user-content-${target}"`), `GitHub adds a prefix to IDs. Use only ${target}.`);
+  const target = checkMenu(front, page, i + 1, pdf);
+  const volume = `جلد ${i === 0 ? 'اول' : 'دوم'}`;
   for (const line of lines(front, `${card}-download.webp`)) {
-    const preview = line.includes(`href="#${target}"`);
-    if (preview) {
-      const found = statuses.some(([, title]) => title.includes(`<a ${id}></a>`) && title.includes(volume));
-      need(found && front.split(id).length === 2, `Use #${target} once in the summary for ${volume}.`);
-    }
-    const alt = preview ? `دانلود PDF ${volume}، بعد از انتشار` : `دانلود PDF، ${size}`;
-    need(preview || line.includes(link), `${card}-download.webp must link to #${target} or ${pdf}.pdf`);
-    need(line.includes(`alt="${alt}"`), `${card}-download.webp must have the alt text «${alt}»`);
+    need(line.includes(`href="#pdf-${i + 1}"`), `${card}-download.webp must open the download menu for ${volume}.`);
+    need(line.includes(`alt="دانلود کتاب، ${volume}، PDF و EPUB"`), `${card}-download.webp needs an alternative for ${volume}.`);
   }
-  const buttons = lines(page, link).filter((line) => line.includes('<img '));
-  need(buttons.length, `${index}: no image link to ${pdf}.pdf`);
-  for (const line of buttons) need(line.includes(`alt="دانلود PDF، ${size}"`), `${index}: the alt text of the PDF button must have «${size}»`);
+  for (const line of lines(page, `home-${i + 1}-pdf.webp`)) {
+    need(line.includes(`href="${target}"`), `${index}: the PDF button must open ${target}`);
+    need(line.includes(`alt="دانلود PDF، ${size}"`), `${index}: the PDF button must show «${size}»`);
+  }
   for (const [kind, name] of [['screen', pdf], ['print', `${pdf}-print`]]) {
     const file = join(root, 'press/dist', kind === 'print' ? `${book}-print` : book, `${name}.pdf`);
     if (!existsSync(file)) { console.log(`info: no ${name}.pdf in dist, its numbers are not checked`); continue; }
     const real = `${persian(Math.round(statSync(file).size / 1e6))} مگابایت`;
-    if (kind === 'print') { need(lines(page, `${name}.pdf`).every((line) => line.includes(`(${real})`)), `${book}/README.md: the print edition has ${real}`); continue; }
+    if (kind === 'print') { need(lines(page, target.startsWith(latest) ? `${name}.pdf` : 'PDF چاپی').every((line) => line.includes(`(${real})`)), `${book}/README.md: the print edition has ${real}`); continue; }
     const count = (await PDFDocument.load(readFileSync(file), { updateMetadata: false })).getPageCount();
     need(size === real, `design.html: the PDF of ${book} has ${real}, not ${size}`);
     need(pages === persian(count), `design.html: the PDF of ${book} has ${count} pages. Set pages to ${persian(count)}.`);

@@ -147,7 +147,7 @@ const cover = (b, n) => `<div class="tile cover ${b.tone}"><img src="stand-${n}.
 const specs = (b) => `<ul class="specs"><li>${icon('chapters')}<span><b>${b.chapters}</b> فصل</span></li><li>${icon('pages')}<span><b>${b.pages}</b> صفحه</span></li><li>${icon('code')}<span>${b.requirement}</span></li></ul>`;
 const overview = (b) => `<div class="tile overview ${b.tone}">${volume(b)}<h2>${b.big}<span>${REST}</span></h2><ul class="topics">${b.topics.map((s) => `<li>${s}</li>`).join('')}</ul>${specs(b)}</div>`;
 const read = (b) => `<div class="tile action ${b.tone}"><div class="button go">${icon('book')}مطالعهٔ آنلاین</div></div>`;
-const download = (b) => `<div class="tile action download ${b.tone}"><div class="button pdf"><span>${icon('down')}${PDF}</span><small>بعد از انتشار</small></div></div>`;
+const download = (b) => `<div class="tile action download ${b.tone}"><div class="button pdf"><span>${icon('down')}دانلود کتاب</span><small dir="ltr">PDF · EPUB</small></div></div>`;
 const pick = (b, n) => `<div class="pick ${b.tone}"><img src="../../art/cover-${n}.webp"><span><small>${b.volume}${icon('next')}</small>${b.pick}</span></div>`;
 
 /** The key for the current volume has no arrow. */
