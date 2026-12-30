@@ -6,12 +6,12 @@
 --><a href="../basics/README.md"><img src="../images/front/switch-1.webp" width="26.65%" align="top" alt="جلد اول، کاربردی"></a><!--
 --><a href="README.md"><img src="../images/front/switch-2-on.webp" width="31.79%" align="top" alt="جلد دوم، تخصصی؛ الان این‌جایی"></a><!--
 --><a href="#فهرست-مطالب"><img src="../images/front/home-2.webp" width="99.9%" align="top" alt="جلد دوم، تخصصی: مهندسی LLM به زبان آدمیزاد. از معماری و آموزش تا اجرای سریع مدل‌های زبانی. ۲۴ فصل، ۷۷۹ صفحه، پایتون لازمه."></a><!--
---><a href="part-01.md#فصل-۱-از-متن-تا-احتمال-توکنایزر-امبدینگ-و-نمونه‌گیری"><sub><sup><img src="../images/front/home-2-start.webp" width="27.54%" align="top" alt="از فصل اول شروع کن"></sup></sub></a><!--
---><a href="#release-2" title="وضعیت انتشار جلد دوم"><sub><sup><img src="../images/front/home-2-pdf.webp" width="72.36%" align="top" alt="وضعیت PDF، ۲۴ مگابایت"></sup></sub></a><!--
+--><a href="part-01.md#فصل-۱-از-متن-تا-احتمال-توکنایزر-امبدینگ-و-نمونه‌گیری"><sub><sup><img src="../images/front/home-2-start.webp" width="28.92%" align="top" alt="از فصل اول شروع کن"></sup></sub></a><!--
+--><a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book.pdf" title="دانلود PDF جلد دوم برای مطالعه"><sub><sup><img src="../images/front/home-2-pdf.webp" width="70.98%" align="top" alt="دانلود PDF، ۲۴ مگابایت"></sup></sub></a><!--
 --></p>
 
-<p align="center" dir="rtl"><a href="../README.md">هر&nbsp;دو&nbsp;جلد</a> · <a href="../basics/README.md">جلد&nbsp;اول</a> · <a href="part-01.md#فصل-۱-از-متن-تا-احتمال-توکنایزر-امبدینگ-و-نمونه‌گیری">فصل&nbsp;اول</a> · <a href="#release-2">وضعیت انتشار PDF و EPUB</a><br>
-<sub><a id="release-2"></a>فایل‌های این ویرایش هنوز منتشر نشدن. PDF چاپی پس‌زمینه سفید داره و جوهر کمتری می‌بره (۱۸ مگابایت). موقع چاپ روی A4 گزینه Fit رو بزن تا صفحه پر بشه، و اگه صحافیش می‌کنی، عطفش سمت راسته.</sub></p>
+<p align="center" dir="rtl"><a href="../README.md">هر&nbsp;دو&nbsp;جلد</a> · <a href="../basics/README.md">جلد&nbsp;اول</a> · <a href="part-01.md#فصل-۱-از-متن-تا-احتمال-توکنایزر-امبدینگ-و-نمونه‌گیری">فصل&nbsp;اول</a> · <a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book.pdf">دانلود&nbsp;PDF</a><br>
+<sub><a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book-print.pdf">PDF چاپی</a> (۱۸ مگابایت) پس‌زمینه سفید داره و جوهر کمتری می‌بره. موقع چاپ روی A4 گزینه Fit رو بزن تا صفحه پر بشه، و اگه صحافیش می‌کنی، عطفش سمت راسته.</sub></p>
 
 <p align="center" dir="rtl">از <a href="#مهندسی-llm-به-زبان-آدمیزاد">مقدمه</a> شروع کن یا از <a href="#فهرست-مطالب">فهرست</a> برو سراغ فصلی که می‌خوای.</p>
 
