@@ -1,0 +1,27 @@
+[project]
+name = "basics-tests"
+version = "1.0.0"
+description = "Tests of the Python examples and the tables of the practical book, without API keys"
+requires-python = "==3.12.*"
+dependencies = [
+    "chromadb>=1.5",
+    "httpx>=0.28",
+    "httpx2>=2.16",
+    "langchain>=1.4",
+    "langchain-chroma>=1.2",
+    "langchain-core>=1.7",
+    "langchain-openai>=1.6",
+    "langchain-text-splitters>=1.2",
+    "openai>=3.48",
+    "pydantic>=2.14",
+    "tiktoken>=0.14",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]

@@ -1,2 +1,5 @@
-# Keep the GitHub preview byte boundary and PDF source hash stable on every checkout.
-/README.md text eol=lf
+# Windows must not change the line ends: lint.mjs and the PDF build read the pages with LF.
+* text=auto eol=lf
+# GitHub closes these generated files in a pull request.
+engineering/code/outputs/*.json linguist-generated
+images/ui/*.svg linguist-generated

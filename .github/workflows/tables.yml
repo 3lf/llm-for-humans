@@ -1,0 +1,35 @@
+name: Facts that get old
+
+# Each month, this job checks API prices, models, package versions, links and dates.
+# It opens one issue if a check fails. For pull requests, facts.py checks only local files.
+on:
+  schedule:
+    - cron: '17 6 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  month:
+    name: What a person must look at
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compare the pages with their sources
+        id: facts
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 engineering/tools/facts.py --month | tee work.md "$GITHUB_STEP_SUMMARY"
+      - name: Open one issue with the list
+        if: failure() && steps.facts.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue create --repo "$GITHUB_REPOSITORY" --title "بازبینی ماهانه، $(date +%Y-%m)" --body-file work.md

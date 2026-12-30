@@ -4,11 +4,37 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
-  - package-ecosystem: pip
-    directory: /book
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: npm
+    directory: /press
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     groups:
-      example-tests:
+      press:
         patterns: ['*']
+
+  - package-ecosystem: uv
+    directory: /basics/tests
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      examples:
+        patterns: ['*']
+
+  # The recorded outputs in the book belong to the locked versions. So only security updates come by themselves here.
+  # All others are made by hand, together with the outputs and the sentences about them.
+  - package-ecosystem: uv
+    directory: /engineering/code
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0

@@ -1,0 +1,127 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { test } from 'node:test';
+import { runEpub } from 'readme-press';
+import { volumeFiles } from '../content.mjs';
+import { ltrOutputs } from '../epub.mjs';
+import { finishEpub } from '../locations.mjs';
+import { books } from '../parts.mjs';
+import { epubVariants, volumes } from '../volumes.mjs';
+
+const here = resolve(import.meta.dirname, '..');
+
+test('both EPUBs use every original chapter and appendix, without print inputs', async (t) => {
+  const folder = mkdtempSync(join(tmpdir(), 'epub-'));
+  t.after(() => rmSync(folder, { recursive: true, force: true }));
+  for (const [book, { chapters, appendices }] of books) {
+    const files = volumeFiles(book);
+    const raw = files.map((file) => readFileSync(resolve(here, '..', file), 'utf8')).join('\n\n');
+    const input = join(folder, book + '.epub'), output = join(folder, book + '-reader.epub');
+    const receipt = await runEpub({
+      configFile: join(here, book + '.epub.mjs'), out: input, sourceCommit: '1'.repeat(40),
+    });
+    assert.equal(receipt.sourceSha256, createHash('sha256').update(raw).digest('hex'));
+    assert.equal(receipt.chapters, chapters + appendices + 1); // Include the introduction.
+    assert.equal(receipt.title, volumes[book].title);
+    assert.equal(receipt.edition, volumes[book].edition);
+    const hints = ltrOutputs(book);
+    assert.ok(hints.every(text => /\p{Script=Arabic}/u.test(text)));
+    const final = finishEpub(null, receipt, input, output, hints);
+    assert.equal(final.pages, 0);
+    assert.equal(final.sha256, createHash('sha256').update(readFileSync(output)).digest('hex'));
+    // Check the actual XHTML in each chapter, including the examples with Persian text.
+    execFileSync('python3', ['-I', '-c', `
+import sys, zipfile, re
+from xml.etree.ElementTree import fromstring, tostring
+def sections(path):
+    with zipfile.ZipFile(path) as archive:
+        return [fromstring(archive.read(f)) for f in archive.namelist() if f.startswith('EPUB/chapter-')]
+def examples(chapters):
+    return [(''.join(e.itertext()), e.get('dir')) for x in chapters for e in x.findall('.//{*}pre')]
+before, after = map(sections, sys.argv[1:3])
+assert not any(re.fullmatch('(فصل|پیوست) [۰-۹]+', i.get('alt', '')) for x in after for i in x.findall('.//{*}img'))
+assert not any(x.findall('.//{*}sub/{*}a[@href="nav.xhtml#toc"]') for x in after)
+assert sum(len(x.findall('.//{*}a[@href]')) for x in after) == int(sys.argv[3])
+original, result = examples(before), examples(after)
+assert [s for s, _ in original] == [s for s, _ in result]
+if sys.argv[4] == 'basics':
+    assert any(d == 'rtl' for _, d in result)
+    assert any(x.findall('.//{*}pre/{*}code/{*}bdi') for x in after)
+    assert sum(s.startswith('{') and d == 'ltr' for s, d in result) >= 3
+else:
+    assert any(s.startswith('bytes  tokens') and d == 'ltr' for s, d in result)
+    # The exercise has ten numbered columns and one label. Only its table must change.
+    def tables(chapters):
+        return [table for x in chapters for table in x.findall('.//{*}table')]
+    reader = tables(after)
+    wide, = [t for t in reader if len(t.findall('{*}thead/{*}tr/{*}th')) == 11]
+    assert wide.attrib.pop('style') == 'overflow-wrap: normal'
+    assert list(map(tostring, reader)) == list(map(tostring, tables(before)))
+`, input, output, String(final.links), book]);
+  }
+});
+
+test('the export command leaves an existing folder intact', (t) => {
+  const out = mkdtempSync(join(tmpdir(), 'epub-'));
+  t.after(() => rmSync(out, { recursive: true, force: true }));
+  assert.throws(() => execFileSync(process.execPath, [join(here, 'epub.mjs'), '--out', out], { stdio: 'pipe' }), /Choose a new EPUB folder/u);
+  assert.deepEqual(readdirSync(out), []);
+});
+
+test('EPUB edits follow XML elements and preserve ordinary links and both publication identities', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'epub-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const raw = join(dir, 'raw.epub');
+  execFileSync('python3', ['-I', '-c', `
+import sys, zipfile
+with zipfile.ZipFile(sys.argv[1], 'w') as z:
+    z.writestr('EPUB/nav.xhtml', '<html xmlns="urn:test" xmlns:epub="urn:epub"><body><nav id="toc"><ol><li><a href="chapter-1.xhtml#start">فصل</a></li></ol></nav></body ></html>')
+    z.writestr('EPUB/book.opf', """<package xmlns="urn:opf" unique-identifier = 'book'><metadata xmlns:dc="urn:dc">
+    <dc:identifier id="book">urn:sha256:original</dc:identifier><dc:title>کتاب</dc:title>
+    </metadata ><manifest><item  media-type="image/png" href="badge.png" id="badge" /></manifest></package>""")
+    z.writestr('EPUB/badge.png', b'badge')
+    z.writestr('EPUB/chapter-1.xhtml', """<html xmlns="urn:test" xmlns:epub="urn:epub"><body><section>
+    <h1 class="heading"  id = 'start'>فصل</h1>
+    <p class="keep"><a href="nav.xhtml#toc">فهرست</a> <a href="https://example.org/">برو</a></p>
+    <pre class="out" dir = 'rtl'><code  dir='rtl'>۱</code></pre>
+    <p class="badge"><a href="nav.xhtml#toc"><img src="badge.png" alt="فصل ۲" class="small" /></a></p>
+    <p  dir="rtl"><sub>فصل ۲ از ۳ | <a href="nav.xhtml#toc">فهرست</a></sub></p>
+    </section></body></html>""")
+`, raw]);
+  const receipt = { sha256: createHash('sha256').update(readFileSync(raw)).digest('hex'),
+    chapters: 1, assets: 1, pages: 0, title: 'کتاب', sourceCommit: '1'.repeat(40) };
+  const index = { ...receipt, quality: 'high', pdfSha256: 'b'.repeat(64), chapters: [{ title: 'فصل', page: 96, label: '۹۶' }] };
+  const files = epubVariants(volumes.engineering).map(({ name, displayTitle }) => {
+    const file = join(dir, name + '.epub');
+    const final = finishEpub(index, receipt, raw, file, ['۱'], displayTitle);
+    assert.equal(final.links, 2);
+    assert.equal(final.assets, 0);
+    return file;
+  });
+  execFileSync('python3', ['-I', '-c', `
+import sys, zipfile
+from xml.etree.ElementTree import fromstring
+ids, titles = set(), set()
+for path in sys.argv[1:]:
+    with zipfile.ZipFile(path) as z:
+        assert 'EPUB/badge.png' not in z.namelist()
+        doc = fromstring(z.read('EPUB/chapter-1.xhtml'))
+        assert doc.find('.//{*}h1/{*}span').get('id') == 'page-96'
+        assert doc.find('.//{*}pre[@dir="ltr"]/{*}code[@dir="ltr"]').text == '۱'
+        assert [a.get('href') for a in doc.findall('.//{*}a')] == ['nav.xhtml#toc', 'https://example.org/']
+        opf = fromstring(z.read('EPUB/book.opf'))
+        assert not opf.findall('.//{*}item')
+        uid = opf.get('unique-identifier')
+        assert opf.find('.//{*}identifier').get('id') == uid
+        ids.add(opf.find('.//{*}identifier').text)
+        titles.add(opf.find('.//{*}title').text)
+assert len(ids) == len(titles) == 2
+`, ...files]);
+  const check = (file, displayTitle) => execFileSync('python3', ['-I', join(here, 'page-list.py'), '--check', file, displayTitle], { stdio: 'pipe' });
+  assert.throws(() => check(files[0], 'تصویری'), /image EPUB/u);
+  assert.throws(() => check(files[1], ''), /main EPUB/u);
+});

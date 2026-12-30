@@ -1,0 +1,326 @@
+/* The look of both volumes in print: 170 x 240 mm. Volume 1 is orange, volume 2 is black and white, and the numbers,
+   the speakers and the notes stand on keys. 1u is a third of a millimetre: look.mjs changes it to mm. Before this file
+   come the fonts and the formulas, after it the colours of one volume. dress.mjs makes the HTML, and it also adds the
+   running heads, the marks at the edge and the page numbers, see pages.css. */
+
+:root {
+  --orange: #ff6426; --orange-side: #d84a12; --black: #1b1c20; --graphite: #2b2d33;
+  --display: 'Estedad', 'Vazirmatn', 'JetBrains Mono', sans-serif;
+  --text: 'Vazirmatn', 'JetBrains Mono', sans-serif; /* the last one has the signs that Vazirmatn does not have: ← β */
+  --mono: 'JetBrains Mono', 'Vazirmatn', ui-monospace, monospace;
+}
+
+@counter-style persian { system: numeric; symbols: '\6F0' '\6F1' '\6F2' '\6F3' '\6F4' '\6F5' '\6F6' '\6F7' '\6F8' '\6F9'; }
+
+/* ------------------------------------------------------------------ pages */
+@page { size: 170mm 240mm; margin: 64u 54u 54u; background: var(--paper); }
+@page contents { margin: 46u 54u 54u; }
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-family: var(--text); font-size: 11.7u; color: var(--ink); }
+a { color: inherit; text-decoration: none; }
+bdi, .latin-isolate { unicode-bidi: isolate; }
+bdi[dir="ltr"] { font-variant-ligatures: no-common-ligatures; }
+.latin-isolate { direction: ltr; }
+.latin-token, .keep { white-space: nowrap; }
+img.emoji { display: inline-block; width: 1.05em; height: 1.05em; vertical-align: -0.18em; margin-inline: 0.06em; }
+
+/* ------------------------------------------------------------------ keys */
+.key { flex: none; display: inline-block; width: 28u; height: 29u; border-radius: 7u; background: var(--key); color: var(--key-ink); box-shadow: inset 0 -3.5u 0 var(--key-side); font: 900 15u/26u var(--display); text-align: center; }
+.key.vol { width: 21u; height: 22u; border-radius: 6u; background: var(--vol); color: var(--vol-ink); box-shadow: inset 0 -3u 0 var(--vol-side); font-size: 11.5u; line-height: 20u; }
+.sign { flex: none; display: inline-block; width: 15u; height: 16u; border-radius: 4u; background: var(--key); box-shadow: inset 0 -2.5u 0 var(--key-side); }
+.icon { flex: none; }
+.icon.small { display: inline-block; width: 1.4em; height: 1.4em; vertical-align: -0.4em; }
+
+/* ------------------------------------------------------------------ cover, and the pictures of parts and chapters */
+/* A named page would be the clean way for a full picture, but Vivliostyle can give its style to the pages after it. */
+.cover, .part-transition { position: relative; z-index: 2; width: 510u; height: 719.5u; margin: -64u -54u -54u; overflow: hidden; break-after: page; background-color: var(--wall); color: var(--on-wall); }
+:is(.cover, .part-transition, .chapter-opener) { background-position: left top; background-size: 510u auto; background-repeat: no-repeat; }
+.where { display: flex; align-items: center; gap: 8u; font: 750 11.5u/1.6 var(--display); }
+.where b { font-weight: 850; }
+.where i { width: 1.5u; height: 12u; background: currentColor; opacity: 0.4; }
+
+.cover .volume { position: absolute; top: 30u; right: 42u; display: flex; align-items: center; gap: 10u; font: 750 21u/1.4 var(--display); }
+.cover .volume b { font-weight: 850; }
+.cover .volume i { width: 2u; height: 17u; background: currentColor; opacity: 0.35; }
+.cover .volume .key { width: 34u; height: 36u; border-radius: 8u; background: var(--vol); color: var(--vol-ink); box-shadow: inset 0 -4u 0 var(--vol-side); font: 900 19u/32u var(--display); }
+.cover .book-title { position: absolute; top: var(--title-top); right: 42u; font: 900 var(--title)/var(--title-line) var(--display); letter-spacing: -0.02em; }
+.cover .book-title span { display: block; margin-top: -5u; font-weight: 850; font-size: 41u; line-height: 1.35; }
+.cover .deck { position: absolute; right: 43u; font: 550 14.5u/1.8 var(--text); }
+.cover .by { position: absolute; top: 40u; left: 42u; display: flex; gap: 10u; font: 650 11u/1.8 var(--display); }
+.cover .by b { font-weight: 800; }
+.cover .pin { position: absolute; left: 128u; height: 1.2u; background: rgba(255, 255, 255, 0.69); }
+.cover .pin::before { content: ''; position: absolute; right: -3u; top: -2.4u; width: 6u; height: 6u; border-radius: 6u; background: var(--orange); }
+.cover .layer { position: absolute; right: 392u; font: 700 12.5u/22u var(--display); white-space: nowrap; }
+
+.part-transition .words { position: absolute; top: 446u; right: 50u; left: 50u; }
+.part-transition .where { font-size: 13u; }
+.part-transition .where .key { width: 24u; height: 25u; font-size: 13u; line-height: 22u; }
+.part-transition strong { display: block; margin-top: 5u; font: 900 32u/1.5 var(--display); letter-spacing: -0.02em; }
+.part-transition ol { list-style: none; margin-top: 6u; font: 550 12.8u/1.95 var(--text); }
+.part-transition li { display: flex; gap: 14u; }
+.part-transition li b { flex: none; width: 20u; font: 850 13u/1.92 var(--display); color: var(--on-wall-signal); }
+
+/* Estedad draws dots separately. PDF readers can split a Persian word at each dot.
+   Use the text font at the same weight for headings. Keep the display font on the cover. */
+h1, h2, h3, h4, .part-transition strong, .colophon-kicker { --display: var(--text); }
+.chapter { break-before: page; }
+.target { height: 0.5u; break-after: avoid; }
+.target + .part-transition { margin-top: -64.5u; }
+.chapter-opener { position: relative; height: 240u; margin: -64.5u -54u 18u; overflow: hidden; background-color: var(--wall); color: var(--on-wall); }
+.chapter-opener .words { position: absolute; right: 54u; top: 0; width: 226u; height: 240u; display: flex; flex-direction: column; justify-content: center; }
+.chapter-opener h1 { margin-top: 7u; font: 900 var(--big-title)/1.48 var(--display); letter-spacing: -0.02em; text-wrap: balance; }
+.chapter-opener h1.mid { font-size: 25u; }
+.chapter-opener h1.long { font-size: 21u; }
+.chapter-opener .tail { margin-top: 5u; font: 550 12u/1.75 var(--text); color: var(--on-wall-soft); text-wrap: balance; }
+
+/* ------------------------------------------------------------------ contents */
+.book-toc { page: contents; break-after: page; }
+.toc-intro { margin-bottom: 12u; }
+.book-toc h2, .legend h2, .colophon-kicker, .chapter-body h2 { display: flex; align-items: flex-start; gap: 9u; font: 850 19.5u/1.55 var(--display); letter-spacing: -0.01em; color: var(--black); text-align: start; }
+.book-toc h2 .sign, .legend h2 .sign, .colophon-kicker::before, .chapter-body h2 .sign { margin-top: 8u; }
+.book-toc ol { list-style: none; }
+.toc-chapter-head, .toc-part-head, .toc-section a { display: flex; align-items: baseline; gap: 8u; }
+.toc-chapter-head { font: 800 11.5u/1.95 var(--display); break-after: avoid; }
+.toc-chapter-head .ask { display: block; margin-bottom: 3u; color: var(--ink); font: 500 10.5u/1.6 var(--text); }
+.toc-chapter-head .no { flex: none; width: 18u; color: var(--accent); font-weight: 900; text-align: center; }
+.toc-frontmatter .toc-chapter-head { padding-inline-start: 26u; }
+/* A picture of one dot, again and again: Chrome writes a dotted border as thousands of curves, 3 MB in volume 2. */
+.dots { flex: 1; min-width: 16u; height: 1u; background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAMCAYAAAB4MH11AAAACXBIWXMAAITgAACE4AE4OoN3AAAAaUlEQVQ4y2NgQAAmIJYAYh0gNoNiHagYEwOFgA2I9YDYAgfWhaohCzARMBzZErJ8IkGE4TAsQY4FOiRYoEOOBaYkWGA6KC2geRDRPJKZoEmQmGTKSElG06VVRoMBRqSiwhSKtaFiZLscACnhGJmu4q6ZAAAAAElFTkSuQmCC") left top / 2u 1u repeat-x; transform: translateY(-2.5u); }
+.toc-chapter-head::after, .toc-section a::after { flex: none; font: 800 11.5u var(--display); content: target-counter(attr(href), page, persian); }
+.toc-part { margin-top: 13u; }
+.toc-part-head { align-items: center; gap: 10u; margin-bottom: 8u; padding: 5u 9u 7u 14u; border-radius: 9u; background: var(--part-bar); font: 850 13.5u/1.5 var(--display); break-after: avoid; }
+.toc-part-head .key { width: 25u; height: 26u; border-radius: 6u; font-size: 13u; line-height: 23u; }
+.toc-part-head .pt { flex: 1; }
+.toc-part-head .dots { display: none; }
+.toc-part-head::after { font: 850 13.5u var(--display); content: target-counter(attr(href), page, persian); }
+.toc-chapter { margin-top: 5u; }
+.toc-sections { padding-inline-start: 26u; }
+.toc-section { break-inside: avoid; }
+.toc-section .section-mark { display: none; }
+.toc-section a { font: 400 9.9u/1.86 var(--text); color: var(--soft); }
+.toc-section .dots { background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAMCAYAAAB4MH11AAAACXBIWXMAAITgAACE4AE4OoN3AAAAXUlEQVQ4y2NgQABGIOYFYgkgloViCagYIwOFgBlqmBwOLAFVQxZgJGA4siVk+YSXCMNhmJccCyRIsECcHAtkSbBAltYWyAzKIKJ5JNM8mdI8o6EXFeJIRYU4pUUFACx2DTB0zi78AAAAAElFTkSuQmCC"); }
+.toc-section a::after { font: 650 9.4u var(--display); }
+
+/* ------------------------------------------------------------------ colophon, and the page that explains the keys */
+.colophon, .legend { break-after: page; }
+.colophon-orn { display: none; }
+.colophon-kicker { margin-bottom: 14u; }
+.colophon-kicker::before { content: ''; flex: none; width: 15u; height: 16u; border-radius: 4u; background: var(--key); box-shadow: inset 0 -2.5u 0 var(--key-side); }
+.colophon-grid { display: grid; grid-template-columns: 92u 1fr; border-top: 1u solid var(--line); font-size: 11.2u; line-height: 1.9; }
+.colophon-grid > * { padding: 8u 0; border-bottom: 1u solid var(--line); }
+.colophon-grid dt { font: 750 11.2u/1.9 var(--display); color: var(--accent); }
+.colophon-grid a { border-bottom: 1u solid var(--accent); }
+.mono-link { font-family: var(--mono); font-size: 0.82em; direction: ltr; unicode-bidi: isolate; }
+.colophon-update { display: flex; gap: 18u; align-items: center; margin-top: 20u; padding: 16u 18u; border-radius: 12u; background: var(--box); }
+.colophon-update-copy { flex: 1; }
+.colophon-update strong { display: block; font: 850 13.5u/1.6 var(--display); color: var(--black); }
+.colophon-update p { margin-block: 3u 5u; font-size: 10.6u; line-height: 1.9; }
+.colophon-qr { flex: none; text-align: center; }
+.colophon-qr img { display: block; width: 78u; height: 78u; border-radius: 6u; }
+.colophon-qr span { display: block; margin-top: 4u; font: 650 8u var(--display); color: var(--soft); }
+.colophon-note { margin-top: 14u; font-size: 10.6u; line-height: 1.9; color: var(--soft); }
+.legend h3 { margin-top: 14u; font: 800 13.5u/1.7 var(--display); color: var(--black); }
+.keys { display: grid; grid-template-columns: repeat(7, 1fr); gap: 11u 0; margin: 8u -4u 0; }
+.keys div { display: grid; align-content: start; justify-items: center; gap: 4u; font: 650 9.3u/1.4 var(--display); text-align: center; }
+.keys .icon { width: 36u; height: 36u; }
+.signs { display: flex; gap: 34u; margin-top: 9u; }
+.signs .inline { display: flex; align-items: center; gap: 9u; font: 650 9.3u/1.4 var(--display); }
+.signs .dots { background: none; height: auto; display: flex; flex: none; min-width: 0; border: 0; transform: none; }
+.signs .bar { width: 54u; }
+.signs .bar-2 { width: 30u; }
+.signs :is(.bar, .bar-2) { margin: 0; }
+
+/* The sections of the chapter, with their pages. */
+.mini-toc { columns: 2; column-gap: 22u; }
+.mini-toc a { display: flex; align-items: center; gap: 10u; min-height: 29u; padding-block: 4u; border-bottom: 1u solid var(--line); break-inside: avoid; font-size: 10.2u; line-height: 1.6; text-align: start; }
+.mini-toc a span { flex: 1; text-wrap: balance; }
+.mini-toc a::after { flex: none; font: 750 10.2u/1 var(--display); color: var(--accent); content: target-counter(attr(href), page, persian); }
+
+/* ------------------------------------------------------------------ text */
+.chapter-body { --gap: 11u; --leading: 2.02; --list: 1.95; line-height: var(--leading); text-align: start; }
+/* A chapter with only some lines on its last page: a little less space brings them back, see "tight" in the settings. */
+.tight .chapter-body { --gap: 10u; --leading: 1.95; --list: 1.89; }
+.chapter-body > * + * { margin-block-start: var(--gap); }
+.chapter-body .mini-toc + * { margin-block-start: 14u; }
+.chapter-body p { orphans: 2; widows: 2; }
+/* The words that introduce an example, a table or a list stay with it. */
+.chapter-body p:not(.free) + :is(.codeblock, .promptblock, .talk, .note, .table-wrap, .diagram, .math-block, pre) { break-before: avoid; }
+.chapter-body p:not(.free) + :is(ul, ol) { break-before: avoid; }
+.label { break-after: avoid; margin-block-start: 15u; }
+.label + * { margin-block-start: 6u; }
+.chapter-body strong { font-weight: 700; color: var(--strong); }
+.chapter-body > p strong > .latin-isolate:only-child { display: inline-block; max-width: 100%; }
+.chapter-body .label strong { font: 800 12.2u/1.75 var(--display); color: var(--accent); }
+.chapter-body em { color: var(--soft); font-style: normal; }
+.chapter-body a:not(.plain) { color: var(--link); border-bottom: 1u solid rgba(255, 100, 38, 0.6); }
+.chapter-body :is(h2, h3, h4) { break-after: avoid; break-inside: avoid; }
+.chapter-body * + h2, .chapter-body * + .heading-table-group > h2 { margin-block-start: 24u; }
+.chapter-body h2 .title { flex: 1; text-wrap: balance; }
+.chapter-body h2 .latin { margin-inline-start: 4u; font: 550 11u/1 var(--text); color: var(--soft); letter-spacing: 0; }
+.chapter-body h2 small { display: block; margin-top: -1u; font: 650 12.5u/1.7 var(--display); color: var(--soft); letter-spacing: 0; }
+.chapter-body h2 .key { margin-top: 1u; }
+.chapter-body h2 .icon { width: 30u; height: 30u; }
+.chapter-body h2.fixed + * { margin-block-start: 9u; }
+.chapter-body h3 { font: 800 12.8u/1.7 var(--display); color: var(--accent); }
+.chapter-body * + h3 { margin-block-start: 16u; }
+.chapter-body h3 + * { margin-block-start: 5u; }
+.chapter-body h3 .nth { margin-inline-end: 6u; }
+.chapter-body h3 .latin { font: 550 9.6u/1 var(--text); color: var(--soft); }
+/* A box of its own, because a quote sign after a Latin name has the Latin shape. */
+.chapter-body h3 small { display: inline-block; margin-inline-start: 6u; font: 650 11u/1.7 var(--display); color: var(--soft); }
+.chapter-body h4 { margin-block-start: 15u; font: 800 12.2u/1.75 var(--display); color: var(--accent); }
+.chapter-body h4 + * { margin-block-start: 5u; }
+.chapter-body .address { margin-block-start: 1u; font: 400 8.6u/1.6 var(--mono); break-after: avoid; }
+.heading-table-group { display: flow-root; break-inside: avoid; }
+.heading-table-group.long { display: block; break-inside: auto; }
+
+.chapter-body :is(ul, ol) { list-style: none; }
+.chapter-body li { position: relative; padding-inline-start: 17u; line-height: var(--list); break-inside: avoid; }
+.chapter-body li:is(.long, :has(> :is(ul, ol))) { break-inside: auto; orphans: 2; widows: 2; }
+.chapter-body li > :is(ul, ol) { break-before: avoid; }
+.chapter-body li + li { margin-block-start: 5u; }
+.chapter-body li > * + * { margin-block-start: 5u; }
+.chapter-body ul > li::before { content: ''; position: absolute; inset-inline-start: 1u; top: 9u; width: 6u; height: 6.5u; border-radius: 2u; background: var(--key); }
+.chapter-body ol { counter-reset: item; }
+.chapter-body ol > li { padding-inline-start: 21u; counter-increment: item; }
+.chapter-body ol > li::before { content: counter(item, persian); position: absolute; inset-inline-start: 0; top: 0; min-width: 13u; font: 850 11.7u/1.95 var(--display); color: var(--accent); }
+
+.chapter-body code { direction: ltr; padding: 1u 4u; border-radius: 3u; background: var(--box); font-family: var(--mono); font-size: 0.8em; font-variant-ligatures: none; unicode-bidi: isolate; }
+.keep > code { display: inline-block; line-height: 1.45; }
+.chapter-body code.persian { direction: rtl; padding: 2u 6u; font-family: var(--text); font-size: 0.94em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+:is(.turn, .note-warn, .note-plain, .answer-details) code { background: rgba(255, 255, 255, 0.72); }
+
+/* ------------------------------------------------------------------ code */
+.codeblock { --size: calc(4.56u * 82 / var(--chars, 82)); position: relative; direction: ltr; text-align: left; unicode-bidi: isolate; margin-block-start: 13u; border-radius: 12u; background: var(--black); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.file { display: flex; align-items: center; height: 21u; padding: 0 12u; border-radius: 12u 12u 0 0; background: var(--graphite); color: #b4b8c1; font: 400 8u/21u var(--mono); break-after: avoid; }
+.file .code-link { margin-left: auto; direction: rtl; font: 650 9u/21u var(--text); color: #ffcfb4; text-decoration: underline; text-underline-offset: 2u; }
+.file::before { content: ''; display: inline-block; width: 7u; height: 7u; margin-inline-end: 8u; border-radius: 7u; background: var(--orange); }
+.codeblock pre { padding: 9u 0 11u; background: none !important; box-decoration-break: clone; -webkit-box-decoration-break: clone; font: 400 calc(var(--size) / 0.6)/min(1.82em, 13.832u) var(--mono); font-variant-ligatures: none; white-space: pre-wrap; overflow-wrap: break-word; }
+.codeblock code { display: block; padding: 0; background: none; font-size: inherit; color: #e9eaee; }
+.codeblock .line { display: block; min-height: min(1.82em, 13.832u); padding-inline: 12u; }
+.codeblock.whole { break-inside: avoid; }
+:is(.codeblock, pre.example) .hold, .codeblock .say:nth-last-child(-n+4) { break-after: avoid; }
+/* Shiki writes the colours of github-dark into the HTML. These are ours. */
+.codeblock span[style*='#E1E4E8'] { color: #e9eaee !important; }
+.codeblock span[style*='#F97583'] { color: #ff9466 !important; }
+.codeblock span[style*='#9ECBFF'] { color: #a9d6b5 !important; }
+.codeblock span[style*='#79B8FF'] { color: #ffc98a !important; }
+.codeblock span[style*='#B392F0'] { color: #9dbdf5 !important; }
+.codeblock span[style*='#FFAB70'] { color: #ffc98a !important; }
+.codeblock span[style*='#6A737D'] { color: #9a9ea8 !important; }
+.codeblock span[style*='#DBEDFF'] { color: #a9d6b5 !important; }
+.codeblock span[style*='#85E89D'] { color: #ffc98a !important; }
+/* A line with a note, and the note below it. */
+.codeblock :is(.noted, .say) { border-left: 3u solid var(--orange); background: #33353c; break-inside: avoid; }
+.codeblock .noted { padding-block-start: 3u; padding-left: 9u; break-after: avoid; }
+.codeblock .say { display: block; direction: rtl; padding: 1u 12u 4u; margin-block-end: 3u; font: 400 9.8u/1.85 var(--text); color: #ffcdb5; text-align: right; text-wrap: pretty; white-space: normal; }
+.codeblock .say b { font-weight: 700; color: #ff8a57; }
+
+/* What a program prints, and prompts that are longer than one line. */
+pre.example, .promptblock { margin-block-start: 13u; padding: 10u 14u 11u; border-radius: 10u; background: var(--box); break-inside: avoid; }
+pre.example { direction: rtl; font: 400 11u/1.95 var(--text); text-align: start; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tight pre.example { line-height: 1.86; }
+pre.example--long, .promptblock--long { break-inside: auto; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.bidi-line { display: block; min-height: 1lh; unicode-bidi: isolate; white-space: pre-wrap; }
+.bidi-line[dir='ltr'] { direction: ltr; text-align: left; }
+pre.example:not(.example--ltr) .bidi-line[dir='ltr'] { text-align: right; }
+.bidi-line[dir='rtl'] { direction: rtl; text-align: right; }
+.promptblock { position: relative; direction: ltr; text-align: left; }
+.promptblock pre { font: 400 7.6u/1.75 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+pre.example--ltr, pre.output { direction: ltr; padding: 9u 12u 10u; font: 400 7.25u/1.75 var(--mono); letter-spacing: -0.03u; font-variant-ligatures: none; text-align: left; unicode-bidi: isolate; white-space: pre-wrap; }
+pre.output { white-space: pre; }
+
+/* ------------------------------------------------------------------ conversations and notes */
+.talk { margin-block-start: 13u; }
+/* Keep a short example at the start of a section with its answer. */
+h2 + p + .talk + .label:has(+ .talk > .turn-model) { break-before: avoid; }
+.turn { --bubble: var(--box); display: flex; align-items: flex-start; gap: 12u; padding: 9u 13u 10u; border-radius: 10u; background: var(--bubble); break-inside: avoid; }
+.turn + .turn { margin-block-start: 7u; }
+.turn:is(:first-child, h6:first-child + *):not(:last-child) { break-after: avoid; }
+.turn .who { flex: none; width: 62u; padding-top: 1u; font: 650 7.9u/1.5 var(--display); text-align: center; }
+.turn .who.alone { width: 31u; }
+.turn .who span { display: block; margin-top: 4u; }
+.turn .who .icon { display: block; width: 30u; height: 30u; margin-inline: auto; }
+.turn p { flex: 1; min-width: 0; padding-top: 3u; font-size: 11u; line-height: 1.95; }
+.turn small { font-size: 9.3u; line-height: 1.7; color: var(--soft); }
+.talk h6 { margin-block: 12u 6u; font: 800 11u/1.7 var(--display); color: var(--black); break-after: avoid; }
+.talk h6:first-child { margin-block-start: 0; }
+:is(.turn-prompt, .turn-user) { --bubble: #ffeee5; }
+.turn-model { --bubble: #e9ebef; }
+:is(.turn-note, .turn-file) { --bubble: #ffffff; box-shadow: inset 0 0 0 1u var(--line); }
+.turn-good { --bubble: #e6f3ea; }
+.turn-bad { --bubble: #fdecea; }
+
+.note { display: flex; align-items: center; flex-wrap: wrap; gap: 0 12u; margin-block-start: 13u; padding: 9u 13u; border-radius: 10u; background: #ffffff; box-shadow: inset 0 0 0 1u var(--line); font-size: 10.9u; line-height: 1.95; break-inside: avoid; }
+.note > .icon { width: 30u; height: 30u; }
+.note > .icon + * { flex: 1 1 300u; }
+.note > * + * + * { flex: 0 0 100%; margin-block-start: 5u; padding-inline-start: 42u; }
+.note-plain { display: block; background: var(--box); box-shadow: none; padding: 11u 14u; }
+.note-plain > * + * + * { padding-inline-start: 0; }
+.note-warn { background: #fdecea; box-shadow: none; }
+.note-warn strong { color: #b42318; }
+.note.long { display: block; position: relative; padding-inline-start: 55u; break-inside: auto; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.note.long > :first-child > .icon { width: 30u; height: 30u; position: absolute; inset-inline-start: 13u; top: 11u; }
+.note.long > * + * { margin-block-start: 5u; padding-inline-start: 0; }
+/* Keep the last summary points with the link for further study. */
+.note-plain + h2.fixed { break-before: avoid; }
+.note.long li:last-child { break-before: avoid; } /* the last point does not stand alone on a page */
+.note-plain.long { padding-inline-start: 14u; }
+.note + .note { margin-block-start: 6u; }
+.chapter-body blockquote { padding: 11u 14u; border-radius: 10u; background: var(--box); font-size: 11.2u; line-height: 1.95; break-inside: avoid; }
+.chapter-body blockquote > * + * { margin-block-start: 5u; }
+
+/* Exercises with their number on a key, and the answers. */
+.question { display: flex; align-items: flex-start; gap: 10u; break-inside: avoid; }
+.question + .question { margin-block-start: 8u; }
+.question > .key { width: 23u; height: 24u; margin-top: 1u; border-radius: 6u; box-shadow: inset 0 -3u 0 var(--key-side); font-size: 12u; line-height: 21u; }
+.question > p { flex: 1; min-width: 0; line-height: 1.95; }
+.answer-details { margin-block-start: 14u; padding: 10u 14u 12u; border-radius: 10u; background: var(--box); font-size: 10.9u; line-height: 1.92; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.answer-summary { display: flex; align-items: center; gap: 8u; font: 800 12u/1.6 var(--display); color: var(--black); break-after: avoid; }
+.answer-summary .icon { width: 22u; height: 22u; }
+.answer-details > * + * { margin-block-start: 6u; }
+.answer-details .question > .key { width: 19u; height: 20u; border-radius: 5u; box-shadow: inset 0 -2.5u 0 var(--key-side); font-size: 10u; line-height: 17.5u; }
+.answer-details .question > p { line-height: 1.92; }
+.answer-details > .question ~ :not(.question) { margin-inline-start: 29u; }
+
+/* ------------------------------------------------------------------ tables */
+.table-wrap { margin-block-start: 13u; }
+.table-wrap.whole { break-inside: avoid; }
+.heading-table-group.long .table-wrap { break-inside: auto; }
+.table-wrap table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 10.3u; line-height: 1.85; }
+thead { display: table-header-group; }
+/* One ground behind the head, so that no hair line shows between its cells. */
+thead tr { background: linear-gradient(90deg, transparent 14u, var(--head) 14u calc(100% - 14u), transparent 0); }
+thead th { padding: 7u 11u; background: var(--head); color: var(--on-head); font: 750 10.3u/1.6 var(--display); text-align: start; vertical-align: middle; }
+thead th:first-child { border-start-start-radius: 9u; }
+thead th:last-child { border-start-end-radius: 9u; }
+thead .icon { display: inline-block; width: 16u; height: 16u; margin-inline-end: 3u; vertical-align: -4u; }
+tbody td { padding: 7u 11u 8u; border-bottom: 1u solid var(--line); vertical-align: top; text-align: start; }
+tbody tr:nth-child(even) td { background: var(--zebra); }
+tbody td:first-child { font-weight: 550; color: var(--strong); }
+tbody tr { break-inside: avoid; }
+tbody tr:nth-child(2), tbody tr:last-child { break-before: avoid; }
+.dense :is(th, td) { padding-inline: 5u; font-size: 9.5u; line-height: 1.75; }
+.dense :is(th, td):first-child { padding-inline-start: 11u; }
+.bar, .bar-2 { display: block; height: 6u; margin-block: 3u 1u; border-radius: 1.5u; background: var(--orange); }
+.bar-2 { background: var(--black); }
+.dot { display: inline-block; width: 9u; height: 9.5u; margin-inline-end: 3u; border-radius: 2.5u; background: var(--key); box-shadow: inset 0 -1.5u 0 var(--key-side); }
+.dot.off { background: #ffffff; box-shadow: inset 0 0 0 1u rgba(0, 0, 0, 0.2), inset 0 -1.5u 0 #d9d8d2; }
+
+/* ------------------------------------------------------------------ figures and formulas */
+figure.diagram { margin-block: 15u; text-align: center; break-inside: avoid; }
+/* No place for the picture on its page: it goes to the top of the next page, and the text continues. */
+figure.diagram--top { float-reference: page; float: top; margin-block: 0 18u; }
+figure.diagram > :is(.label, h3) { margin-block: 0 10u; text-align: start; }
+figure.diagram img { display: block; margin-inline: auto; width: var(--figure); height: auto; border-radius: var(--corner); }
+figure.diagram figcaption { max-width: 330u; margin: 8u auto 0; font-size: 9.7u; line-height: 1.85; color: var(--soft); text-align: center; text-wrap: balance; }
+.katex { direction: ltr; unicode-bidi: isolate; font-size: 1.08em; text-align: left; }
+.katex .mord.text, .katex .text { font-family: KaTeX_Main, 'Vazirmatn', serif; }
+.math-inline { direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
+.math-long { white-space: normal; }
+/* The paragraph after a formula explains its letters, so it stays with it. */
+figure.math-block { display: block; direction: ltr; text-align: center; break-inside: avoid; break-after: avoid; margin-block: 13u; font-size: 1.04em; line-height: 1.3; }
+figure.math-block > bdi { display: block; }
+figure.math-block .katex-display { margin: 0; }
+section[dir='ltr'] { direction: ltr; text-align: left; }

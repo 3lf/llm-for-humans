@@ -1,0 +1,123 @@
+name: PDF and EPUB
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - README.md
+      - basics/examples/**
+      - basics/README.md
+      - basics/part-*.md
+      - basics/figures/**
+      - engineering/README.md
+      - engineering/part-*.md
+      - engineering/figures/**
+      - engineering/code/**
+      - engineering/tools/selected-rows.json
+      - images/**
+      - press/**
+      - .github/actions/**
+      - .github/workflows/pdf.yml
+      - .github/workflows/release.yml
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        description: The version for the title of the PDFs, for example v2.0.0
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  # A release has its own group, so that a pull request never stops it.
+  group: pdf-${{ inputs.version || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build and check both volumes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      RELEASE_VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: press/package-lock.json
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: ./.github/actions/book-python
+
+      - name: Install the qpdf version that pikepdf uses
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o qpdf.zip https://github.com/qpdf/qpdf/releases/download/v12.4.4/qpdf-12.4.4-bin-linux-x86_64.zip
+          echo '97a6a97d983827e9e89694b02936c41bd832af0646a7dd0058825cb4f6da4f04  qpdf.zip' | sha256sum -c -
+          unzip -q qpdf.zip -d qpdf
+          qpdf/bin/qpdf --version | grep -Fx 'qpdf version 12.4.4'
+          qpdf/bin/qpdf --empty - > /dev/null
+          echo "$RUNNER_TEMP/qpdf/bin" >> "$GITHUB_PATH"
+
+      - name: Install the two browsers
+        run: |
+          npm ci --ignore-scripts --prefix press
+          (cd press/node_modules/readme-press && npx --no-install puppeteer browsers install chrome)
+          (cd engineering/code && uv run playwright install --only-shell chromium)
+
+      - name: Test the book tools
+        run: npm test --prefix press
+
+      - name: Check chapter links and exercises
+        run: node press/content.mjs
+
+      - name: Draw the figures
+        run: npm run figures --prefix press
+
+      - name: Build the books
+        shell: bash
+        working-directory: press
+        run: |
+          set -euo pipefail
+          for book in basics engineering; do
+            npm run "$book" | tee -a build.log
+            npm run "$book" print | tee -a build.log
+          done
+          if grep -E '^page [0-9]+: \[(TITLE_SPLIT|PAGE_OVERFLOW)\]' build.log; then
+            echo '::error::Something does not fit on its page. The lines above say where.'
+            exit 1
+          fi
+
+      - name: Check the menus against the four PDFs
+        run: npm run numbers --prefix press
+
+      - name: Check the PDFs
+        run: |
+          uv run press/check_pdf.py basics --version "$RELEASE_VERSION"
+          uv run press/check_pdf.py engineering --version "$RELEASE_VERSION"
+
+      - name: Add the chapter pages from each PDF to its EPUBs
+        working-directory: press
+        run: |
+          SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
+          export SOURCE_DATE_EPOCH
+          node epub.mjs --pages
+
+      - name: Check the books against the source commit
+        run: |
+          node press/collection.mjs
+          cd press/dist/collection
+          sha256sum --check --strict SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: books
+          path: press/dist/collection/
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,10 @@
+name: پیشنهاد
+description: مثال تازه، موضوعی که جاش خالیه یا هر فکر دیگه
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: پیشنهادت چیه و به درد کی می‌خوره؟
+    validations:
+      required: true

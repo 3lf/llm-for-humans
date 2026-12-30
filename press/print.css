@@ -1,0 +1,60 @@
+/* The edition for paper: white pages, thin lines and line drawings, so it needs little ink. It comes after theme.css
+   and after the colours of the volume. Nothing here changes the height of a block: a page number of the edition for the
+   screen is also right on paper. So a line around a block is an inner shadow, not a border. */
+:root { --paper: #ffffff; --ink: #000000; --strong: #000000; --black: #000000; --soft: #55585f; --line: #c9cbd0; --box: #ffffff; --zebra: #ffffff; --head: #ffffff; --on-head: #000000; --part-bar: #ffffff;
+  --key: #ffffff; --key-side: #dcdde0; --key-ink: #000000; --vol: #ffffff; --vol-side: #dcdde0; --vol-ink: #000000;
+  --wall: #ffffff; --on-wall: #000000; --on-wall-soft: #55585f; --on-wall-signal: #000000; }
+:is(.key, .sign) { border: 1u solid #000000; }
+.colophon-kicker::before { border: 1u solid #000000; }
+.chapter-body ul > li::before { background: #000000; }
+.key { line-height: 24u; }
+.key.vol { line-height: 18u; }
+.cover .volume .key { line-height: 30u; }
+.toc-part-head .key { line-height: 21u; }
+.question > .key { line-height: 19u; }
+.answer-details .question > .key { line-height: 15.5u; }
+
+/* Line drawings in the place of the pictures. */
+.cover .deck { color: #55585f; }
+.cover .pin { background: #000000; }
+.cover .pin::before { background: #000000; }
+.sentence { position: absolute; inset-inline: 42u; top: 380u; display: flex; justify-content: center; gap: 7u; }
+.sentence b { flex: 1; height: 62u; border: 1.4u solid #000000; border-radius: 11u; box-shadow: inset 0 -7u 0 #e4e5e8; font: 800 19u/50u var(--display); text-align: center; }
+.sentence b:last-child { background: #000000; color: #ffffff; box-shadow: none; }
+.dial b { position: absolute; width: 60u; height: 40u; margin: -20u -30u; font: 850 27u/40u var(--display); text-align: center; color: #9a9da5; }
+.dial b.on { font-weight: 900; font-size: 34u; color: #000000; }
+.chapter-opener { border-bottom: 1.5u solid #000000; }
+.chapter-opener .face { position: absolute; left: 66u; top: 57u; width: 122u; height: 126u; border: 2u solid #000000; border-radius: 24u; box-shadow: inset 0 -13u 0 #e4e5e8; font: 900 58u/106u var(--display); text-align: center; }
+.chapter-opener .face .icon { width: 74u; height: 74u; margin: 18u auto 0; }
+
+.toc-part-head { box-shadow: inset 0 0 0 1u #000000; }
+.colophon-update, .note, .turn, pre.example, .promptblock, .answer-details, .chapter-body blockquote { background: none; box-shadow: inset 0 0 0 1u var(--line); }
+.turn { --bubble: none; }
+:is(.note-warn, .turn-bad) { box-shadow: inset 0 0 0 1u #b42318; }
+.turn-good { box-shadow: inset 0 0 0 1u #1f8a4c; }
+.chapter-body code { background: none; }
+.chapter-body code.persian { box-shadow: inset 0 0 0 1u var(--line); }
+
+.codeblock { background: #ffffff; box-shadow: inset 0 0 0 1u #9a9da5; }
+.file { background: none; border-bottom: 1u solid var(--line); color: var(--soft); }
+.file .code-link { color: var(--ink); }
+.file::before { background: none; border: 1.2u solid #000000; }
+.codeblock code { color: #000000; }
+.codeblock span[style*='#E1E4E8'] { color: #000000 !important; }
+.codeblock span[style*='#F97583'] { color: #a83206 !important; }
+.codeblock span[style*='#9ECBFF'] { color: #146136 !important; }
+.codeblock span[style*='#79B8FF'] { color: #7a4a00 !important; }
+.codeblock span[style*='#B392F0'] { color: #1d4f91 !important; }
+.codeblock span[style*='#FFAB70'] { color: #7a4a00 !important; }
+.codeblock span[style*='#6A737D'] { color: #5d616b !important; }
+.codeblock span[style*='#DBEDFF'] { color: #146136 !important; }
+.codeblock span[style*='#85E89D'] { color: #7a4a00 !important; }
+.codeblock :is(.noted, .say) { background: none; }
+.codeblock .say, .codeblock .say b { color: #a83206; }
+
+thead tr { background: none; }
+thead th { padding-block: 5.5u; border-block: 1.5u solid #000000; border-radius: 0 !important; }
+.bar-2 { background: #6b6e76; }
+.dot { background: #000000; box-shadow: none; }
+.dot.off { box-shadow: inset 0 0 0 1u #000000; }
+figure.diagram img { border-radius: 0; }

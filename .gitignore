@@ -1,6 +1,6 @@
 *.log
-/.venv/
-/book/__pycache__/
-/book/content-inventory.candidate.json
-/book/dist/
-/book/node_modules
+.DS_Store
+__pycache__/
+node_modules
+press/.build/
+press/dist/
