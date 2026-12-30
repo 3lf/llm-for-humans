@@ -1,7 +1,7 @@
 // Print preparation rewrites the Markdown. Keep both sets of source coordinates private.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { toString } from 'mdast-util-to-string';
@@ -138,17 +138,18 @@ export async function bookLocations(book, { quality = 'high', manifestPath } = {
   };
 }
 
-export function addPageList(index, receipt, rawPath, finalPath) {
-  if (index.quality !== 'high' || !index.sourceCommit || !/^[a-f0-9]{64}$/u.test(index.pdfSha256) ||
+export function finishEpub(index, receipt, rawPath, finalPath, outputs = []) {
+  if (index && (index.quality !== 'high' || !index.sourceCommit || !/^[a-f0-9]{64}$/u.test(index.pdfSha256) ||
       receipt.pages !== 0 || receipt.chapters !== index.chapters.length ||
-      ['repository', 'sourceCommit', 'releaseVersion', 'title', 'edition', 'sourceSha256'].some(k => receipt[k] !== index[k])) {
+      ['repository', 'sourceCommit', 'releaseVersion', 'title', 'edition', 'sourceSha256'].some(k => receipt[k] !== index[k]))) {
     throw new Error('The EPUB and the reading PDF need the same source and edition.');
   }
-  const data = execFileSync('python3', ['-I', join(here, 'page-list.py'), rawPath], {
-    input: JSON.stringify({ sha256: receipt.sha256, pdf: index.pdfSha256, chapters: index.chapters }), maxBuffer: 128 * 1024 ** 2,
-  });
-  writeFileSync(finalPath, data, { flag: 'wx' });
-  return { ...receipt, file: basename(finalPath), pages: index.chapters.length, bytes: data.length, sha256: sha(data) };
+  const { links, removed } = JSON.parse(execFileSync('python3', ['-I', join(here, 'page-list.py'), rawPath, finalPath], {
+    input: JSON.stringify({ sha256: receipt.sha256, pdf: index?.pdfSha256, chapters: index?.chapters ?? null, outputs }),
+  }));
+  const data = readFileSync(finalPath);
+  return { ...receipt, file: basename(finalPath), pages: index?.chapters.length ?? 0, links,
+    assets: receipt.assets - removed, bytes: data.length, sha256: sha(data) };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
