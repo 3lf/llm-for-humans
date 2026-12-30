@@ -1,20 +1,20 @@
 // What dress.mjs makes from the HTML of README Press. Each test is one thing that a reader of the PDF saw wrong.
 // It needs the browser of the PDF build, because only a browser knows on which side a letter stands.
 import assert from 'node:assert/strict';
-import { realpathSync } from 'node:fs';
-import { createRequire } from 'node:module';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, relative } from 'node:path';
 import { after, before, test } from 'node:test';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import puppeteer from 'puppeteer';
+import { layoutHooks } from '../layout.mjs';
 import { dress, furnish } from '../dress.mjs';
 
-const { resolve } = createRequire(realpathSync(fileURLToPath(import.meta.resolve('readme-press'))));
-const { default: puppeteer } = await import(pathToFileURL(resolve('puppeteer')).href);
 let browser;
 before(async () => { browser = await puppeteer.launch({ args: process.env.CI ? ['--no-sandbox'] : [] }); });
 after(() => browser.close());
 
 const page = (body) => `<html dir="rtl"><head><style></style></head><body><section class="colophon"></section>
-<nav class="book-toc"><header class="toc-intro"><div class="toc-head">فهرست</div></header></nav>
+<nav class="book-toc" id="rp:contents"><header class="toc-intro"><div class="toc-head">فهرست</div></header></nav>
 <section class="chapter in-part-1"><header class="chapter-opener"><h1 id="one">فصل ۱: نمونه</h1></header><div class="chapter-body">${body}</div></section></body></html>`;
 const facts = {
   book: 'engineering', print: false, sample: true, first: 1, notes: {}, tight: [], layers: [], icons: ['tip'], legend: [['کادرها', [['tip', 'نکته']]]],
@@ -38,6 +38,18 @@ async function dressed(body, read) {
 }
 const code = (line) => dressed(`<div class="codeblock" dir="ltr" data-lang="python"><pre><code dir="ltr"><span class="line"><span>${line}</span></span></code></pre></div>`, () => globalThis.see('.codeblock .line'));
 
+test('the map covers the full viewport and fingerprints the original chapter files', async (t) => {
+  const folder = mkdtempSync(join(tmpdir(), 'layout-'));
+  t.after(() => rmSync(folder, { recursive: true, force: true }));
+  writeFileSync(join(folder, 'dress.json'), '{}');
+  const hooks = layoutHooks('basics', relative(join(import.meta.dirname, '..'), folder));
+  for (const file of ['README.md', 'part-01.md', 'part-09.md']) assert.ok(hooks.inputs.includes('../basics/' + file));
+  const tab = await browser.newPage();
+  t.after(() => tab.close());
+  await hooks.beforeViewer({ page: tab });
+  assert.ok(tab.viewport().height >= 240 * 96 / 25.4);
+});
+
 test('the page number links to the project only on numbered pages', async () => {
   const tab = await browser.newPage();
   const url = 'https://github.com/3lf/llm-for-humans';
@@ -48,10 +60,10 @@ test('the page number links to the project only on numbered pages', async () => 
   await tab.close();
 });
 test('a link to the contents reaches the navigation that README Press creates', async () => {
-  const link = `<a href="book.md#${encodeURI('فهرست-مطالب')}">فهرست</a>`;
+  const link = `<a href="#rp:contents">فهرست</a>`;
   assert.equal(await dressed(link, () => {
     const href = document.querySelector('.chapter-body a').getAttribute('href');
-    return document.querySelector(decodeURI(href)) === document.querySelector('.book-toc');
+    return document.getElementById(href.slice(1)) === document.querySelector('.book-toc');
   }), true);
 });
 test('the keys of an exercise and its answer point to each other', async () => {

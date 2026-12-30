@@ -20,12 +20,24 @@
     "figures:print": "cd ../engineering/code && FIGURE_THEME=paper uv run --group figures python ../figures/render.py --out ../../press/.build/figures-print && FIGURE_THEME=paper uv run --group figures python ../figures/render.py --basics --out ../../press/.build/figures-print"
   },
   "dependencies": {
-    "katex": "^0.19.1",
+    "katex": "0.19.1",
     "mdast-util-to-string": "^4.0.0",
-    "readme-press": "0.4.0",
+    "puppeteer": "25.9.0",
+    "readme-press": "https://codeload.github.com/3lf/readme-press/tar.gz/c71f013ec1dffd873321980ef0116d716f177cc1",
     "remark-gfm": "^4.0.1",
     "remark-parse": "^11.0.0",
     "unified": "^11.0.5",
     "unist-util-visit": "^5.2.0"
+  },
+  "overrides": {
+    "i18next-ko": {
+      "i18next": "^26.3.4"
+    },
+    "chromium-bidi": {
+      "zod": "^4.6.6"
+    },
+    "katex": "$katex",
+    "puppeteer": "$puppeteer",
+    "@vivliostyle/viewer": "2.45.0"
   }
 }

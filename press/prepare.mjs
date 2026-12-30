@@ -1,12 +1,10 @@
 // Make one PDF source from the book pages. Set the formulas before the layout.
-//
-// README Press 0.4.0 has no math support. Its bidi pass leaves <bdi> subtrees alone, so each
-// formula becomes KaTeX HTML inside <bdi dir="ltr">. The engine itself is not changed.
 import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { basename, dirname, join, posix } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import katex from 'katex';
+import puppeteer from 'puppeteer';
 import { unified } from 'unified';
 import remarkParse from 'remark-parse';
 import remarkGfm from 'remark-gfm';
@@ -18,7 +16,6 @@ import { imageAttributes, imageTag, UI_ICON } from './github-page.mjs';
 
 const fromPress = createRequire(realpathSync(fileURLToPath(import.meta.resolve('readme-press'))));
 const sharp = fromPress('sharp');
-const { default: puppeteer } = await import(pathToFileURL(fromPress.resolve('puppeteer')).href);
 const parser = unified().use(remarkParse).use(remarkGfm);
 const WEB_ONLY = /<!-- web-only:start -->((?:(?!<!-- web-only:start -->)[\s\S])*?)<!-- web-only:end -->\n*/gu;
 function withoutWebParts(page) {
@@ -237,6 +234,7 @@ export function joinParts(root, file, repositoryBlob) {
 /** file: the page of a book. change: gives its text other clothes. onlyChapters: [from, to] for a sample.
     pictures: a folder with a white copy of each picture, for paper. floats: the pictures that go to the top of the next page. */
 export async function buildSource({ root, file, outDir, repositoryBlob, change, onlyChapters = null, pictures = null, floats = [] }) {
+  sharp.block({ operation: ['VipsForeignLoadSvg'] });
   // Transparent corners cost much space in a PDF. So each picture becomes a PNG without them, and theme.css cuts the corners.
   const images = new Map();
   const imagePath = (url) => {
@@ -247,7 +245,7 @@ export async function buildSource({ root, file, outDir, repositoryBlob, change, 
   };
   const source = change(joinParts(root, file, repositoryBlob));
   // Names from <a id> point to the heading after them. The PDF only links to headings.
-  const slugger = new GithubSlugger(), targets = new Map(), chapters = [];
+  const slugger = new GithubSlugger(), targets = new Map();
   let waiting = [];
   const document = parser.parse(source);
   const words = (node) => toString(node, { includeHtml: false, includeImageAlt: false }).trim();
@@ -262,7 +260,6 @@ export async function buildSource({ root, file, outDir, repositoryBlob, change, 
     if (id) waiting.push(id);
     if (node.type !== 'heading') return;
     const slug = slugger.slug(toString(node).trim());
-    if (node.depth === 1) chapters.push(slug);
     for (const name of [...waiting, slug]) {
       if (targets.has(name)) throw new Error(`Duplicate PDF anchor: #${name}`);
       targets.set(name, slug);
@@ -290,8 +287,6 @@ export async function buildSource({ root, file, outDir, repositoryBlob, change, 
     const [path, hash] = decodeURIComponent(node.url).split('#');
     const target = path && posix.normalize(posix.join(posix.dirname(file), path));
     let url = !path && targets.has(hash) ? `#${encodeURI(targets.get(hash))}` : null;
-    // README Press removes the second heading. Keep a self-link until dress adds the new contents.
-    if (url && targets.get(hash) === chapters[1]) url = `book.md${url}`;
     if (path && existsSync(join(root, target))) {
       const base = statSync(join(root, target)).isDirectory() ? repositoryBlob.replace(/\/blob\/([^/]+)$/u, '/tree/$1') : repositoryBlob;
       url = new URL(target, `${base}/`).href + (hash ? `#${encodeURI(hash)}` : '');

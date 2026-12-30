@@ -1,13 +1,16 @@
 // The common part of the two settings files: the steps from the page to the source, and what README Press must know.
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { layoutHooks } from './layout.mjs';
 import { onePage } from './github-page.mjs';
 import { buildLook } from './look.mjs';
 import { addContents, buildSource, fitDisplayMath, warnOldFigures } from './prepare.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const repository = 'https://github.com/3lf/llm-for-humans';
-const AUTHOR = 'علی نجفی', DATE = 'دی ۱۴۰۵';
+export const repository = 'https://github.com/3lf/llm-for-humans';
+export const AUTHOR = 'علی نجفی';
+export const LICENSE = 'متن و شکل‌ها با مجوز CC BY-SA 4.0 و همه کدها با مجوز MIT';
+const DATE = 'دی ۱۴۰۵';
 
 /** A release uses its tag. A preview uses the source commit of the build. */
 export function sourceRoot({ RELEASE_VERSION: tag, GITHUB_REPOSITORY: repo, GITHUB_SHA: sha }) {
@@ -31,7 +34,8 @@ function sample() {
 
 /** book: the name of its folder. page: the headings for onePage. edition: each volume counts its own. see basics.config.mjs for the rest. */
 export async function defineBook({ book, page, starts, skip, floats, tight, notes, screenPictures = null, figureCode, title, subtitle, edition, subject, cover, chapterOnly, pdf }) {
-  const print = process.env.EDITION === 'print', chapters = sample(), folder = `.build/${book}`, outDir = join(here, folder);
+  const print = process.env.EDITION === 'print';
+  const chapters = sample(), folder = `.build/${book}${chapters ? '-sample' : ''}${print ? '-print' : ''}`, outDir = join(here, folder);
   const root = resolve(here, '..'), pictures = print ? 'press/.build/figures-print' : screenPictures;
   if (pictures) warnOldFigures(root, figureCode, pictures);
   const questions = [], repositoryBlob = sourceRoot(process.env);
@@ -46,10 +50,16 @@ export async function defineBook({ book, page, starts, skip, floats, tight, note
   return {
     source: `${folder}/book.md`,
     projectRoot: '..',
-    outputDir: `dist/${book}${chapters ? '-sample' : ''}${print ? '-print' : ''}`, // README Press deletes other files there
+    outputDir: `dist/${book}${chapters ? '-sample' : ''}${print ? '-print' : ''}`,
     theme: { directory: `${folder}/theme` },
-    metadata: { title, subtitle, author: AUTHOR, edition, localDate: DATE, language: 'fa', direction: 'rtl', numerals: 'persian', license: 'متن و شکل‌ها با مجوز CC BY-SA 4.0 و همه کدها با مجوز MIT', subject, creator: 'README Press' },
-    repository: { url: repository, branch: 'main' },
+    metadata: { title, subtitle, author: AUTHOR, edition, localDate: DATE, language: 'fa', direction: 'rtl', numerals: 'persian', license: LICENSE, subject, creator: 'README Press' },
+    repository: { url: repository, branch: 'main', qr: { dark: '#1b1c20', light: '#ffffff' } },
+    renderTimeoutMs: 1_800_000, // Budget for a full volume on the Linux runner.
+    recompress: true,
+    sourceMap: true,
+    pageLabels: true,
+    proof: process.env.PROOF === '1',
+    hooks: layoutHooks(book, folder),
     labels: {
       latestTitle: 'صفحهٔ پروژه در گیت‌هاب',
       latestBody: 'با دوربین گوشی این کد رو اسکن کن یا روی آدرس زیر بزن.',

@@ -11,6 +11,8 @@ It opens every page, so a book needs a minute.
 """
 
 import argparse
+import hashlib
+import json
 import os
 import re
 import subprocess
@@ -29,6 +31,7 @@ from llmeng.book import read_book, snippet_ranges
 ROOT = Path(__file__).resolve().parent.parent
 FONTS = ("Vazirmatn", "Estedad", "JetBrainsMono", "KaTeX")
 DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹", "0123456789")
+TO_FA = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
 PART = re.compile(r"بخش [۰-۹]+: ")
 FOOT = 0.09  # the part of a page with its number
 HOME = "https://github.com/3lf/llm-for-humans"
@@ -215,6 +218,28 @@ def look_at_pages(
     return found
 
 
+def check_map(file: Path, pdf: pikepdf.Pdf, quality: str) -> list[str]:
+    """Match a local build to the printed numbers, the private map and its PDF."""
+    manifest = file.with_name("manifest.json")
+    if not manifest.is_file():
+        return []  # A standalone public PDF has no private build data.
+    output = json.loads(manifest.read_text("utf-8"))["outputs"][quality]
+    entry = output.get("sourceMap")
+    if not entry:
+        return ["no source map in the build manifest"]
+    raw = file.with_name(entry["file"]).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != entry["sha256"]:
+        return ["the source map changed after the build"]
+    mapping = json.loads(raw)
+    if mapping["pdfSha256"] != hashlib.sha256(file.read_bytes()).hexdigest():
+        return ["the source map belongs to another PDF"]
+    # The cover counts as page one even though it has no footer.
+    expected = [str(i).translate(TO_FA) for i in range(1, len(pdf.pages) + 1)]
+    if mapping["pageLabels"] != expected or [p.label for p in pdf.pages] != expected:
+        return ["the PDF labels or source map disagree with the printed numbers"]
+    return []
+
+
 def check(book: str, version: str | None) -> list[str]:
     files = read_book(ROOT / book)
     snippets = snippet_links(files)
@@ -234,6 +259,8 @@ def check(book: str, version: str | None) -> list[str]:
             pages, title = len(pdf.pages), str(pdf.docinfo.get("/Title", ""))
             links, footers = links_of(pdf)
             fonts = fonts_of(pdf)
+            quality = "print" if folder.endswith("-print") else "high"
+            map_errors = check_map(file, pdf, quality)
             with pdf.open_outline() as outline:
                 parts = [part for part in outline.root if PART.match(part.title)]
                 listed = sum(len(part.children) for part in parts)
@@ -252,7 +279,7 @@ def check(book: str, version: str | None) -> list[str]:
                 (pages == stated, f"{pages} pages, the README says {stated}"),
             ]
         lengths.append(pages)
-        found = [text for good, text in tests if not good]
+        found = map_errors + [text for good, text in tests if not good]
         found += [
             f"page {n} has a font that is not ours: {name}"
             for name, n in fonts.items()

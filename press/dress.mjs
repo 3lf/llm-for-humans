@@ -149,11 +149,6 @@ export function dress(o) {
 
   /* ---- contents ---- */
   const toc = document.querySelector('.book-toc');
-  for (const link of all('a[href^="book.md#"]')) {
-    const hash = link.getAttribute('href').slice('book.md'.length);
-    toc.id = decodeURIComponent(hash.slice(1));
-    link.setAttribute('href', hash);
-  }
   toc.querySelector('.toc-intro').innerHTML = `<h2><i class="sign"></i><span class="title">${text(toc.querySelector('.toc-head'))}</span></h2>`;
   all('.pno', toc).forEach((e, i) => { e.className = 'key'; e.textContent = fa(i + 1); });
   all('.toc-chapter', toc).forEach((row, i) => {
