@@ -2,6 +2,8 @@
 
 import importlib
 import json
+import math
+import re
 import tomllib
 from importlib.metadata import version
 
@@ -28,14 +30,12 @@ EXACT = [
 ]
 LOCK = tomllib.loads((results.ROOT / "uv.lock").read_text(encoding="utf-8"))
 LOCKED = {package["name"]: package["version"] for package in LOCK["package"]}
+CPU_BUILD = LOCKED["torch"] + "+cpu"
 SLOW = ["ch03_numbers", "ch22_hardware", "ch23_benchmarking"]
 
 
 def match_lock(torch: str, numpy: str) -> bool:
-    return (
-        torch in (LOCKED["torch"], LOCKED["torch"] + "+cpu")
-        and numpy == LOCKED["numpy"]
-    )
+    return torch in (LOCKED["torch"], CPU_BUILD) and numpy == LOCKED["numpy"]
 
 
 def test_only_the_cpu_build_of_the_locked_torch_version_is_equivalent():
@@ -46,6 +46,138 @@ def test_only_the_cpu_build_of_the_locked_torch_version_is_equivalent():
     assert not match_lock(torch + "+cu130", numpy)
     assert not match_lock(torch + "+cpu", numpy + "+cpu")
     assert not match_lock(torch, "0.0.0")
+
+
+def check_data(path, actual, expected):
+    """Check types, structure and every value. Limit roundoff to named results."""
+    assert type(actual) is type(expected), path
+    if isinstance(expected, dict):
+        assert actual.keys() == expected.keys(), path
+        for key, item in expected.items():
+            check_data((*path, key), actual[key], item)
+    elif isinstance(expected, list):
+        assert len(actual) == len(expected), path
+        for i, item in enumerate(expected):
+            check_data((*path, i), actual[i], item)
+    elif isinstance(expected, float):
+        assert math.isfinite(actual) and math.isfinite(expected), path
+        match path:
+            case ("ch06_fit", "axis", _):
+                limit = 4 * math.ulp(expected)
+            case (
+                ("ch06_fit", "bottoms", _, 1)
+                | ("ch06_fit", "law" | "target_tokens", _)
+                | ("ch06_fit", "band", _, _)
+                | ("ch06_fit", "table", _, 4 | 5)
+            ):
+                # The largest relative error in the FP64 fits was 3e-13.
+                limit = 1e-12 * abs(expected)
+            case ("ch12_data", "curve", _, 1 | 3):
+                # The FP32 formula subtracts similar values. The gap reached 2**-26.
+                assert 0 <= actual <= 1, path
+                limit = 2**-25
+            case ("ch18_distillation", "forward", _):
+                # The largest relative error in the FP32 curve was 8.7e-8.
+                assert 0 <= actual <= 1, path
+                limit = 2e-7 * abs(expected)
+            case _:
+                limit = 0
+        assert abs(actual - expected) <= limit, path
+    else:
+        assert actual == expected, path
+
+
+def check_recording(script, text, data, recorded, torch):
+    cpu = torch == CPU_BUILD
+    lines = recorded["text"]
+    if cpu and script == "ch14_distributed_training":
+        heading = "tensor parallel FFN on 4 devices against 1 device"
+        i = lines.index(heading) + 1
+        assert len(text) == len(lines)
+        assert text[:i] == lines[:i] and text[i + 1 :] == lines[i + 1 :]
+        for line in (text[i], lines[i]):
+            match = re.fullmatch(
+                r"max diff ([0-9]e[+-][0-9]{2}), each device sent 1\.50 times x", line
+            )
+            assert match, line
+            gap = float(match[1])
+            assert 0 <= gap <= 1e-15 and f"{gap:.0e}" == match[1], line
+    else:
+        assert text == lines
+    # Only paths on the CPU build can match the roundoff rules.
+    path = (script,) if cpu else ("strict", script)
+    check_data(path, data, recorded["data"])
+
+
+@pytest.mark.parametrize(
+    ("script", "path", "linux"),
+    [
+        ("ch06_fit", ("band", 1, 56), 418490037310.2275),
+        ("ch12_data", ("curve", 1, 3), 0.0002602864697109908),
+        ("ch18_distillation", ("forward", 19), 0.011875838041305542),
+    ],
+)
+def test_only_the_cpu_build_allows_roundoff_in_the_recorded_curves(script, path, linux):
+    recorded, data = results.read(script)[script], results.load(script)
+    row = data
+    for key in path[:-1]:
+        row = row[key]
+    row[path[-1]] = linux
+    check_recording(script, recorded["text"], data, recorded, CPU_BUILD)
+    with pytest.raises(AssertionError):
+        check_recording(script, recorded["text"], data, recorded, LOCKED["torch"])
+    for bad in (linux * 1.001, math.nan, math.inf, 0):
+        row[path[-1]] = bad
+        with pytest.raises(AssertionError):
+            check_recording(script, recorded["text"], data, recorded, CPU_BUILD)
+
+
+def test_cpu_checks_the_grid_inputs_observations_and_structure_exactly():
+    for path in (
+        ("ch06_fit", "bottoms", 0, 0),
+        ("ch06_fit", "table", 0, 0),
+        ("ch12_data", "curve", 1, 2),
+        ("ch18_distillation", "teacher", 0),
+        ("ch14_distributed_training", "scaling", "speedup", "NVLink 4", 0),
+    ):
+        with pytest.raises(AssertionError):
+            check_data(path, math.nextafter(1.0, 0.0), 1.0)
+    with pytest.raises(AssertionError):
+        check_data(("ch12_data", "curve", 7, 1), math.nextafter(1.0, 2.0), 1.0)
+    path = ("ch18_distillation",)
+    for wrong in ({}, {"forward": []}, {"forward": [1]}, {"forward": [True]}):
+        with pytest.raises(AssertionError):
+            check_data(path, wrong, {"forward": [1.0]})
+
+
+@pytest.mark.parametrize("torch", [LOCKED["torch"], CPU_BUILD])
+def test_a_boolean_cannot_replace_a_gpu_count(torch):
+    script = "ch14_distributed_training"
+    recorded, data = results.read(script)[script], results.load(script)
+    data["scaling"]["gpus"][0] = True
+    with pytest.raises(AssertionError):
+        check_recording(script, recorded["text"], data, recorded, torch)
+
+
+def test_only_the_cpu_ffn_residual_can_differ():
+    script = "ch14_distributed_training"
+    recorded = results.read(script)[script]
+    text = [
+        line.replace("max diff 9e-16,", "max diff 5e-16,") for line in recorded["text"]
+    ]
+    check_recording(script, text, recorded["data"], recorded, CPU_BUILD)
+    with pytest.raises(AssertionError):
+        check_recording(script, text, recorded["data"], recorded, LOCKED["torch"])
+    for source, bad in (
+        ("5e-16", "2e-15"),
+        ("5e-16", "-5e-16"),
+        ("5e-16", "nan"),
+        ("1.50 times x", "1.51 times x"),
+        ("FFN on 4", "FFN on 3"),
+    ):
+        changed = [line.replace(source, bad) for line in text]
+        with pytest.raises(AssertionError):
+            check_recording(script, changed, recorded["data"], recorded, CPU_BUILD)
 
 
 @pytest.mark.skipif(
@@ -60,8 +192,9 @@ def test_the_recording_is_what_the_script_prints_today(script, capsys, monkeypat
     monkeypatch.setattr(results, "save", saved.__setitem__)
     importlib.import_module(script).main()
     recorded = results.read(script)[script]
-    assert capsys.readouterr().out.splitlines() == recorded["text"]
-    assert json.loads(json.dumps(saved.get(script))) == recorded["data"]
+    text = capsys.readouterr().out.splitlines()
+    data = json.loads(json.dumps(saved.get(script)))
+    check_recording(script, text, data, recorded, version("torch"))
 
 
 def test_a_script_that_crashes_is_not_recorded(tmp_path, monkeypatch, capsys):

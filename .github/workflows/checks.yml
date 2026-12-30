@@ -68,7 +68,7 @@ jobs:
       - name: Pytest
         working-directory: engineering/code
         run: uv run pytest -q --junitxml="$RUNNER_TEMP/engineering.xml"
-      - name: Verify all 15 exact comparisons
+      - name: Verify all 15 recording comparisons
         working-directory: engineering/code
         run: |
           uv run python - "$RUNNER_TEMP/engineering.xml" <<'PY'
