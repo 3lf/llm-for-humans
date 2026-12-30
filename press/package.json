@@ -22,7 +22,7 @@
   "dependencies": {
     "katex": "0.19.1",
     "mdast-util-to-string": "^4.0.0",
-    "puppeteer": "25.9.0",
+    "puppeteer": "26.3.0",
     "readme-press": "https://codeload.github.com/3lf/readme-press/tar.gz/c71f013ec1dffd873321980ef0116d716f177cc1",
     "remark-gfm": "^4.0.1",
     "remark-parse": "^11.0.0",
