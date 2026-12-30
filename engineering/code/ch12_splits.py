@@ -142,34 +142,49 @@ def print_errors(corpora: dict[int, list[Ticket]]) -> None:
 def compare_labels(trains: dict[int, list[Ticket]], test: list[Ticket]) -> dict:
     """Use the same test rows for all models, before and after the filter."""
     seen = {size: {t.text for t in train} for size, train in trains.items()}
-    common = [t for t in test if all(t.text not in texts for texts in seen.values())]
-    return {
-        size: (
-            score(train, test)[0],
-            sum(t.text in seen[size] for t in test) / len(test),
-            score(train, common)[0],
-        )
-        for size, train in trains.items()
-    }
+    known = set().union(*seen.values())
+    common = [i for i, t in enumerate(test) if t.text not in known]
+    if not common:
+        raise ValueError("No test text is new to all models.")
+    rows = {}
+    for size, train in trains.items():
+        model = WordCounter(train)
+        hits = [model.predict(t) == t.label for t in test]
+        rows[size] = {
+            "accuracy": sum(hits) / len(test),
+            "seen": sum(t.text in seen[size] for t in test) / len(test),
+            "common": len(common),
+            "correct": sum(hits[i] for i in common),
+        }
+    return rows
 
 
-def print_label_count(tests: dict[int, list[Ticket]]) -> None:
+def print_label_count(tests: dict[int, list[Ticket]]) -> list[dict]:
     print("\nmore labels: accuracy on 2,000 test tickets")
     for size in (100, 300, 1_000):
         runs = [score(make_tickets(size, seed), tests[seed])[0] for seed in SEEDS]
         print(f"{size:>7,} labels       {spread(runs)}")
     sizes = (3_000, 30_000)
-    comparisons = []
+    comparisons = {}
     for seed in SEEDS:
         trains = {size: make_tickets(size, seed) for size in sizes}
-        comparisons.append(compare_labels(trains, tests[seed]))
+        comparisons[seed] = compare_labels(trains, tests[seed])
     for size in sizes:
-        scores, seen, unseen = zip(*(run[size] for run in comparisons), strict=True)
+        rows = [run[size] for run in comparisons.values()]
+        scores = [row["accuracy"] for row in rows]
+        seen = fmean(row["seen"] for row in rows)
+        unseen = fmean(row["correct"] / row["common"] for row in rows)
         print(f"{size:>7,} labels       {spread(scores)}")
-        print(
-            f"  seen text: {fmean(seen):.1%}, accuracy on common unseen rows: "
-            f"{fmean(unseen):.1%}"
-        )
+        print(f"  seen text: {seen:.1%}, accuracy on common unseen rows: {unseen:.1%}")
+    print("\ncommon unseen rows: correct answers by label count")
+    print("seed    rows" + "".join(f"{size:>10,}" for size in sizes))
+    saved = []
+    for seed, run in comparisons.items():
+        common = run[sizes[0]]["common"]
+        correct = {str(size): run[size]["correct"] for size in sizes}
+        saved.append({"seed": seed, "rows": common, "correct": correct})
+        print(f"{seed:>4}{common:>8,}" + "".join(f"{n:>10,}" for n in correct.values()))
+    return saved
 
 
 def print_noise(corpora: dict[int, list[Ticket]], tests: dict[int, list[Ticket]]):
@@ -205,7 +220,7 @@ def main() -> None:
     tests = {seed: make_tickets(2_000, 100 + seed) for seed in SEEDS}
     data = {"splits": print_splits(corpora)}
     print_errors(corpora)
-    print_label_count(tests)
+    data["common_unseen"] = print_label_count(tests)
     print_noise(corpora, tests)
     data["generations"] = print_generations()
     results.save("ch12_splits", data)

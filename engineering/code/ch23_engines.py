@@ -1,6 +1,6 @@
 """Chapter 23: two engines, and a winner that depends on the load."""
 
-from ch23_benchmarking import Engine, keeps_promise, open_loop, steady
+from ch23_benchmarking import Engine, goodput, keeps_promise, open_loop, steady
 from llmeng import results
 from llmeng.serving import (
     OUTPUT,
@@ -91,7 +91,16 @@ def print_arrivals() -> None:
             shares.append(100 * sum(map(keeps_promise, sample)) / len(sample))
         rows.append((rate, *shares))
         print(f"{rate:>6}{shares[0]:>9.1f}%{shares[1]:>10.1f}%{shares[2]:>18.1f}%")
-    results.save("ch23_engines", {"arrivals": rows})
+
+    scaled = make_requests(20, 3_000, seed=0)
+    last = scaled[-1].arrival
+    for request in scaled:
+        request.arrival *= 150 / last
+    open_loop(Engine(**LIGHT), scaled)
+    _, share = goodput(steady(scaled))
+    print(f"Poisson at target 20: {3_000 / last:.2f} req/s")
+    print(f"Same gaps scaled to 150 s: {share:.1%} on time")
+    results.save("ch23_engines", {"arrivals": rows, "scaled_percent": 100 * share})
 
 
 def main() -> None:

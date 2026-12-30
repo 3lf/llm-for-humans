@@ -128,7 +128,8 @@ def window_peaks(spec: ModelSpec, recompute: bool) -> tuple[int, int]:
     saved = spec.layers * (2 * WINDOW * spec.d_model if recompute else block)
     work = block if recompute else 0
     table = 4 * WINDOW * spec.vocab
-    forward = 2 * table  # FP32 logits and log probabilities
+    bf16_logits = 2 * WINDOW * spec.vocab  # loss_on keeps the original until return
+    forward = bf16_logits + 2 * table  # add FP32 logits and log probabilities
     backward = 3 * table  # log probabilities and both gradients
     return saved + max(forward, work), saved + max(backward, work)
 

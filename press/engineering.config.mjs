@@ -27,8 +27,6 @@ const floats = [
   'ch11-capacity',
   'ch12-minhash',
   'ch14-who-holds-what',
-  'ch15-memory',
-  'ch15-dial',
   'ch18-soft-targets',
   'ch18-kl-directions',
   'ch19-real-size',
