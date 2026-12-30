@@ -10,11 +10,19 @@ test('the preview keeps the previous edition separate from both new volumes', ()
   const old = '<a href="https://github.com/3lf/llm-for-humans/releases/tag/v1.1.0">PDF</a>';
   const front = `<details><summary><a id="pdf-1"></a>جلد اول</summary>${pending}${old}</details>
     <details><summary><a id="pdf-2"></a>جلد دوم</summary>${pending}</details>`;
-  assert.equal(checkMenu(front, pending, 1), '../README.md#pdf-1');
-  assert.equal(checkMenu(front, pending, 2), '../README.md#pdf-2');
-  assert.throws(() => checkMenu(front.replace('pdf-2', 'pdf-1'), pending, 1), /once/u);
-  assert.throws(() => checkMenu(front, pending + link(two + '.pdf'), 2), /Unexpected download/u);
-  assert.throws(() => checkMenu(front.replace('v1.1.0', 'latest'), pending, 1), /previous edition/u);
+  const notice = n => `<!-- web-only:start -->
+<sub><a id="release-${n}"></a>فایل‌های این ویرایش ${pending}. ${n === 1 ? old : ''}</sub>
+<!-- web-only:end -->`;
+  const first = notice(1), second = notice(2);
+  assert.equal(checkMenu(front, first, 1), '#release-1');
+  assert.equal(checkMenu(front, second, 2), '#release-2');
+  assert.throws(() => checkMenu(front.replace('pdf-2', 'pdf-1'), first, 1), /once/u);
+  assert.throws(() => checkMenu(front, second + link(two + '.pdf'), 2), /Unexpected download/u);
+  assert.throws(() => checkMenu(front.replace('v1.1.0', 'latest'), first, 1), /previous edition/u);
+  assert.throws(() => checkMenu(front, first.replace(old, ''), 1), /previous edition/u);
+  for (const page of [first, second + second, second.replace('web-only:start', ''), second.replace(pending, '')]) {
+    assert.throws(() => checkMenu(front, page, 2), /release-2/u);
+  }
 });
 
 test('the published menu includes each file of the correct volume', () => {
