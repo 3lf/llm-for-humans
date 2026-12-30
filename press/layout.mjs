@@ -11,7 +11,7 @@ export function layoutHooks(book, folder) {
     .map((path) => relative(import.meta.dirname, path).split(sep).join('/'));
   const digits = '۰۱۲۳۴۵۶۷۸۹';
   return {
-    inputs: ['layout.mjs', 'dress.mjs', 'pdf-text.mjs', 'book.mjs', 'prepare.mjs', 'parts.mjs', 'look.mjs', 'github-page.mjs', file, ...sources],
+    inputs: ['layout.mjs', 'dress.mjs', 'pdf-text.mjs', 'book.mjs', 'volumes.mjs', 'prepare.mjs', 'parts.mjs', 'look.mjs', 'github-page.mjs', file, ...sources],
     async beforeLayout({ page }) {
       await page.evaluate(dress, facts);
     },

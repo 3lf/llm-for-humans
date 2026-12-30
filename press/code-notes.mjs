@@ -1,4 +1,4 @@
-// Short notes inside the most important code of each chapter of the specialised book, only in the PDF.
+// Short notes inside the most important code of each chapter of the specialised book, in the PDF and EPUB editions.
 // The key is the name of an excerpt, as in <!-- src: file#name --> in the chapter. A note is [the whole line, a title,
 // what the line does]. When a line changes, "npm run lint" and the build stop: read the note again, correct it, and copy the new line.
 export const codeNotes = {

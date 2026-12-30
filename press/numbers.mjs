@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sourceFiles } from './parts.mjs';
+import { volumes } from './volumes.mjs';
 
 const root = resolve(fileURLToPath(import.meta.url), '../..'), read = (file) => readFileSync(join(root, file), 'utf8');
 const persian = (n) => String(n).replace(/\d/gu, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -24,7 +25,7 @@ checkDownload('README.md', front);
 const statuses = [...front.matchAll(/<details\b[^>]*>\s*<summary>(.*?)<\/summary>/gsu)];
 const books = [...design.matchAll(/chapters: '([^']*)', pages: '([^']*)', size: '([^']*)'/gu)];
 for (const [i, [book, pdf]] of Object.entries(FILES).entries()) {
-  const [, chapters, pages, size] = books[i], config = read(`press/${book}.config.mjs`);
+  const [, chapters, pages, size] = books[i];
   const facts = `${chapters} فصل، ${pages} صفحه`;
   const files = sourceFiles(join(root, book, 'README.md')).map((file) => relative(root, file));
   const texts = files.map(read), page = texts[0];
@@ -70,8 +71,8 @@ for (const [i, [book, pdf]] of Object.entries(FILES).entries()) {
     need(pages === persian(count), `design.html: the PDF of ${book} has ${count} pages. Set pages to ${persian(count)}.`);
   }
   const parts = [...names.split(`"${book}": [`)[1].split('],')[0].matchAll(/\("([^"]+)", "([^"]+)"\)/gu)];
-  const titles = [...config.matchAll(/\{ title: '([^']+)', startHeading/gu)].map((m) => m[1]);
-  need(parts.map((p) => p[1]).join() === titles.join(), `press/${book}.config.mjs and images/ui/build.py have different names of parts`);
+  const titles = volumes[book].starts.map((part) => part.title);
+  need(parts.map((p) => p[1]).join() === titles.join(), `press/volumes.mjs and images/ui/build.py have different names of parts`);
   if (parts.length !== files.length - 1) {
     need(false, `images/ui/build.py: expected ${files.length - 1} parts for ${book}`);
     continue;
