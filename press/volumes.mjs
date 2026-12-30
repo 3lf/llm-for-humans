@@ -1,7 +1,7 @@
 // PDF and EPUB use the same titles, editions and part boundaries.
 export const volumes = {
   basics: {
-    book: 'basics',
+    book: 'basics', number: 1, stem: 'llm-for-humans-book',
     page: { first: 'مقدمه', contents: 'فهرست مطالب' },
     title: 'LLM به زبان آدمیزاد',
     subtitle: 'راهنمای فارسیِ مدل‌های زبانی بزرگ',
@@ -20,7 +20,7 @@ export const volumes = {
     ],
   },
   engineering: {
-    book: 'engineering',
+    book: 'engineering', number: 2, stem: 'llm-engineering-for-humans-book', imageFormulas: true,
     page: { first: 'مهندسی LLM به زبان آدمیزاد', contents: 'فهرست مطالب' },
     title: 'مهندسی LLM به زبان آدمیزاد',
     subtitle: 'از معماری و آموزش تا اجرای سریع مدل‌های زبانی',
@@ -38,3 +38,9 @@ export const volumes = {
     ],
   },
 };
+
+export function epubVariants({ stem, imageFormulas, title }) {
+  const variants = [{ name: stem, math: 'mathml' }];
+  if (imageFormulas) variants.push({ name: stem + '-images', math: 'image', displayTitle: title + ' (فرمول‌های تصویری)' });
+  return variants;
+}

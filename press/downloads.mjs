@@ -1,7 +1,11 @@
 // The reader must never get a file from the previous edition by mistake.
+import { epubVariants, volumes } from './volumes.mjs';
+
 export const latest = 'https://github.com/3lf/llm-for-humans/releases/latest/download/';
 
-export function checkMenu(front, page, number, stem) {
+export function checkMenu(front, page, number) {
+  const spec = Object.values(volumes).find(volume => volume.number === number);
+  const { stem } = spec;
   const id = 'pdf-' + number;
   const volume = number === 1 ? 'جلد اول' : 'جلد دوم';
   const menus = [...front.matchAll(/<details\b[^>]*>\s*<summary>(.*?)<\/summary>(.*?)<\/details>/gsu)];
@@ -10,8 +14,7 @@ export function checkMenu(front, page, number, stem) {
     throw new Error(`Use #${id} once in the summary for ${volume}. GitHub adds its own prefix.`);
   }
   const body = menu[2], preview = !front.includes(latest);
-  const files = [stem + '.pdf', stem + '-print.pdf', stem + '.epub'];
-  if (number === 2) files.push(stem + '-images.epub');
+  const files = [stem + '.pdf', stem + '-print.pdf', ...epubVariants(spec).map(({ name }) => name + '.epub')];
   if (preview) {
     if (number === 1 && !body.includes('href="https://github.com/3lf/llm-for-humans/releases/tag/v1.1.0"')) {
       throw new Error('Keep a link to the previous edition of volume 1.');

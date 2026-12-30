@@ -1,4 +1,4 @@
-import { lstatSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { lstatSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -8,7 +8,7 @@ import { codeNotes } from './code-notes.mjs';
 import { volumeFiles } from './content.mjs';
 import { bookLocations, finishEpub } from './locations.mjs';
 import { books, readBook } from './parts.mjs';
-import { volumes } from './volumes.mjs';
+import { epubVariants, volumes } from './volumes.mjs';
 
 export function epubConfig(book) {
   const { page, starts, title, subtitle, edition, subject } = volumes[book];
@@ -24,7 +24,7 @@ export function epubConfig(book) {
       root: '../engineering/code',
       ref: process.env.RELEASE_VERSION || undefined, // The preview uses the source commit.
       recordings: Array.from({ length: books.get(book).chapters }, (_, i) => `outputs/ch${String(i + 1).padStart(2, '0')}.json`),
-      selectedRows: ['ch13_failures', 'ch13_qknorm', 'ch16_dpo', 'ch19_formats', 'ch21_speculative_decoding', 'ch21_verify_cost'],
+      selectedRows: JSON.parse(readFileSync(join(import.meta.dirname, '../engineering/tools/selected-rows.json'), 'utf8')),
       notes: codeNotes,
     } : undefined,
   };
@@ -54,18 +54,18 @@ async function build() {
   mkdirSync(dirname(target), { recursive: true });
   const staging = mkdtempSync(join(dirname(target), '.epub-'));
   try {
-    for (const [book, stem, cover] of [['basics', 'llm-for-humans-book', 1], ['engineering', 'llm-engineering-for-humans-book', 2]]) {
+    for (const volume of Object.values(volumes)) {
+      const { book, number } = volume;
       const index = pages ? await bookLocations(book) : null;
       const outputs = ltrOutputs(book);
-      for (const math of book === 'basics' ? ['mathml'] : ['mathml', 'image']) {
-        const name = math === 'image' ? stem + '-images' : stem;
+      for (const { math, name, displayTitle } of epubVariants(volume)) {
         const file = join(staging, name + '.epub');
         const raw = join(staging, name + '-raw.epub');
         const receipt = await runEpub({
-          configFile: join(import.meta.dirname, book + '.epub.mjs'), cover: `../images/art/cover-${cover}.webp`,
+          configFile: join(import.meta.dirname, book + '.epub.mjs'), cover: `../images/art/cover-${number}.webp`,
           out: raw, math, fonts: true, releaseVersion,
         });
-        const final = finishEpub(index, receipt, raw, file, outputs);
+        const final = finishEpub(index, receipt, raw, file, outputs, displayTitle);
         rmSync(raw);
         writeFileSync(join(staging, name + '.json'), JSON.stringify(final, null, 2) + '\n');
         console.log(`${final.file}: ${final.chapters} sections, ${final.pages} PDF references.`);

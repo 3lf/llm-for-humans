@@ -10,7 +10,7 @@ import { volumeFiles } from '../content.mjs';
 import { ltrOutputs } from '../epub.mjs';
 import { finishEpub } from '../locations.mjs';
 import { books } from '../parts.mjs';
-import { volumes } from '../volumes.mjs';
+import { epubVariants, volumes } from '../volumes.mjs';
 
 const here = resolve(import.meta.dirname, '..');
 
@@ -63,4 +63,58 @@ test('the export command leaves an existing folder intact', (t) => {
   t.after(() => rmSync(out, { recursive: true, force: true }));
   assert.throws(() => execFileSync(process.execPath, [join(here, 'epub.mjs'), '--out', out], { stdio: 'pipe' }), /Choose a new EPUB folder/u);
   assert.deepEqual(readdirSync(out), []);
+});
+
+test('EPUB edits follow XML elements and preserve ordinary links and both publication identities', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'epub-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const raw = join(dir, 'raw.epub');
+  execFileSync('python3', ['-I', '-c', `
+import sys, zipfile
+with zipfile.ZipFile(sys.argv[1], 'w') as z:
+    z.writestr('EPUB/nav.xhtml', '<html xmlns="urn:test" xmlns:epub="urn:epub"><body><nav id="toc"><ol><li><a href="chapter-1.xhtml#start">فصل</a></li></ol></nav></body ></html>')
+    z.writestr('EPUB/book.opf', """<package xmlns="urn:opf" unique-identifier = 'book'><metadata xmlns:dc="urn:dc">
+    <dc:identifier id="book">urn:sha256:original</dc:identifier><dc:title>کتاب</dc:title>
+    </metadata ><manifest><item  media-type="image/png" href="badge.png" id="badge" /></manifest></package>""")
+    z.writestr('EPUB/badge.png', b'badge')
+    z.writestr('EPUB/chapter-1.xhtml', """<html xmlns="urn:test" xmlns:epub="urn:epub"><body><section>
+    <h1 class="heading"  id = 'start'>فصل</h1>
+    <p class="keep"><a href="nav.xhtml#toc">فهرست</a> <a href="https://example.org/">برو</a></p>
+    <pre class="out" dir = 'rtl'><code  dir='rtl'>۱</code></pre>
+    <p class="badge"><a href="nav.xhtml#toc"><img src="badge.png" alt="فصل ۲" class="small" /></a></p>
+    <p  dir="rtl"><sub>فصل ۲ از ۳ | <a href="nav.xhtml#toc">فهرست</a></sub></p>
+    </section></body></html>""")
+`, raw]);
+  const receipt = { sha256: createHash('sha256').update(readFileSync(raw)).digest('hex'),
+    chapters: 1, assets: 1, pages: 0, title: 'کتاب', sourceCommit: '1'.repeat(40) };
+  const index = { ...receipt, quality: 'high', pdfSha256: 'b'.repeat(64), chapters: [{ title: 'فصل', page: 96, label: '۹۶' }] };
+  const files = epubVariants(volumes.engineering).map(({ name, displayTitle }) => {
+    const file = join(dir, name + '.epub');
+    const final = finishEpub(index, receipt, raw, file, ['۱'], displayTitle);
+    assert.equal(final.links, 2);
+    assert.equal(final.assets, 0);
+    return file;
+  });
+  execFileSync('python3', ['-I', '-c', `
+import sys, zipfile
+from xml.etree.ElementTree import fromstring
+ids, titles = set(), set()
+for path in sys.argv[1:]:
+    with zipfile.ZipFile(path) as z:
+        assert 'EPUB/badge.png' not in z.namelist()
+        doc = fromstring(z.read('EPUB/chapter-1.xhtml'))
+        assert doc.find('.//{*}h1/{*}span').get('id') == 'page-96'
+        assert doc.find('.//{*}pre[@dir="ltr"]/{*}code[@dir="ltr"]').text == '۱'
+        assert [a.get('href') for a in doc.findall('.//{*}a')] == ['nav.xhtml#toc', 'https://example.org/']
+        opf = fromstring(z.read('EPUB/book.opf'))
+        assert not opf.findall('.//{*}item')
+        uid = opf.get('unique-identifier')
+        assert opf.find('.//{*}identifier').get('id') == uid
+        ids.add(opf.find('.//{*}identifier').text)
+        titles.add(opf.find('.//{*}title').text)
+assert len(ids) == len(titles) == 2
+`, ...files]);
+  const check = (file, displayTitle) => execFileSync('python3', ['-I', join(here, 'page-list.py'), '--check', file, displayTitle], { stdio: 'pipe' });
+  assert.throws(() => check(files[0], 'تصویری'), /image EPUB/u);
+  assert.throws(() => check(files[1], ''), /main EPUB/u);
 });

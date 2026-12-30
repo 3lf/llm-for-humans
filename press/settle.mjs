@@ -15,10 +15,10 @@ const LIST = /const (floats|tight) = \[([^\]]*)\];/gu;
 export function follow(settings, advice, page, out) {
   const lists = Object.fromEntries([...settings.matchAll(LIST)].map(([, list, names]) => [list, new Set(names.match(/[\w-]+/gu))]));
   for (const line of advice) {
-    const [, away] = line.match(/([\w-]+) (?:is too near|fits on|breaks the title).*remove it from floats/u) ?? [];
-    const [, name, list] = line.match(/add ([\w-]+) to (floats|tight)/u) ?? [];
-    if (away) { out.add(away); lists.floats.delete(away); }
-    if (name && !out.has(name)) lists[list].add(name);
+    const [, code, name] = line.match(/^page \d+: (?:\[PAGE_OVERFLOW\] )?\[(\w+)\] ([\w-]+)/u) ?? [];
+    if (code === 'REMOVE_FLOAT' || code === 'TITLE_SPLIT') { out.add(name); lists.floats.delete(name); }
+    if (code === 'TIGHTEN') lists.tight.add(name);
+    if (code === 'ADD_FLOAT' && !out.has(name)) lists.floats.add(name);
   }
   const floats = [...lists.floats].sort((a, b) => page.indexOf(`${a}.webp`) - page.indexOf(`${b}.webp`)).map((name) => `  '${name}',\n`);
   const tight = [...lists.tight].sort(new Intl.Collator('en', { numeric: true }).compare).map((name) => (/^\d+$/u.test(name) ? name : `'${name}'`));

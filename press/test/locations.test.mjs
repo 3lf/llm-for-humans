@@ -30,7 +30,9 @@ test('the PDF map retains real source lines and reports uncertain ranges', t => 
   const index = find(), source = index.chapters[0].file;
   assert.equal(index.locations[0].precision, 'generated');
   assert.equal(index.chapters[0].page, 2);
-  assert.equal(index.source(source, 2), undefined);
+  assert.deepEqual(index.source(source, 2), {
+    file: source, line: 1, endLine: 3, precision: 'omitted', pages: [], message: 'در PDF نیست',
+  });
   assert.equal(index.locations[2].line, 6);
   assert.deepEqual(index.source(source, 6).pages, [3]);
   assert.equal(index.locations[3].precision, 'section');
@@ -59,4 +61,35 @@ test('a chapter marker links to the printed label and identifies the exact PDF',
   assert.ok(entry('book.opf').includes(index.pdfSha256));
   assert.match(entry('nav.xhtml'), /chapter-1\.xhtml#page-10">۱۰</u);
   assert.match(entry('chapter-1.xhtml'), /id="page-10" aria-label="۱۰"/u);
+});
+
+test('raw output and pictures map in both directions without interpolation', t => {
+  const file = join(fixture(t), 'part.md');
+  const text = ['# فصل', '', 'قبل', '', '<div dir="ltr">', '', '<!-- out: demo -->', '```text', '123', '```',
+    '', '</div>', '', '<p align="center"><img src="figures/test.webp"></p>',
+    '', '<p align="center"><sub>زیر شکل</sub></p>', '',
+    '<p align="center"><sub>فصل ۲ از ۳ | <a href="#toc">فهرست</a></sub></p>', '', 'بعد'];
+  writeFileSync(file, text.join('\n'));
+  const pages = [readPage(file)];
+  const blocks = [1, 3, 20].map((line, i) => ({
+    kind: i ? 'paragraph' : 'heading', line, id: 'id' + i, sha256: sha(text[line - 1]),
+    boxes: [{ width: 2, height: 3, page: i === 2 ? 97 : 95, y: 10 + i }],
+  }));
+  const locations = Array.from({ length: 97 }, (_, i) => ({
+    line: i === 94 ? 1 : i === 96 ? 20 : undefined, page: i + 1, printedPage: String(i + 1),
+  }));
+  const media = [
+    { kind: 'output', sha256: sha('123'), boxes: [{ page: 96, y: 10 }] },
+    { kind: 'figure', sha256: sha('test'), boxes: [{ page: 96, y: 20 }] },
+  ];
+  const find = () => matchPages(pages, text.join('\n'), blocks, locations, [{ sourceId: 'id0' }], media);
+  const index = find(), source = index.chapters[0].file;
+  assert.equal(index.locations[95].line, 7);
+  for (const line of [7, 9, 14, 16]) assert.deepEqual(index.source(source, line).pages, [96]);
+  assert.equal(index.source(source, 18).message, 'در PDF نیست');
+  media[0].boxes = [];
+  const missing = find();
+  assert.equal(missing.locations[95].line, 14);
+  assert.equal(missing.source(source, 9).precision, 'unknown');
+  assert.deepEqual(missing.source(source, 9).pages, []);
 });

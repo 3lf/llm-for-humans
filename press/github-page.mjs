@@ -1,7 +1,20 @@
 // The books are written for GitHub, where a page has no style sheet: notes, conversations and data bars are small HTML
 // tables with pictures from images/ui. This file turns them into elements that theme.css can style. The words stay.
+export const WEB_ONLY = /<!-- web-only:start -->((?:(?!<!-- web-only:start -->)[\s\S])*?)<!-- web-only:end -->\n*/gu;
 const BAND = /(?:<br>\n+)?<p align="center"><a href="[^"]*">(?:<picture><source [^>]*>)?<img src="[^"]*images\/ui\/(?:[a-z]+|number)-b?\d+\.svg"[^>]*>(?:<\/picture>)?<\/a><\/p>\n*/gu;
 const NAVIGATION = /<p align="center"><sub>(?:فصل|پیوست) [۰-۹]+ از [۰-۹]+ \|.*<\/sub><\/p>\n*/gu;
+// Use the same removal rules for the PDF and the original source map.
+export function webRanges(source) {
+  const ranges = [];
+  for (const pattern of [WEB_ONLY, BAND, NAVIGATION]) {
+    for (const match of source.matchAll(pattern)) {
+      const line = source.slice(0, match.index).split('\n').length;
+      ranges.push({ line, endLine: line + match[0].trimEnd().split('\n').length - 1 });
+    }
+  }
+  return ranges;
+}
+
 const HEADING_BADGE = /^(#{1,6} )<img [^>]*images\/ui\/[^>]*>/gmu;
 const SUMMARY = /<summary><img [^>]*images\/ui\/[^>]*> <b>(.*?)<\/b><\/summary>/gu;
 const BOX = /<table>(<tr><td width="\d+">[\s\S]*?<\/td><\/tr>)\s*<\/table>/gu;
