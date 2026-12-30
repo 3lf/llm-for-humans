@@ -26,18 +26,18 @@
 
 <details dir="rtl">
 <summary><a id="pdf-1"></a><b>جلد اول</b> · دانلود کتاب و کد مثال‌ها</summary>
-<p><a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book.pdf">PDF برای مطالعه</a> (۱۲ مگابایت)<br>
-<a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book-print.pdf">PDF برای چاپ</a> (۹ مگابایت)<br>
-<a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book.epub">EPUB برای گوشی و کتاب‌خوان</a> (۹ مگابایت)</p>
+<p dir="rtl"><a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book.pdf">PDF برای مطالعه</a> (۱۲&nbsp;مگابایت)<br>
+<a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book-print.pdf">PDF برای چاپ</a> (۹&nbsp;مگابایت)<br>
+<a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book.epub">EPUB برای گوشی و کتاب‌خوان</a> (۹&nbsp;مگابایت)</p>
 <p><a href="basics/README.md">جلد اول رو آنلاین بخون</a> یا برو سراغ <a href="basics/README.md#فهرست-مطالب-">فهرست فصل‌ها</a> و <a href="basics/examples" title="کد مثال‌های جلد اول">کد مثال‌ها</a>.</p>
 </details>
 
 <details dir="rtl">
 <summary><a id="pdf-2"></a><b>جلد دوم</b> · دانلود کتاب و کد مثال‌ها</summary>
-<p><a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book.pdf">PDF برای مطالعه</a> (۲۴ مگابایت)<br>
-<a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book-print.pdf">PDF برای چاپ</a> (۱۸ مگابایت)<br>
-<a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book.epub">EPUB برای گوشی و کتاب‌خوان</a> (۱۴ مگابایت)<br>
-<a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book-images.epub">EPUB با عکس فرمول‌ها</a> (۱۹ مگابایت)<br>
+<p dir="rtl"><a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book.pdf">PDF برای مطالعه</a> (۲۴&nbsp;مگابایت)<br>
+<a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book-print.pdf">PDF برای چاپ</a> (۱۸&nbsp;مگابایت)<br>
+<a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book.epub">EPUB برای گوشی و کتاب‌خوان</a> (۱۴&nbsp;مگابایت)<br>
+<a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book-images.epub">EPUB با عکس فرمول‌ها</a> (۱۹&nbsp;مگابایت)<br>
 <sub>اگه فرمول‌ها رو درست نمی‌بینی، فایل آخری رو بگیر.</sub></p>
 <p><a href="engineering/README.md">جلد دوم رو آنلاین بخون</a> یا برو سراغ <a href="engineering/README.md#فهرست-مطالب">فهرست فصل‌ها</a> و <a href="engineering/code/README.md" title="راهنمای اجرای کدهای جلد دوم">راهنمای اجرای کدها</a>.</p>
 <p align="center" dir="ltr"><sub><b>LLMs in Plain Persian.</b> Two free books in Persian. Learn to use language models or build one with the <a href="engineering/code/README.md">Python examples</a>.</sub></p>
