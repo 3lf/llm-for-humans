@@ -14,6 +14,7 @@ import json
 import os
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -40,9 +41,17 @@ def read() -> dict[str, list[str]]:
 
 def write(name: str, svg: str, picture: bytes) -> None:
     """Keep the fingerprints of one figure, one figure on a line."""
-    saved = read() | {name: [fingerprint(svg.encode()), fingerprint(picture)]}
-    lines = [f"{json.dumps(key)}: {json.dumps(saved[key])}" for key in sorted(saved)]
-    RECORD.write_text("{\n" + ",\n".join(lines) + "\n}\n", encoding="utf-8")
+    from filelock import FileLock
+
+    # A replacement changes the inode of drawn.json. Lock a separate file.
+    lock = RECORD.parent / ".cache" / "drawn.lock"
+    with FileLock(lock), TemporaryDirectory(dir=RECORD.parent) as folder:
+        saved = read()
+        saved[name] = [fingerprint(svg.encode()), fingerprint(picture)]
+        lines = [f"{json.dumps(k)}: {json.dumps(saved[k])}" for k in sorted(saved)]
+        pending = Path(folder) / RECORD.name
+        pending.write_text("{\n" + ",\n".join(lines) + "\n}\n", encoding="utf-8")
+        pending.replace(RECORD)
 
 
 def old_pictures(basics: bool) -> list[str]:

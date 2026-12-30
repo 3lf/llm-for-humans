@@ -26,14 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ZWNJ = "\u200c"
 FA = "\u0621-\u064a\u066e-\u06d3"  # letters only: no digits, no punctuation
 # The book shows only some rows of these runs, without a "..." for every gap.
-SOME_ROWS = {
-    "ch13_failures",
-    "ch13_qknorm",
-    "ch16_dpo",
-    "ch19_formats",
-    "ch21_speculative_decoding",
-    "ch21_verify_cost",
-}
+SOME_ROWS = set(json.loads((ROOT / "tools/selected-rows.json").read_text("utf-8")))
 FIXED_HEADINGS = {"تمرین", "خلاصه فصل", "برای عمیق‌تر شدن", "کجا می‌شکنه؟"}
 
 

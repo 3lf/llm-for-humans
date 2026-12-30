@@ -12,12 +12,11 @@ import { SKIP, visit } from 'unist-util-visit';
 import { toString } from 'mdast-util-to-string';
 import { GithubSlugger } from 'readme-press';
 import { bookLink, cleanTitle as clean, readBook } from './parts.mjs';
-import { imageAttributes, imageTag, UI_ICON } from './github-page.mjs';
+import { imageAttributes, imageTag, UI_ICON, WEB_ONLY } from './github-page.mjs';
 
 const fromPress = createRequire(realpathSync(fileURLToPath(import.meta.resolve('readme-press'))));
 const sharp = fromPress('sharp');
 const parser = unified().use(remarkParse).use(remarkGfm);
-const WEB_ONLY = /<!-- web-only:start -->((?:(?!<!-- web-only:start -->)[\s\S])*?)<!-- web-only:end -->\n*/gu;
 function withoutWebParts(page) {
   const text = page.replace(WEB_ONLY, '');
   const lost = text.match(/^.*web-only:(?:start|end).*$/mu);

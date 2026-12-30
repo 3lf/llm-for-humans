@@ -50,7 +50,7 @@ def damage(before: list[str], after: list[str], truth: list[str]) -> dict:
         "f1": macro_f1(truth, after),
         "changed": sum(b != a for b, a in pairs) / len(pairs),
         "difference": paired_interval(*right),
-        "rare": sum(after for _, after in rare) / len(rare),
+        "rare": sum(a for _, a in rare) / len(rare) if rare else None,
         "rare_lost": sum(before > after for before, after in rare),
         "rare_won": sum(before < after for before, after in rare),
     }
@@ -63,8 +63,11 @@ def print_damage(test: list[Ticket], tickets: list[Ticket]) -> dict:
     model, truth = tuned_model(tickets, seed=0), [t.label for t in test]
     words = macro_f1(truth, [WordCounter(tickets).predict(t) for t in test])
     before = predict_topics(model, test)
-    print(f"ticket topics, {TEST:,} new tickets, macro F1; word counter {words:.3f}")
-    print(f"{truth.count(RARE)} tickets belong to the smallest topic")
+    count = "1 new ticket" if len(test) == 1 else f"{len(test):,} new tickets"
+    print(f"ticket topics, {count}, macro F1; word counter {words:.3f}")
+    n = truth.count(RARE)
+    subject = "1 ticket belongs" if n == 1 else f"{n} tickets belong"
+    print(f"{subject} to the smallest topic")
     print(
         "weights          macro F1   changed   accuracy change (95%)   smallest topic"
     )
@@ -74,9 +77,10 @@ def print_damage(test: list[Ticket], tickets: list[Ticket]) -> dict:
         row = damage(before, after, truth)
         mean, low, high = (100 * v for v in row["difference"])
         change = f"{mean:+.1f} ({low:+.1f} to {high:+.1f})"
+        rare = "داده نداریم" if row["rare"] is None else f"{row['rare']:.1%}"
         print(
             f"{name:<16} {row['f1']:>8.3f} {100 * row['changed']:>8.1f}%"
-            f" {change:>23} {100 * row['rare']:>15.1f}%",
+            f" {change:>23} {rare:>16}",
             flush=True,
         )
         record[name] = row
@@ -109,7 +113,12 @@ def print_other_models(
     print("\nthree tuned models: macro F1, and tickets of the smallest topic")
     print("that became wrong / became right after rounding")
     for name, runs in rows.items():
-        cells = [f"{r['f1']:.3f} {r['rare_lost']:>4} /{r['rare_won']:>2}" for r in runs]
+        cells = [
+            f"{r['f1']:.3f} داده نداریم"
+            if r["rare"] is None
+            else f"{r['f1']:.3f} {r['rare_lost']:>4} /{r['rare_won']:>2}"
+            for r in runs
+        ]
         print(f"{name:<16} " + "   ".join(cells))
     return rows
 

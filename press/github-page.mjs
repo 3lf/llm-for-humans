@@ -1,7 +1,20 @@
 // The books are written for GitHub, where a page has no style sheet: notes, conversations and data bars are small HTML
 // tables with pictures from images/ui. This file turns them into elements that theme.css can style. The words stay.
+export const WEB_ONLY = /<!-- web-only:start -->((?:(?!<!-- web-only:start -->)[\s\S])*?)<!-- web-only:end -->\n*/gu;
 const BAND = /(?:<br>\n+)?<p align="center"><a href="[^"]*">(?:<picture><source [^>]*>)?<img src="[^"]*images\/ui\/(?:[a-z]+|number)-b?\d+\.svg"[^>]*>(?:<\/picture>)?<\/a><\/p>\n*/gu;
 const NAVIGATION = /<p align="center"><sub>(?:فصل|پیوست) [۰-۹]+ از [۰-۹]+ \|.*<\/sub><\/p>\n*/gu;
+// Use the same removal rules for the PDF and the original source map.
+export function webRanges(source) {
+  const ranges = [];
+  for (const pattern of [WEB_ONLY, BAND, NAVIGATION]) {
+    for (const match of source.matchAll(pattern)) {
+      const line = source.slice(0, match.index).split('\n').length;
+      ranges.push({ line, endLine: line + match[0].trimEnd().split('\n').length - 1 });
+    }
+  }
+  return ranges;
+}
+
 const HEADING_BADGE = /^(#{1,6} )<img [^>]*images\/ui\/[^>]*>/gmu;
 const SUMMARY = /<summary><img [^>]*images\/ui\/[^>]*> <b>(.*?)<\/b><\/summary>/gu;
 const BOX = /<table>(<tr><td width="\d+">[\s\S]*?<\/td><\/tr>)\s*<\/table>/gu;
@@ -104,12 +117,21 @@ function toPress(page) {
 
 export const contentsRows = /<td\b[^>]*>\s*<b><a href="((?:part-\d+\.md)?#[^"]+)">([^<]+)<\/a><\/b>(?:<br><sub>([^<]+)<\/sub>)?/gu;
 
+// The first chapter follows the contents only after the build joins the pages.
+export function contentsEnd(book, list) {
+  const next = book.indexOf('\n# ', list + 3);
+  const close = '\n</table>';
+  const last = book.lastIndexOf(close, next < 0 ? book.length : next);
+  if (last < list) throw new Error('The contents table is missing.');
+  return last + close.length;
+}
+
 /** The PDF uses the chapter questions from the web, but it makes its own list of page numbers. */
 export function onePage(page, { first, contents }, questions = []) {
   const book = page.replace(/\n<\/div>\s*$/u, '\n');
   const start = book.indexOf(`\n# ${first}`), list = book.indexOf(`\n# ${contents}`);
   if (start < 0 || list < start) throw new Error('The introduction or the contents heading is missing.');
-  const next = book.indexOf('\n# ', list + 3), end = book.lastIndexOf('\n</table>', next) + '\n</table>'.length;
+  const end = contentsEnd(book, list);
   for (const [, , title, words] of book.slice(list, end).matchAll(contentsRows)) {
     if (!words?.trim()) throw new Error(`Missing question in the contents for ${title}`);
     questions.push(words);

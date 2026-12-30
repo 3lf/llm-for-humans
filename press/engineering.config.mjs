@@ -10,6 +10,7 @@ const floats = [
   'ch01-sampling',
   'ch04-roofline',
   'ch04-batch-limit',
+  'ch05-frontier',
   'ch05-queue',
   'ch06-fit',
   'ch06-lifetime',
@@ -20,6 +21,7 @@ const floats = [
   'ch08-quality',
   'ch09-effective',
   'ch10-facts',
+  'ch11-state',
   'ch11-capacity',
   'ch12-minhash',
   'ch14-who-holds-what',
@@ -37,6 +39,7 @@ const floats = [
   'ch22-devices',
   'ch22-offload',
   'ch22-buy-rent',
+  'ch23-goodput',
   'ch24-pareto',
 ];
 // Chapters with a little less space, so that their last page does not hold only some lines. The build tells this, too.
@@ -50,5 +53,4 @@ export default await defineBook({
   figureCode: ['engineering/figures', 'engineering/figures/src'],
   cover: { first: 'مهندسی LLM', rest: 'به زبان آدمیزاد', deck: 'از معماری و آموزش تا اجرای سریع مدل‌های زبانی' },
   chapterOnly: ['برگه فرمول‌ها'],
-  pdf: 'llm-engineering-for-humans-book',
 });

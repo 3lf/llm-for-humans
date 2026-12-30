@@ -52,7 +52,7 @@ jobs:
   engineering:
     name: Code of volume 2
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -67,7 +67,27 @@ jobs:
           uv run ruff format --check "${folders[@]}"
       - name: Pytest
         working-directory: engineering/code
-        run: uv run pytest -q
+        run: uv run pytest -q --junitxml="$RUNNER_TEMP/engineering.xml"
+      - name: Verify all 15 recording comparisons
+        working-directory: engineering/code
+        run: |
+          uv run python - "$RUNNER_TEMP/engineering.xml" <<'PY'
+          import sys
+          from runpy import run_path
+          from xml.etree import ElementTree
+
+          scripts = run_path("tests/test_recordings.py")["EXACT"]
+          test = "test_the_recording_is_what_the_script_prints_today"
+          expected = {f"{test}[{script}]" for script in scripts}
+          cases = ElementTree.parse(sys.argv[1]).iter("testcase")
+          passed = [
+              case.get("name") for case in cases
+              if case.get("name") in expected and len(case) == 0
+          ]
+          print(*passed, sep="\n")
+          if len(expected) != 15 or sorted(passed) != sorted(expected):
+              sys.exit("Expected 15 distinct successful comparisons.")
+          PY
 
   workflows:
     name: Workflow files

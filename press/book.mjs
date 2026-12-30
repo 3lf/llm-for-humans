@@ -33,7 +33,7 @@ function sample() {
 }
 
 /** book: the name of its folder. page: the headings for onePage. edition: each volume counts its own. see basics.config.mjs for the rest. */
-export async function defineBook({ book, page, starts, skip, floats, tight, notes, screenPictures = null, figureCode, title, subtitle, edition, subject, cover, chapterOnly, pdf }) {
+export async function defineBook({ book, page, starts, skip, floats, tight, notes, screenPictures = null, figureCode, title, subtitle, edition, subject, cover, chapterOnly, stem }) {
   const print = process.env.EDITION === 'print';
   const chapters = sample(), folder = `.build/${book}${chapters ? '-sample' : ''}${print ? '-print' : ''}`, outDir = join(here, folder);
   const root = resolve(here, '..'), pictures = print ? 'press/.build/figures-print' : screenPictures;
@@ -74,6 +74,6 @@ export async function defineBook({ book, page, starts, skip, floats, tight, note
     structure: { introHeading: page.first, githubTocHeading: page.contents, parts: chapters ? found : starts },
     contentRules: { chapterClassRules: rules },
     security: { rawHtml: 'trusted', network: 'deny', diagnostics: 'strict', strictConfig: true },
-    outputs: { high: `${pdf}.pdf`, print: `${pdf}-print.pdf` },
+    outputs: { high: `${stem}.pdf`, print: `${stem}-print.pdf` },
   };
 }

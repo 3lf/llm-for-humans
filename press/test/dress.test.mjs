@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { after, before, test } from 'node:test';
 import puppeteer from 'puppeteer';
-import { layoutHooks } from '../layout.mjs';
+import { layoutHooks, layoutAdvice, printedBoxes } from '../layout.mjs';
 import { dress, furnish } from '../dress.mjs';
 
 let browser;
@@ -123,4 +123,33 @@ test('the picture of a long note stands in its first paragraph', async () => {
   const note = (words) => dressed(`<section class="note note-tip"><p>${words}</p><p>پایان.</p></section>`, () => document.querySelector('.note .icon').parentElement.tagName);
   assert.equal(await note('کلمه '.repeat(120)), 'P');
   assert.equal(await note('کلمه'), 'SECTION');
+});
+
+test('the first chapter of a sample keeps its real number in the contents and bookmark', async t => {
+  const folder = mkdtempSync(join(tmpdir(), 'layout-'));
+  t.after(() => rmSync(folder, { recursive: true, force: true }));
+  writeFileSync(join(folder, 'dress.json'), JSON.stringify({ ...facts, book: 'basics', first: 9 }));
+  const hooks = layoutHooks('basics', relative(join(import.meta.dirname, '..'), folder));
+  const tab = await browser.newPage();
+  t.after(() => tab.close());
+  await tab.setContent(page('').replace('فصل ۱: نمونه', 'نمونه')
+    .replace('</nav>', '<li class="toc-chapter"><span class="no">۱</span><span class="t">نمونه</span></li></nav>')
+    .replace('<header class="chapter-opener">', '<div class="part-transition" id="part-1"></div><header class="chapter-opener">'));
+  await hooks.beforeLayout({ page: tab, quality: 'high' });
+  assert.equal(await tab.$eval('.toc-chapter .no', el => el.textContent), '۹');
+  assert.equal(hooks.bookmarkTitle({ title: '۱. نمونه', slug: 'one' }), '۹. نمونه');
+  assert.equal(hooks.bookmarkTitle({ title: '۱. یک بخش', slug: 'section' }), '۱. یک بخش');
+});
+
+test('layout warnings use stable codes and the map skips empty fragments', async t => {
+  const tab = await browser.newPage();
+  t.after(() => tab.close());
+  await tab.setContent(`<div data-vivliostyle-page-container>
+    <div class="chapter-opener"></div><div class="diagram--top" data-name="test" data-book-block="0">test</div>
+    <div hidden data-book-block="1"></div>
+    <div class="chapter-body"><p style="height:300mm">متن</p></div></div>`);
+  const warnings = await tab.evaluate(layoutAdvice);
+  assert.match(warnings[0], /^page 1: \[TITLE_SPLIT\] test /u);
+  assert.match(warnings[1], /^page 1: \[PAGE_OVERFLOW\]/u);
+  assert.deepEqual((await tab.evaluate(printedBoxes)).map(b => [b.index, b.page]), [[0, 1]]);
 });

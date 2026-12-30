@@ -3,9 +3,11 @@
 import importlib
 import sys
 from collections import Counter
+from datetime import date
 from http.client import IncompleteRead
 from io import BytesIO
 from pathlib import Path
+from urllib.error import HTTPError
 
 import pytest
 
@@ -22,6 +24,24 @@ def test_the_book_follows_its_rules(capsys):
     import check_book
 
     assert check_book.main([]) == 0, capsys.readouterr().out
+
+
+def test_only_seven_examples_need_the_shared_row_exceptions(monkeypatch):
+    import check_book
+
+    runs = check_book.SOME_ROWS
+    assert len(runs) == 6
+    blocks = [
+        (match[2], '<div dir="ltr">\n\n' + match.group())
+        for text in read_book(CODE.parent).values()
+        for match in check_book.FENCE.finditer(text)
+        if match[1] == "out" and match[2] in runs
+    ]
+    assert all(not check_book.check_blocks(text) for _, text in blocks)
+    monkeypatch.setattr(check_book, "SOME_ROWS", set())
+    gaps = [name for name, text in blocks if check_book.check_blocks(text)]
+    assert set(gaps) == runs
+    assert len(gaps) == 7
 
 
 def test_book_order_and_missing_parts(tmp_path):
@@ -77,7 +97,8 @@ def test_link_retries_share_a_limit_per_host(monkeypatch):
     monkeypatch.setattr(facts, "FILES", {"basics": {file: sample}, "engineering": {}})
     calls = []
 
-    def get(url):
+    def get(url, *, status_only, timeout):
+        assert status_only and 0 < timeout <= 30
         calls.append(url)
         if url == urls[-1] and calls.count(url) == 2:
             return 200, ""
@@ -96,13 +117,137 @@ def test_link_retries_share_a_limit_per_host(monkeypatch):
     assert all(urls[-1] not in line for line in report)
 
 
+def test_server_errors_get_one_retry_before_a_warning(monkeypatch):
+    import facts
+
+    codes = {500: 200, 503: 503, 599: 502, 403: 403, 429: 429}
+    urls = {f"https://book.example/{code}": code for code in codes}
+    page = facts.ROOT / "basics/part-01.md"
+    sample = "\n".join(f"[link]({url})" for url in urls)
+    monkeypatch.setattr(facts, "FILES", {"basics": {page: sample}, "engineering": {}})
+    calls = Counter()
+
+    def get(url, *, status_only, timeout):
+        assert status_only
+        code = urls[url]
+        calls[code] += 1
+        return (code if calls[code] == 1 else codes[code]), ""
+
+    monkeypatch.setattr(facts, "get", get)
+    assert facts.links() == [
+        "Check https://book.example/503 (503, server error) in basics/part-01.md:2",
+        "Check https://book.example/599 (502, server error) in basics/part-01.md:3",
+    ]
+    assert calls == {500: 2, 503: 2, 599: 2, 403: 1, 429: 1}
+
+
+@pytest.mark.parametrize("broken", [False, True])
+def test_monthly_link_refusals_are_counts_not_failures(monkeypatch, capsys, broken):
+    import facts
+
+    replies = {
+        "https://book.example/one?key=private": [403],
+        "https://BOOK.example./two": [403],
+        "https://book.example/three": [429],
+        "https://book.example/four": [503, 403],
+        "https://book.example/five": [404, 429],
+        "https://other.example/six": [429],
+    }
+    if broken:
+        replies["https://other.example/missing"] = [410, 410]
+    page = facts.ROOT / "basics/part-01.md"
+    sample = "\n".join(f"[link]({url})" for url in replies)
+    sample += "\n[duplicate](https://book.example/three#part)"
+    monkeypatch.setattr(facts, "FILES", {"basics": {page: sample}, "engineering": {}})
+    for check in ("offline", "dates", "prices", "endings", "packages"):
+        monkeypatch.setattr(facts, check, lambda *args: [])
+
+    def get(url, *, status_only, timeout):
+        assert status_only
+        return replies[url].pop(0), ""
+
+    monkeypatch.setattr(facts, "get", get)
+    assert facts.main([]) == 0
+    assert capsys.readouterr().out == "Nothing to do.\n"
+    assert facts.main(["--month"]) == int(broken)
+    assert not any(replies.values())
+    report = capsys.readouterr().out
+    assert report.count("- [ ]") == report.count("dead link") == int(broken)
+    assert "private" not in report and "https://book.example" not in report
+    assert report.splitlines()[-5:] == [
+        "book.example | 403 | First | 2",
+        "book.example | 403 | Retry | 1",
+        "book.example | 429 | First | 1",
+        "book.example | 429 | Retry | 1",
+        "other.example | 429 | First | 1",
+    ]
+
+
+def test_link_retry_uses_only_the_time_left(monkeypatch):
+    import facts
+
+    page = facts.ROOT / "basics/part-01.md"
+    url = "https://book.example/guide"
+    sample = {page: f"[guide]({url})"}
+    monkeypatch.setattr(facts, "FILES", {"basics": sample, "engineering": {}})
+    timeouts = []
+    monkeypatch.setattr(facts, "monotonic", lambda: len(timeouts) * 4)
+
+    def get(url, *, status_only, timeout):
+        timeouts.append(timeout)
+        return 503, ""
+
+    monkeypatch.setattr(facts, "get", get)
+    assert len(facts.links(deadline=7)) == 1
+    assert timeouts == [7, 3]
+    timeouts.clear()
+    assert len(facts.links(deadline=4)) == 1
+    assert timeouts == [4]
+
+
+@pytest.mark.parametrize("code", [200, 503])
+def test_link_check_closes_the_response_without_a_body_read(monkeypatch, code):
+    import facts
+
+    class Body(BytesIO):
+        def read(self, *args):
+            pytest.fail("The status check read the body.")
+
+    body = Body()
+    body.status = code
+    url = "https://book.example/sample.pdf"
+
+    def urlopen(request, timeout):
+        if code == 503:
+            raise HTTPError(url, code, "unavailable", {}, body)
+        return body
+
+    monkeypatch.setattr(facts.urllib.request, "urlopen", urlopen)
+    assert list(facts.answers([url], None, status_only=True)) == [(url, code, "")]
+    assert body.closed
+
+
+def test_monthly_table_warning_starts_after_two_months(monkeypatch):
+    import facts
+
+    monkeypatch.setattr(
+        facts, "PAGES", {"basics": "<!-- volatile-data-reviewed: 2026-12 -->"}
+    )
+    monkeypatch.setitem(facts.WATCH, "watch", [])
+    assert facts.dates(date(2027, 2, 1)) == []
+    assert facts.dates(date(2027, 3, 1)) == [
+        "basics: a person last read all tables 3 months ago"
+    ]
+
+
 def test_monthly_checks_share_one_deadline(monkeypatch, capsys):
     import facts
 
     calls = []
     monkeypatch.setattr(facts, "monotonic", lambda: len(calls) * facts.WEB_SECONDS)
 
-    def get(url):
+    def get(url, *, status_only, timeout):
+        assert not status_only and 0 < timeout <= 30
         calls.append(url)
         return 503, ""
 
@@ -149,7 +294,7 @@ def test_bad_package_keeps_price_warnings_and_later_versions(monkeypatch, capsys
 def test_worker_error_leaves_earlier_warnings_on_stdout(monkeypatch, capsys):
     import facts
 
-    def get(url):
+    def get(url, *, status_only, timeout):
         if url.startswith("https://pypi.org/pypi/"):
             raise RuntimeError("worker failed")
         return 200, "{}"

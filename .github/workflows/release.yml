@@ -18,6 +18,15 @@ concurrency:
 
 env:
   VERSION: ${{ inputs.version }}
+  # Keep the public names independent of the book configuration.
+  BOOK_FILES: |-
+    llm-for-humans-book.pdf
+    llm-for-humans-book-print.pdf
+    llm-for-humans-book.epub
+    llm-engineering-for-humans-book.pdf
+    llm-engineering-for-humans-book-print.pdf
+    llm-engineering-for-humans-book.epub
+    llm-engineering-for-humans-book-images.epub
 
 jobs:
   ready:
@@ -28,10 +37,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Check the branch and the version
+      - &check_version
+        name: Check the branch, version, releases and tags
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           if [[ "$GITHUB_REF" != refs/heads/main ]]; then
             echo "::error::Start a release from main, not from $GITHUB_REF."
             exit 1
@@ -40,25 +52,34 @@ jobs:
             echo "::error::$VERSION is not a version like v2.0.0 or v2.1.0-rc.1."
             exit 1
           fi
-          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$VERSION" >/dev/null 2>&1; then
-            echo "::error::The tag $VERSION is there already."
-            exit 1
-          fi
+          # The tag endpoint for releases can omit drafts. Check every page.
+          repo="repos/$GITHUB_REPOSITORY"
+          gh api --paginate "$repo/releases?per_page=100" |
+            jq -es --arg tag "$VERSION" '
+              length > 0 and all(.[]; type == "array" and
+                all(.[]; (.tag_name | type) == "string" and .tag_name != $tag))
+            ' >/dev/null || {
+              echo "::error::A release exists for $VERSION or the release check failed."
+              exit 1
+            }
+          # A new version needs both names free. Reject even a tag on this commit.
+          for resource in "releases/tags/$VERSION" "git/ref/tags/$VERSION"; do
+            status="$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" \
+              "$GITHUB_API_URL/$repo/$resource")"
+            if [[ "$status" != 404 ]]; then
+              echo "::error::Expected HTTP 404 for $resource. Got HTTP $status."
+              exit 1
+            fi
+          done
       - name: Check the age of the tables
         run: python3 basics/tests/test_tables.py --age
       - name: Check the download links of the pages
         run: |
           expected="https://github.com/$GITHUB_REPOSITORY/releases/latest/download"
-          books="$(sed -nE "s/^  pdf: '([^']+)'.*/\1/p" press/*.config.mjs)"
           pages=(README.md basics/README.md basics/part-*.md engineering/README.md engineering/part-*.md)
           while read -r url; do
             name="${url##*/}"
-            case "$name" in
-              llm-engineering-for-humans-book-images.epub) name="${name%-images.epub}" ;;
-              *.epub) name="${name%.epub}" ;;
-              *.pdf) name="${name%.pdf}"; name="${name%-print}" ;;
-            esac
-            if [[ "${url%/*}" != "$expected" ]] || ! grep -qxF "$name" <<< "$books"; then
+            if [[ "${url%/*}" != "$expected" ]] || ! grep -qxF -- "$name" <<< "$BOOK_FILES"; then
               echo "::error::This link does not point to a file of the latest release: $url"
               exit 1
             fi
@@ -86,23 +107,33 @@ jobs:
       - name: Check the checksums
         working-directory: release
         run: |
+          diff -u <(printf '%s\n' "$BOOK_FILES" llm-for-humans-book-high-quality.pdf collection.json REPORT.md | sort) \
+            <(awk '{print $2}' SHA256SUMS.txt | sort)
           sha256sum --check --strict SHA256SUMS.txt
           jq -e --arg tag "$VERSION" --arg sha "$GITHUB_SHA" \
             '.version == $tag and .sourceCommit == $sha and .preview == false' collection.json
-      - name: Create the draft
+      - name: Prepare the release notes
         working-directory: release
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           size() { echo "$(( ($(stat -c %s "$1") + 500000) / 1000000 )) MB"; }
           cat > "$RUNNER_TEMP/notes.md" <<EOF
           | کتاب | گوشی و کتاب‌خوان | نمایشگر | چاپ |
           |---|---|---|---|
-          | جلد اول، کاربردی | \`llm-for-humans-book.epub\` | \`llm-for-humans-book.pdf\` ($(size llm-for-humans-book.pdf)) | \`llm-for-humans-book-print.pdf\` ($(size llm-for-humans-book-print.pdf)) |
-          | جلد دوم، تخصصی | \`llm-engineering-for-humans-book.epub\` | \`llm-engineering-for-humans-book.pdf\` ($(size llm-engineering-for-humans-book.pdf)) | \`llm-engineering-for-humans-book-print.pdf\` ($(size llm-engineering-for-humans-book-print.pdf)) |
+          | جلد اول، کاربردی | \`llm-for-humans-book.epub\` ($(size llm-for-humans-book.epub)) | \`llm-for-humans-book.pdf\` ($(size llm-for-humans-book.pdf)) | \`llm-for-humans-book-print.pdf\` ($(size llm-for-humans-book-print.pdf)) |
+          | جلد دوم، تخصصی | \`llm-engineering-for-humans-book.epub\` ($(size llm-engineering-for-humans-book.epub)) | \`llm-engineering-for-humans-book.pdf\` ($(size llm-engineering-for-humans-book.pdf)) | \`llm-engineering-for-humans-book-print.pdf\` ($(size llm-engineering-for-humans-book-print.pdf)) |
 
-          اگه فرمول‌ها توی کتاب‌خوانت درست دیده نمی‌شن، نسخهٔ تصویری جلد دوم رو بگیر. اسمش به \`-images.epub\` ختم می‌شه.
+          اگه فرمول‌ها توی کتاب‌خوانت درست دیده نمی‌شن، \`llm-engineering-for-humans-book-images.epub\` ($(size llm-engineering-for-humans-book-images.epub)) رو بگیر.
+
+          برای بررسی همهٔ فایل‌ها، ۱۱ پیوست همین انتشار رو توی یه پوشه بذار. توی همون پوشه، روی لینوکس \`sha256sum -c SHA256SUMS.txt\` یا روی مک \`shasum -a 256 -c SHA256SUMS.txt\` رو بزن. باید ۱۰ بار \`OK\` ببینی. این فهرست هفت فایل بالا، کپی PDF مطالعهٔ جلد اول با اسم قدیمی، \`REPORT.md\` و \`collection.json\` رو پوشش می‌ده.
+
+          از این نسخه مشخصات فایل‌ها رو توی \`collection.json\` ببین. برای نسخهٔ \`v1.1.0\` از \`manifest.json\` استفاده کن. برای بررسی اون نسخه، سه PDF و \`SHA256SUMS.txt\` همون نسخه رو جدا بذار و همون دستور رو بزن. باید سه بار \`OK\` ببینی.
           EOF
+      - *check_version
+      - name: Create the draft
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
           flags=(--draft --target "$GITHUB_SHA" --title "LLM به زبان آدمیزاد، هر دو جلد، $VERSION" --notes-file "$RUNNER_TEMP/notes.md" --generate-notes)
           if [[ "$VERSION" == *-rc.* ]]; then
             flags+=(--prerelease --latest=false)

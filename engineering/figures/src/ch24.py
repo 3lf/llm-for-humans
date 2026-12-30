@@ -46,17 +46,22 @@ def gate() -> Fig:
 
 @figure("ch24-calibration")
 def calibration() -> Fig:
-    """The reader sees that the model with a good memory is sure without reason."""
+    """Compare confidence with agreement with the recorded labels."""
     table = saved()["calibration"]
     fig = Fig(900, 620)
     ax = Axes(fig, 110, 80, 740, 430, (0.5, 1.0), (0.5, 1.0))
     ticks = [0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
     percent = lambda v: fa(100 * v, 0)  # noqa: E731
     ax.frame(
-        ticks, ticks, "اطمینان مدل (درصد)", "سهم جواب‌های درست (درصد)", percent, percent
+        ticks,
+        ticks,
+        "اطمینان مدل (درصد)",
+        "توافق با برچسب ثبت‌شده (درصد)",
+        percent,
+        percent,
     )
     ax.plot((0.5, 1), (0.5, 1), "gray", 2.5, "8 7")
-    fig.text(ax.px(0.655), ax.py(0.56), "اطمینان = دقت", 22, "gray", 600, halo=True)
+    fig.text(ax.px(0.655), ax.py(0.56), "اطمینان = توافق", 22, "gray", 600, halo=True)
     for name, label, color in (
         ("new-0", "نسخه تازه", "main"),
         ("memorized", "مدل حفظ‌کرده", "red"),

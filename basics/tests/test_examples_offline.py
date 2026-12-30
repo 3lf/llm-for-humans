@@ -68,6 +68,7 @@ class OfflineExamples(unittest.TestCase):
         code = find_python_block("probs = {")
         lines = run(code)[1]
         self.assertEqual(lines[0], "0.5 {'آدم': 99.0, 'خونه': 1.0, 'اتوبوس': 0.0}")
+        self.assertEqual(lines[2], "1 {'آدم': 90.0, 'خونه': 9.0, 'اتوبوس': 1.0}")
         self.assertEqual(lines[4], "2 {'آدم': 70.3, 'خونه': 22.2, 'اتوبوس': 7.4}")
         for number in ("۷۰٫۳ درصد", "۲۲٫۲ درصد", "۷٫۴ درصد"):
             self.assertIn(number, SOURCE)
@@ -92,6 +93,27 @@ class OfflineExamples(unittest.TestCase):
         prompt = ns["make_prompt"](ns["question"], ns["details"], ns["guide"])
         self.assertEqual(prompt.splitlines(), [shown[0], updated[2], shown[1], ns["details"], ns["question"]])
 
+    def test_sale_exercise_restores_the_original_question_before_the_swap(self):
+        code = find_python_block("def make_prompt(question, details, guide):")
+        delete = find_python_block('del guide["حراج"]')
+        update = find_python_block('guide["حراج"] = "نسخه ۲')
+        synonym = "کفش تخفیف‌خورده رو می‌تونم پس بدم؟"
+        self.assertIn(synonym, SOURCE)
+        ns, _ = run(code)
+        original = ns["question"]
+        for swapped in (False, True):
+            for question in (synonym, original):
+                with self.subTest(swapped=swapped, question=question):
+                    ns, _ = run(code.replace(original, question))
+                    if swapped:
+                        ns["tags"][:2] = ["حراج", "کفش"]
+                    run(delete, ns)
+                    _, prompt = run(update, ns)
+                    self.assertEqual(prompt[-1], question)
+                    days = re.findall(r"(\d+) روز", "\n".join(prompt))
+                    expected = ["۵", "۷"] if swapped else ["۷", "۵"]
+                    self.assertEqual(days, ["۷"] if question == synonym else expected)
+
     def test_weekday_accepts_and_then_refuses_a_persian_year(self):
         first = find_python_block('print(get_weekday("1406-01-01"))')
         fixed = find_python_block("if parsed.year < 1900:")
@@ -110,6 +132,35 @@ class OfflineExamples(unittest.TestCase):
         orders = [{"date": 2}, {"date": 1}]
         self.assertEqual(len(last_orders(orders, count=0)), 2)
         self.assertEqual(orders, [{"date": 1}, {"date": 2}])
+
+    def test_order_checks_reject_partial_fixes(self):
+        original = run(find_python_block("def last_orders("))[0]["last_orders"]
+        checks = find_python_block("assert last_orders(")
+
+        def zero_only(orders, count):
+            return [] if count == 0 else original(orders, count)
+
+        def oldest(orders, count):
+            return sorted(orders, key=lambda order: order["date"])[:count]
+
+        def first(orders, count):
+            return orders[:count]
+
+        def last(orders, count):
+            return orders[-count:] if count else []
+
+        def fixed(orders, count):
+            return sorted(orders, key=lambda order: order["date"])[-count:] if count else []
+
+        def sort_on_zero(orders, count):
+            if not count:
+                orders.sort(key=lambda order: order["date"])
+            return fixed(orders, count)
+
+        for candidate in (original, zero_only, oldest, first, last, sort_on_zero):
+            with self.subTest(candidate=candidate), self.assertRaises(AssertionError):
+                run(checks, {"last_orders": candidate})
+        run(checks, {"last_orders": fixed})
 
     def test_isolates_surround_only_the_latin_part(self):
         self.assertEqual(
@@ -186,6 +237,27 @@ class ExamplesWithAFakeModel(unittest.TestCase):
         ask.reset_mock()
         self.assertEqual(run(local.replace("questions[1]", "questions[2]"), ns)[1], [ns["missing"]])
         ask.assert_not_called()
+
+    def test_recipe_exercise_restores_the_rice_pudding_question_after_the_stew(self):
+        search, pages = find_python_with_output("def find_pages(")
+        local = find_python_block("data = chat_with_ollama(recipe_prompt)")
+        ns, _ = run(search)
+        ask = ns["chat_with_ollama"] = Mock()
+        stew = local.replace("questions[1]", "questions[2]")
+        self.assertEqual(run(stew, ns)[1], [ns["missing"]])
+        ask.assert_not_called()
+
+        restored = stew.replace("questions[2]", "questions[1]")
+        saffron = "برای شله‌زرد چقدر زعفرون بریزم؟"
+        self.assertIn(saffron, SOURCE)
+        _, lines = run(search.replace(ns["questions"][1], saffron), ns)
+        self.assertEqual(lines, pages)
+        self.assertIn("صفحه ۷", lines[1])
+        self.assertNotIn("زعفرون", lines[1])
+        ask.return_value = {"done": True, "done_reason": "stop", "message": {"content": "پیدا نکردم."}}
+        self.assertEqual(run(restored, ns)[1], ["پیدا نکردم."])
+        ask.assert_called_once()
+        self.assertEqual(ask.call_args.args[0].splitlines()[-2:], [lines[1], saffron])
 
 
 if __name__ == "__main__":

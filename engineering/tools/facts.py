@@ -25,7 +25,7 @@ from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "code"))
 
-from llmeng.book import read_book
+from llmeng.book import PRICE_HEADER, read_book, review_age, table_rows
 
 ROOT = Path(__file__).resolve().parents[2]
 WATCH = tomllib.loads((Path(__file__).parent / "watch.toml").read_text("utf-8"))
@@ -35,8 +35,6 @@ LITELLM = (
     "https://raw.githubusercontent.com/BerriAI/litellm/main/"
     "model_prices_and_context_window.json"
 )
-PRICES = "| مدل | ورودی | خروجی | پنجره |"
-MARKER = re.compile(r"<!-- volatile-data-reviewed: (\d{4})-(\d{2}) -->")
 CODE_MODEL = re.compile(
     r"""(?:\bmodel\s*=|["']model["']\s*:)\s*["']([^"']+)["']"""
     r"|ollama (?:run|pull) ([^\s`]+)"
@@ -49,14 +47,15 @@ VERSION = re.compile(
 )
 
 
-def table(page: str, header: str) -> list[list[str]]:
-    """The rows of the only table with this header, without bars, links and tags."""
-    _, *after = PAGES[page].split(f"\n{header}\n")
-    if len(after) != 1:
-        raise SystemExit(f"{page}: {len(after)} tables with the header {header}")
-    rows = after[0].split("\n\n", 1)[0].splitlines()[1:]
-    clean = [re.sub(r"<[^>]+>|\]\([^)]*\)|\[", " ", row) for row in rows]
-    return [[cell.strip() for cell in row.strip("| ").split("|")] for row in clean]
+def price_rows() -> list[list[str]]:
+    """Read the model names and prices without links, date notes or HTML tags."""
+    rows = table_rows(PAGES["basics"], PRICE_HEADER)
+    for row in rows:
+        row[0] = row[0].partition("<br>")[0]
+    return [
+        [re.sub(r"<[^>]+>|\]\([^)]*\)|\[", " ", cell).strip() for cell in row]
+        for row in rows
+    ]
 
 
 def code_models() -> set[str]:
@@ -86,7 +85,7 @@ def offline() -> list[str]:
             )
         if ("until" in fact) == ("months" in fact):
             errors.append(f"watch.toml: give `until` or `months`: {fact['text']}")
-    names = [row[0] for row in table("basics", PRICES)]
+    names = [row[0] for row in price_rows()]
     if len(set(names)) != len(names) or set(names) != set(WATCH["models"]):
         errors.append("List each model in watch.toml once in the price table.")
     used = code_models()
@@ -99,15 +98,18 @@ def offline() -> list[str]:
     return errors
 
 
-def get(url: str) -> tuple[int, str]:
+def get(url: str, *, status_only: bool = False, timeout: float = 30) -> tuple[int, str]:
     agent = {"User-Agent": "Mozilla/5.0 (book link check)", "Accept": "text/html,*/*"}
     try:
         with urllib.request.urlopen(
-            urllib.request.Request(url, headers=agent), timeout=30
+            urllib.request.Request(url, headers=agent), timeout=timeout
         ) as answer:
+            if status_only:
+                return answer.status, ""
             return answer.status, answer.read().decode("utf-8", "replace")
     except urllib.error.HTTPError as error:
-        return error.code, ""
+        with error:
+            return error.code, ""
     except (HTTPException, OSError, ValueError):
         return 0, ""
 
@@ -122,14 +124,15 @@ def answers(urls, deadline: float | None, *, status_only: bool = False):
     expired = ("time limit", "")
 
     def read(url):
-        if monotonic() >= deadline:
+        remaining = deadline - monotonic()
+        if remaining <= 0:
             return url, expired
         try:
-            status, text = get(url)
+            reply = get(url, status_only=status_only, timeout=min(30, remaining))
         except (KeyboardInterrupt, SystemExit) as error:
             # ThreadPool does not pass these exceptions to the caller.
             return url, error
-        return url, (status, "" if status_only else text)
+        return url, reply
 
     # Read errors at once, then report the URLs in book order.
     replies = dict.fromkeys(urls, expired)
@@ -159,7 +162,7 @@ def prices(deadline: float | None = None) -> list[str]:
     if not isinstance(listed, dict):
         return ["Check the prices. The source did not return a valid price list."]
     work = []
-    for name, read, write, context in table("basics", PRICES):
+    for name, read, write, context in price_rows():
         entry = listed.get(WATCH["models"].get(name, ""))
         if not entry:
             work.append(f"{name}: not in the price list any more")
@@ -236,7 +239,7 @@ def packages(deadline: float | None = None) -> list[str]:
     return work
 
 
-def links(deadline: float | None = None) -> list[str]:
+def links(deadline: float | None = None, refused: Counter | None = None) -> list[str]:
     if deadline is None:
         deadline = monotonic() + WEB_SECONDS
     where = {}
@@ -256,30 +259,41 @@ def links(deadline: float | None = None) -> list[str]:
                 where.setdefault((url[0] or url[1]).split("#")[0], f"{page}:{number}")
     work, again = [], []
     retries = Counter()
-    # 403 and 429 only mean that a site does not like programs.
-    for url, state, _ in answers(where, deadline, status_only=True):
+
+    def check(url: str, state: int | str, *, retry: bool) -> None:
         if isinstance(state, str):
             work.append(f"Check {url} ({state}) in {where[url]}")
-        elif state in (0, 404, 410):
-            host = (urlsplit(url).hostname or "").rstrip(".")
+            return
+        host = (urlsplit(url).hostname or "").rstrip(".")
+        if state in (403, 429):
+            if refused is not None:
+                refused[host, state, retry] += 1
+            return
+        server_error = 500 <= state < 600
+        if not server_error and state not in (0, 404, 410):
+            return
+        if not retry:
             if retries[host] >= HOST_RETRIES:
                 work.append(f"Check {url} ({state}, retry limit) in {where[url]}")
-                continue
+                return
             retries[host] += 1
             again.append(url)
-    for url, state, _ in answers(again, deadline, status_only=True):
-        if isinstance(state, str):
-            work.append(f"Check {url} ({state}) in {where[url]}")
-        elif state in (0, 404, 410):
+        elif server_error:
+            work.append(f"Check {url} ({state}, server error) in {where[url]}")
+        else:
             work.append(f"dead link {url} ({state}) in {where[url]}")
+
+    for url, state, _ in answers(where, deadline, status_only=True):
+        check(url, state, retry=False)
+    for url, state, _ in answers(again, deadline, status_only=True):
+        check(url, state, retry=True)
     return work
 
 
 def dates(today: date) -> list[str]:
     work = []
     for page, text in PAGES.items():
-        ((year, month),) = MARKER.findall(text)
-        age = (today.year - int(year)) * 12 + today.month - int(month)
+        age = review_age(text, today)
         if age > 2:
             work.append(f"{page}: a person last read all tables {age} months ago")
     for fact in WATCH["watch"]:
@@ -296,7 +310,7 @@ def dates(today: date) -> list[str]:
     return work
 
 
-def monthly():
+def monthly(refused: Counter | None = None):
     deadline = monotonic() + WEB_SECONDS
     for check, args in (
         (offline, ()),
@@ -304,7 +318,7 @@ def monthly():
         (prices, (deadline,)),
         (endings, (deadline,)),
         (packages, (deadline,)),
-        (links, (deadline,)),
+        (links, (deadline, refused)),
     ):
         try:
             yield from check(*args)
@@ -313,12 +327,20 @@ def monthly():
 
 
 def main(arguments: list[str]) -> int:
-    work = monthly() if arguments == ["--month"] else offline()
+    refused = Counter()
+    work = monthly(refused) if arguments == ["--month"] else offline()
     result = 0
     for item in work:
         print(f"- [ ] {item}", flush=True)
         result = 1
-    if not result:
+    if refused:
+        print("\n### Links that the check could not verify\n")
+        print("Host | HTTP status | Attempt | Responses")
+        print("--- | --- | --- | ---:")
+        for (host, state, retry), count in sorted(refused.items()):
+            attempt = "Retry" if retry else "First"
+            print(f"{host} | {state} | {attempt} | {count}")
+    elif not result:
         print("Nothing to do.")
     return result
 

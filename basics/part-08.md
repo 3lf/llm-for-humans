@@ -356,7 +356,7 @@ B: $2.00 + $0.50 = $2.50
 | [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna) | <code dir="ltr">$0.10</code> | <code dir="ltr">$0.50</code> | 1M |
 | [GPT-6 Astra](https://developers.openai.com/api/docs/models/gpt-6-astra) | <code dir="ltr">$10.00</code> | <code dir="ltr">$50.00</code> | 1M |
 | [Claude Opus 5.5](https://platform.claude.com/docs/en/models/overview) | <code dir="ltr">$4.00</code> | <code dir="ltr">$20.00</code> | 1M |
-| [Gemini 3.8 Flash](https://aistudio.google.com/docs/pricing#gemini-3.8-flash) | <code dir="ltr">$1.50</code> | <code dir="ltr">$7.50</code> | 1M |
+| [Gemini 3.8 Flash](https://aistudio.google.com/docs/pricing#gemini-3.8-flash)<br>از ۱ ژانویه ۲۰۲۷ | <code dir="ltr">$1.50</code> | <code dir="ltr">$7.50</code> | 1M |
 
 **نرخ‌های ردیف آخر از ۱ ژانویه ۲۰۲۷ حساب می‌شن.** تا پایان ۳۱ دسامبر ۲۰۲۶، گوگل برای هر یک میلیون توکن ورودی ۰٫۷۵ دلار و برای هر یک میلیون توکن خروجی ۳٫۷۵ دلار اعلام کرده. [سقف ورودی این مدل](https://aistudio.google.com/docs/models/gemini-3.8-flash) رو جدا از سقف خروجی بخون.
 
@@ -380,7 +380,7 @@ B: $2.00 + $0.50 = $2.50
 
 <p align="center"><img src="../images/vis-35-cost-optimization-flow.webp" alt="جریان کنترل هزینه از پرامپت کوتاه و کش تا مسیریابی مدل، سقف خروجی و پایش" width="720" height="880"></p>
 
-<p align="center"><sub>هر بار یه چیز رو عوض کن. ببین برای همون پیام‌ها چقدر پول دادی و چند تا جواب به‌دردبخور گرفتی.</sub></p>
+<p align="center"><sub>جواب مدل دوم رو هم با همون معیار چک کن. اگه این یکی هم مبلغ فاکتور رو غلط خوند، فاکتور رو خودکار ثبت نکن. بذارش توی صف بررسی تا یه نفر مبلغ رو چک کنه. آخرش ببین چقدر پول دادی و چند تا جواب به‌دردبخور گرفتی.</sub></p>
 
 <a id="b22-answer"></a>
 

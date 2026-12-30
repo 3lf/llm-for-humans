@@ -153,8 +153,8 @@ export function dress(o) {
   all('.pno', toc).forEach((e, i) => { e.className = 'key'; e.textContent = fa(i + 1); });
   all('.toc-chapter', toc).forEach((row, i) => {
     const chapter = all('.chapter:not(.chapter-introduction)')[i], t = row.querySelector('.t');
+    row.querySelector('.no').textContent = fa(chapter.dataset.chapter.replace('appendix-', ''));
     if (o.book === 'engineering') {
-      row.querySelector('.no').textContent = fa(chapter.dataset.chapter.replace('appendix-', ''));
       t.innerHTML = bidi(text(t).replace(/^فصل [۰-۹]+: /u, ''));
     }
     const question = o.questions?.[o.first - 1 + i];
