@@ -6,6 +6,8 @@ type: software
 authors:
   - family-names: Najafi
     given-names: Ali
+version: 2.0.0
+date-released: 2026-12-30
 url: "https://github.com/3lf/llm-for-humans"
 repository-code: "https://github.com/3lf/llm-for-humans"
 license:

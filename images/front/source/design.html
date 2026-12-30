@@ -131,23 +131,23 @@ const BOOKS = [
     pick: 'ساخت مدل', requirement: 'پایتون پایه', topics: ['ترنسفورمر', 'آموزش مدل', 'فاین‌تیون'],
     go: 'برو به جلد دوم', near: 'جلد بعدی' },
 ];
-const REST = 'به زبان آدمیزاد', START = 'از فصل اول شروع کن', PDF = 'وضعیت PDF', ALL = 'هر دو جلد', HERE = 'الان این‌جایی';
+const REST = 'به زبان آدمیزاد', START = 'از فصل اول شروع کن', PDF = 'دانلود PDF', ALL = 'هر دو جلد', HERE = 'الان این‌جایی';
 const PATHS = {
   chapters: 'M7 5h13M7 12h13M7 19h13M3 5h.5M3 12h.5M3 19h.5',
   pages: 'M6 17V3h10l4 4v10zM15 3v5h5M3 7v14h13M10 12h6',
-  code: 'M6 6l-5 6 5 6M18 6l5 6-5 6M14 3l-4 18', clock: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2', next: 'M14.500 5.500L8 12l6.500 6.500', book: 'M4 5c3-1.500 6-1 8 .8C14 4 17 3.500 20 5v14c-3-1.500-6-1-8 .8C10 18 7 17.500 4 19zM12 5.800V19.800' };
+  code: 'M6 6l-5 6 5 6M18 6l5 6-5 6M14 3l-4 18', down: 'M12 4v11M7 10.500l5 5 5-5M5 20h14', next: 'M14.500 5.500L8 12l6.500 6.500', book: 'M4 5c3-1.500 6-1 8 .8C14 4 17 3.500 20 5v14c-3-1.500-6-1-8 .8C10 18 7 17.500 4 19zM12 5.800V19.800' };
 
 const icon = (name, more = '') => `<svg class="icon ${more}" viewBox="0 0 24 24"><path d="${PATHS[name]}"/></svg>`;
 const volume = (b) => `<div class="volume"><span class="key ${b.tone === 'one' ? 'black' : 'white'}">${b.n}</span><b>${b.volume}</b><i></i><span>${b.kind}</span></div>`;
 const facts = (b, needs = b.needs) => `<ul class="facts"><li><b>${b.chapters}</b> فصل</li><li><b>${b.pages}</b> صفحه</li><li>${needs}</li></ul>`;
-const buttons = (b) => `<div class="buttons"><div class="button go">${START}</div><div class="button pdf"><span>${icon('clock')}${PDF}</span><small>${b.size}</small></div></div>`;
+const buttons = (b) => `<div class="buttons"><div class="button go">${START}</div><div class="button pdf"><span>${icon('down')}${PDF}</span><small>${b.size}</small></div></div>`;
 const home = (b, phone) => `<div class="panel ${b.tone}"><img src="${phone ? 'stand' : 'panel'}-${BOOKS.indexOf(b) + 1}.webp"><div class="words">${volume(b)}<h1>${b.big}<span>${REST}</span></h1><p>${b.sub}</p>${facts(b)}${buttons(b)}</div></div>`;
 
 const cover = (b, n) => `<div class="tile cover ${b.tone}"><img src="stand-${n}.webp"></div>`;
 const specs = (b) => `<ul class="specs"><li>${icon('chapters')}<span><b>${b.chapters}</b> فصل</span></li><li>${icon('pages')}<span><b>${b.pages}</b> صفحه</span></li><li>${icon('code')}<span>${b.requirement}</span></li></ul>`;
 const overview = (b) => `<div class="tile overview ${b.tone}">${volume(b)}<h2>${b.big}<span>${REST}</span></h2><ul class="topics">${b.topics.map((s) => `<li>${s}</li>`).join('')}</ul>${specs(b)}</div>`;
 const read = (b) => `<div class="tile action ${b.tone}"><div class="button go">${icon('book')}مطالعهٔ آنلاین</div></div>`;
-const download = (b) => `<div class="tile action download ${b.tone}"><div class="button pdf"><span>${icon('clock')}وضعیت انتشار</span><small dir="ltr">PDF · EPUB</small></div></div>`;
+const download = (b) => `<div class="tile action download ${b.tone}"><div class="button pdf"><span>${icon('down')}دانلود کتاب</span><small dir="ltr">PDF · EPUB</small></div></div>`;
 const pick = (b, n) => `<div class="pick ${b.tone}"><img src="../../art/cover-${n}.webp"><span><small>${b.volume}${icon('next')}</small>${b.pick}</span></div>`;
 
 /** The key for the current volume has no arrow. */

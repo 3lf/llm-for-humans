@@ -13,7 +13,7 @@
 <a href="basics/README.md" title="جلد اول"><img src="images/front/book-1-cover.webp" width="408" align="top" dir="rtl" alt="جلد اول، LLM به زبان آدمیزاد"></a><!--
 --><a href="basics/README.md#فهرست-مطالب-" title="فهرست جلد اول"><img src="images/front/book-1-overview.webp" width="408" align="top" dir="rtl" alt="فهرست جلد اول، LLM به زبان آدمیزاد، ۳۰ فصل، ۳۲۶ صفحه، شروع بدون کد. پرامپت‌نویسی، ایجنت‌ها، کار با سند"></a><!--
 --><a href="basics/README.md" title="مطالعهٔ آنلاین جلد اول"><img src="images/front/book-1-read.webp" width="408" align="top" dir="rtl" alt="مطالعهٔ آنلاین جلد اول"></a><!--
---><a href="#pdf-1" title="وضعیت انتشار جلد اول"><img src="images/front/book-1-download.webp" width="408" align="top" dir="rtl" alt="وضعیت انتشار جلد اول، PDF و EPUB"></a>
+--><a href="#pdf-1" title="دانلود جلد اول"><img src="images/front/book-1-download.webp" width="408" align="top" dir="rtl" alt="دانلود کتاب، جلد اول، PDF و EPUB"></a>
 </p>
 
 <p align="center" dir="ltr">
@@ -21,20 +21,24 @@
 <a href="engineering/README.md" title="جلد دوم"><img src="images/front/book-2-cover.webp" width="408" align="top" dir="rtl" alt="جلد دوم، مهندسی LLM به زبان آدمیزاد"></a><!--
 --><a href="engineering/README.md#فهرست-مطالب" title="فهرست جلد دوم"><img src="images/front/book-2-overview.webp" width="408" align="top" dir="rtl" alt="فهرست جلد دوم، مهندسی LLM به زبان آدمیزاد، ۲۴ فصل، ۷۷۹ صفحه، پایتون پایه. ترنسفورمر، آموزش مدل، فاین‌تیون"></a><!--
 --><a href="engineering/README.md" title="مطالعهٔ آنلاین جلد دوم"><img src="images/front/book-2-read.webp" width="408" align="top" dir="rtl" alt="مطالعهٔ آنلاین جلد دوم"></a><!--
---><a href="#pdf-2" title="وضعیت انتشار جلد دوم"><img src="images/front/book-2-download.webp" width="408" align="top" dir="rtl" alt="وضعیت انتشار جلد دوم، PDF و EPUB"></a>
+--><a href="#pdf-2" title="دانلود جلد دوم"><img src="images/front/book-2-download.webp" width="408" align="top" dir="rtl" alt="دانلود کتاب، جلد دوم، PDF و EPUB"></a>
 </p>
 
 <details dir="rtl">
-<summary><a id="pdf-1"></a><b>جلد اول</b> · دانلود نسخهٔ قبلی و کد مثال‌ها</summary>
-<p>فایل‌های ویرایش دوم هنوز منتشر نشدن. فعلاً می‌تونی <a href="https://github.com/3lf/llm-for-humans/releases/tag/v1.1.0">PDF ویرایش اول رو بگیری</a>.</p>
-<p><b>بعد از انتشار</b> · EPUB برای گوشی و کتاب‌خوان · PDF برای مطالعه · PDF برای چاپ</p>
+<summary><a id="pdf-1"></a><b>جلد اول</b> · دانلود کتاب و کد مثال‌ها</summary>
+<p><a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book.pdf">PDF برای مطالعه</a> (۱۲ مگابایت)<br>
+<a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book-print.pdf">PDF برای چاپ</a> (۹ مگابایت)<br>
+<a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book.epub">EPUB برای گوشی و کتاب‌خوان</a> (۹ مگابایت)</p>
 <p><a href="basics/README.md">جلد اول رو آنلاین بخون</a> یا برو سراغ <a href="basics/README.md#فهرست-مطالب-">فهرست فصل‌ها</a> و <a href="basics/examples" title="کد مثال‌های جلد اول">کد مثال‌ها</a>.</p>
 </details>
 
 <details dir="rtl">
-<summary><a id="pdf-2"></a><b>جلد دوم</b> · فعلاً آنلاین بخون یا کدها رو بگیر</summary>
-<p>فایل‌های جلد دوم هنوز منتشر نشدن. اگه کتاب‌خونت فرمول‌ها رو درست نشون نداد، نسخه‌ای رو بگیر که فرمول‌هاش عکسن.</p>
-<p><b>بعد از انتشار</b> · EPUB برای گوشی و کتاب‌خوان · EPUB با عکس فرمول‌ها · PDF برای مطالعه · PDF برای چاپ</p>
+<summary><a id="pdf-2"></a><b>جلد دوم</b> · دانلود کتاب و کد مثال‌ها</summary>
+<p><a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book.pdf">PDF برای مطالعه</a> (۲۴ مگابایت)<br>
+<a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book-print.pdf">PDF برای چاپ</a> (۱۸ مگابایت)<br>
+<a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book.epub">EPUB برای گوشی و کتاب‌خوان</a> (۱۴ مگابایت)<br>
+<a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book-images.epub">EPUB با عکس فرمول‌ها</a> (۱۹ مگابایت)<br>
+<sub>اگه فرمول‌ها رو درست نمی‌بینی، فایل آخری رو بگیر.</sub></p>
 <p><a href="engineering/README.md">جلد دوم رو آنلاین بخون</a> یا برو سراغ <a href="engineering/README.md#فهرست-مطالب">فهرست فصل‌ها</a> و <a href="engineering/code/README.md" title="راهنمای اجرای کدهای جلد دوم">راهنمای اجرای کدها</a>.</p>
 <p align="center" dir="ltr"><sub><b>LLMs in Plain Persian.</b> Two free books in Persian. Learn to use language models or build one with the <a href="engineering/code/README.md">Python examples</a>.</sub></p>
 </details>
