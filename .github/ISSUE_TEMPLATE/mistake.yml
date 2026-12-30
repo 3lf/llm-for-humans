@@ -9,8 +9,19 @@ body:
       options:
         - جلد اول، کاربردی
         - جلد دوم، تخصصی
-        - کد جلد دوم
-        - فایل PDF
+    validations:
+      required: true
+  - type: dropdown
+    id: format
+    attributes:
+      label: اشتباه رو کجا دیدی؟
+      options:
+        - متن آنلاین توی گیت‌هاب
+        - PDF مطالعه
+        - PDF چاپی
+        - EPUB
+        - EPUB با عکس فرمول‌ها
+        - کد مثال‌ها
     validations:
       required: true
   - type: input
