@@ -124,7 +124,7 @@ test('links', async () => {
   assert.match(await press('[راهنما](../other.md)'), /\(https:\/\/example\.org\/blob\/main\/other\.md\)/u);
   assert.match(await press('[راهنما](../other.md#بخش)'), /other\.md#%D8/u);
   assert.match(await press('[برو](#نام)\n\n<a id="نام"></a>\n\n## تیتر دو'), /\]\(#%D8%AA%DB%8C%D8%AA%D8%B1-%D8%AF%D9%88\)/u);
-  assert.match(decodeURI(await press('[برو](#فهرست)')), /\]\(book\.md#فهرست\)/u);
+  assert.match(decodeURI(await press('[برو](#فهرست)')), /\]\(#فهرست\)/u);
   await assert.rejects(press('[برو](#نیست)'), /Link target not found/u);
   await assert.rejects(press('[برو](#نام)\n\n<a id="نام"></a>\n\nمتن.\n\n## تیتر دو'), /before a heading/u);
 });
