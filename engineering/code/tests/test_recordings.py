@@ -87,21 +87,38 @@ def check_data(path, actual, expected):
         assert actual == expected, path
 
 
+def check_cpu_residuals(text, lines):
+    """Bound each FP64 residual on both sides. Match all other text exactly."""
+    assert len(text) == len(lines)
+    heading = "3 steps of a tiny model, 4 devices against 1 device (FP64)"
+    assert heading in lines
+    first = lines.index(heading) + 2
+    assert lines[first - 1] == "          max diff  sent/step  weights   Adam"
+    ffn = lines.index("tensor parallel FFN on 4 devices against 1 device") + 1
+    actual, expected = text.copy(), lines.copy()
+    number = r"([0-9]e[+-][0-9]{2})"
+
+    def check(i, pattern, limit):
+        for rows in (actual, expected):
+            line = rows[i]
+            match = re.fullmatch(pattern, line)
+            assert match, line
+            gap = float(match[1])
+            assert 0 <= gap <= limit and f"{gap:.0e}" == match[1], line
+            rows[i] = line[: match.start(1)] + line[match.end(1) :]
+
+    # The three-step residual reached 3e-13 on Linux.
+    for i, name in enumerate(("DDP", "ZeRO-1", "ZeRO-3"), first):
+        check(i, f"{name:<13}" + number + r" .+", 1e-12)
+    check(ffn, "max diff " + number + r", each device sent 1\.50 times x", 1e-15)
+    assert actual == expected
+
+
 def check_recording(script, text, data, recorded, torch):
     cpu = torch == CPU_BUILD
     lines = recorded["text"]
     if cpu and script == "ch14_distributed_training":
-        heading = "tensor parallel FFN on 4 devices against 1 device"
-        i = lines.index(heading) + 1
-        assert len(text) == len(lines)
-        assert text[:i] == lines[:i] and text[i + 1 :] == lines[i + 1 :]
-        for line in (text[i], lines[i]):
-            match = re.fullmatch(
-                r"max diff ([0-9]e[+-][0-9]{2}), each device sent 1\.50 times x", line
-            )
-            assert match, line
-            gap = float(match[1])
-            assert 0 <= gap <= 1e-15 and f"{gap:.0e}" == match[1], line
+        check_cpu_residuals(text, lines)
     else:
         assert text == lines
     # Only paths on the CPU build can match the roundoff rules.
@@ -159,7 +176,35 @@ def test_a_boolean_cannot_replace_a_gpu_count(torch):
         check_recording(script, recorded["text"], data, recorded, torch)
 
 
-def test_only_the_cpu_ffn_residual_can_differ():
+def test_cpu_strategy_residuals():
+    script = "ch14_distributed_training"
+    recorded = results.read(script)[script]
+    text = [line.replace("1e-13", "3e-13") for line in recorded["text"]]
+    check_recording(script, text, recorded["data"], recorded, CPU_BUILD)
+    with pytest.raises(AssertionError):
+        check_recording(script, text, recorded["data"], recorded, LOCKED["torch"])
+    for source, bad in (
+        ("3 steps", "2 steps"),
+        ("FP64", "FP32"),
+        ("sent/step", "sent"),
+        ("3e-13", "2e-12"),
+        ("3e-13", "-3e-13"),
+        ("3e-13", "nan"),
+        ("3e-13", "inf"),
+        ("3e-13", "3e-013"),
+        ("DDP ", "DDP"),
+        ("ZeRO-3", "ZeRO-2"),
+        ("1.50x", "1.51x"),
+        ("0.25", "0.50"),
+    ):
+        changed = [line.replace(source, bad) for line in text]
+        with pytest.raises(AssertionError):
+            check_cpu_residuals(changed, text)
+        with pytest.raises(AssertionError):
+            check_cpu_residuals(text, changed)
+
+
+def test_cpu_ffn_residual():
     script = "ch14_distributed_training"
     recorded = results.read(script)[script]
     text = [
