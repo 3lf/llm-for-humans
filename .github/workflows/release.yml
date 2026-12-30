@@ -79,7 +79,7 @@ jobs:
           set -euo pipefail
           expected="https://github.com/$GITHUB_REPOSITORY/releases/latest/download"
           pages=(README.md basics/README.md basics/part-*.md engineering/README.md engineering/part-*.md)
-          diff -u <(sed "s|^|$expected/|" <<< "$BOOK_FILES" | sort) \
+          diff -u <(awk -v base="$expected" '{print base "/" $0}' <<< "$BOOK_FILES" | sort) \
             <(grep -hoE 'https://github\.com/[^") ]+\.(pdf|epub)' "${pages[@]}" | sort -u)
           node --test press/test/downloads.test.mjs
 
