@@ -7,11 +7,11 @@
 --><a href="../engineering/README.md"><img src="../images/front/switch-2.webp" width="26.65%" align="top" alt="جلد دوم، تخصصی"></a><!--
 --><a href="#فهرست-مطالب-"><img src="../images/front/home-1.webp" width="99.9%" align="top" alt="جلد اول، کاربردی: LLM به زبان آدمیزاد. هر چیزی که برای فهم مدل‌های زبانی لازمه، ساده و روشن. ۳۰ فصل، ۳۲۵ صفحه، برنامه‌نویسی لازم نیست."></a><!--
 --><a href="part-01.md#مدل‌های-زبانی-بزرگ-llm-چی-هستن-اصلاً-"><sub><sup><img src="../images/front/home-1-start.webp" width="29.32%" align="top" alt="از فصل اول شروع کن"></sup></sub></a><!--
---><a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book.pdf"><sub><sup><img src="../images/front/home-1-pdf.webp" width="70.58%" align="top" alt="دانلود PDF، ۱۲ مگابایت"></sup></sub></a><!--
+--><a href="../README.md#pdf-1" title="وضعیت انتشار جلد اول"><sub><sup><img src="../images/front/home-1-pdf.webp" width="70.58%" align="top" alt="دانلود PDF، ۱۲ مگابایت"></sup></sub></a><!--
 --></p>
 
-<p align="center" dir="rtl"><a href="../README.md">هر&nbsp;دو&nbsp;جلد</a> · <a href="../engineering/README.md">جلد&nbsp;دوم</a> · <a href="part-01.md#مدل‌های-زبانی-بزرگ-llm-چی-هستن-اصلاً-">فصل&nbsp;اول</a> · <a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book.pdf">PDF</a><br>
-<sub>اگه می‌خوای چاپش کنی، <a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book-print.pdf">نسخه مناسب چاپ</a> صفحه‌های سفید داره و جوهر کمتری می‌بره (۹ مگابایت). موقع چاپ روی A4 گزینه Fit رو بزن تا صفحه پر بشه، و اگه صحافیش می‌کنی، عطفش سمت راسته.</sub></p>
+<p align="center" dir="rtl"><a href="../README.md">هر&nbsp;دو&nbsp;جلد</a> · <a href="../engineering/README.md">جلد&nbsp;دوم</a> · <a href="part-01.md#مدل‌های-زبانی-بزرگ-llm-چی-هستن-اصلاً-">فصل&nbsp;اول</a> · <a href="../README.md#pdf-1">دانلود PDF و EPUB</a><br>
+<sub>فایل‌های این ویرایش هنوز منتشر نشدن. PDF چاپی پس‌زمینه سفید داره و جوهر کمتری می‌بره (۹ مگابایت). موقع چاپ روی A4 گزینه Fit رو بزن تا صفحه پر بشه، و اگه صحافیش می‌کنی، عطفش سمت راسته.</sub></p>
 
 <p align="center" dir="rtl">از <a href="#مقدمه-">مقدمه</a> شروع کن یا از <a href="#فهرست-مطالب-">فهرست</a> برو سراغ فصلی که می‌خوای.</p>
 
