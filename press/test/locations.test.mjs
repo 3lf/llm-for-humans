@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { runEpub } from 'readme-press';
-import { addPageList, matchPages } from '../locations.mjs';
+import { finishEpub, matchPages } from '../locations.mjs';
 import { readPage } from '../parts.mjs';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -48,10 +48,10 @@ test('a chapter marker links to the printed label and identifies the exact PDF',
   }`);
   const receipt = await runEpub({ configFile, out: raw, sourceCommit: 'a'.repeat(40) });
   const index = { ...receipt, quality: 'high', pdfSha256: 'b'.repeat(64), chapters: [{ title: 'مقدمه', page: 10, label: '۱۰' }] };
-  assert.throws(() => addPageList({ ...index, sourceSha256: sha('changed') }, receipt, raw, out), /same source/);
-  assert.throws(() => addPageList({ ...index, quality: 'print' }, receipt, raw, out), /reading PDF/);
+  assert.throws(() => finishEpub({ ...index, sourceSha256: sha('changed') }, receipt, raw, out), /same source/);
+  assert.throws(() => finishEpub({ ...index, quality: 'print' }, receipt, raw, out), /reading PDF/);
   assert.equal(existsSync(out), false);
-  const published = addPageList(index, receipt, raw, out);
+  const published = finishEpub(index, receipt, raw, out);
   assert.equal(published.pages, 1);
   assert.equal(published.sha256, sha(readFileSync(out)));
   const code = 'import sys, zipfile; print(zipfile.ZipFile(sys.argv[1]).read(sys.argv[2]).decode())';
