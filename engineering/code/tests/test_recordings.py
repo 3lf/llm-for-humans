@@ -31,8 +31,25 @@ LOCKED = {package["name"]: package["version"] for package in LOCK["package"]}
 SLOW = ["ch03_numbers", "ch22_hardware", "ch23_benchmarking"]
 
 
+def match_lock(torch: str, numpy: str) -> bool:
+    return (
+        torch in (LOCKED["torch"], LOCKED["torch"] + "+cpu")
+        and numpy == LOCKED["numpy"]
+    )
+
+
+def test_only_the_cpu_build_of_the_locked_torch_version_is_equivalent():
+    torch, numpy = LOCKED["torch"], LOCKED["numpy"]
+    assert match_lock(torch, numpy)
+    assert match_lock(torch + "+cpu", numpy)
+    assert not match_lock("0.0.0+cpu", numpy)
+    assert not match_lock(torch + "+cu130", numpy)
+    assert not match_lock(torch + "+cpu", numpy + "+cpu")
+    assert not match_lock(torch, "0.0.0")
+
+
 @pytest.mark.skipif(
-    any(version(name) != LOCKED[name] for name in ("torch", "numpy")),
+    not match_lock(version("torch"), version("numpy")),
     reason="another version of torch or numpy draws other random numbers",
 )
 @pytest.mark.parametrize(

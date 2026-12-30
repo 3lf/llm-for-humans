@@ -11,7 +11,13 @@ from ch15_lora import (
     merge_lora,
     train_new_tokens,
 )
-from ch15_memory import adapter_params, block_values, nf4_base_bytes
+from ch15_memory import (
+    adapter_params,
+    block_values,
+    held_bytes,
+    nf4_base_bytes,
+    print_check,
+)
 from ch15_merge import grid_step, lost_share, to_grid
 from ch15_rank import energy
 from llmeng.model import GPT, count_params
@@ -80,6 +86,18 @@ def test_dial_returns_to_the_base():
 def test_energy_of_a_low_rank_matrix():
     update = torch.randn(20, 3) @ torch.randn(3, 30)
     assert energy(update, (3,))[0] == pytest.approx(1, abs=1e-5)
+
+
+def test_cpu_on_an_mps_host_never_reads_the_mps_allocator(monkeypatch, capsys):
+    monkeypatch.setenv("LLMENG_DEVICE", "cpu")
+    monkeypatch.setattr(torch.backends.mps, "is_available", lambda: True)
+    monkeypatch.setattr(
+        torch.mps, "current_allocated_memory", lambda: pytest.fail("MPS on CPU")
+    )
+    print_check(batch=1, time=8)
+    assert "skipped" in capsys.readouterr().out
+    with pytest.raises(ValueError, match="MPS"):
+        held_bytes(GPT(TINY), batch=1, time=8, recompute=False)
 
 
 def test_numbers_of_the_8b_budget():

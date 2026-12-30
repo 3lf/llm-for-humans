@@ -18,6 +18,7 @@ from llmeng.train import (
     sample_batch,
     split_corpus,
     train,
+    val_loss,
 )
 
 SMALL = NOKHODI.with_(layers=2, d_model=64, heads=2, kv_heads=2, head_dim=32, d_ff=128)
@@ -39,6 +40,36 @@ def test_training_is_the_loop_written_by_hand():
     assert [row["step"] for row in log] == [0, 5]
     for ours, other in zip(model.parameters(), twin.parameters(), strict=True):
         assert torch.allclose(ours, other, atol=1e-6)
+
+
+def test_validation_uses_four_windows_of_the_requested_length():
+    model, ids = GPT(SMALL), torch.arange(65)
+    [row] = train(model, ids, ids, steps=1, batch=2, time=16)
+    expected = loss_on(model, ids[:-1].view(4, 16), ids[1:].view(4, 16))
+    assert row["val"] == pytest.approx(expected.item())
+
+
+@pytest.mark.parametrize(
+    ("size", "held", "time", "error"),
+    [(17, 65, 16, "train_ids"), (65, 16, 16, "val_ids"), (65, 65, 0, "time")],
+)
+def test_bad_windows_leave_the_weights_unchanged(size, held, time, error):
+    model = GPT(SMALL)
+    before = copy.deepcopy(model.state_dict())
+    with pytest.raises(ValueError, match=error):
+        train(
+            model, torch.arange(size), torch.arange(held), steps=1, batch=1, time=time
+        )
+    for key, tensor in model.state_dict().items():
+        assert torch.equal(tensor, before[key])
+
+
+def test_one_validation_window_needs_one_extra_token():
+    model, ids = GPT(SMALL), torch.arange(17)
+    with pytest.raises(ValueError, match="val_ids"):
+        val_loss(model, ids[:-1], time=16)
+    expected = loss_on(model, ids[:-1][None], ids[1:][None])
+    assert val_loss(model, ids, time=16) == pytest.approx(expected.item())
 
 
 def test_rmsnorm_is_the_one_of_pytorch():

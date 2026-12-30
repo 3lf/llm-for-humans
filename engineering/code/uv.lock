@@ -271,11 +271,13 @@ dev = [
     { name = "ruff" },
 ]
 figures = [
+    { name = "filelock" },
     { name = "pillow" },
     { name = "playwright" },
 ]
 pictures = [
     { name = "brotli" },
+    { name = "filelock" },
     { name = "fonttools" },
     { name = "pillow" },
     { name = "playwright" },
@@ -295,11 +297,13 @@ dev = [
     { name = "ruff", specifier = ">=0.9" },
 ]
 figures = [
+    { name = "filelock", specifier = ">=4" },
     { name = "pillow", specifier = ">=11" },
     { name = "playwright", specifier = ">=1.50" },
 ]
 pictures = [
     { name = "brotli", specifier = ">=1.1" },
+    { name = "filelock", specifier = ">=4" },
     { name = "fonttools", specifier = ">=4.55" },
     { name = "pillow", specifier = ">=11" },
     { name = "playwright", specifier = ">=1.50" },

@@ -89,10 +89,19 @@ def split_corpus(both_books: bool = True) -> tuple[Tensor, Tensor]:
     return train_ids, val_ids
 
 
+def _validation_windows(ids: Tensor, time: int) -> int:
+    if time < 1:
+        raise ValueError("time must be positive")
+    if len(ids) < time + 1:
+        raise ValueError(f"val_ids needs at least {time + 1} tokens")
+    return (len(ids) - 1) // time
+
+
 @torch.no_grad()
 def val_loss(model: GPT, ids: Tensor, time: int = 256) -> float:
     """Mean loss of all complete windows: each token is a target once."""
-    device, count = next(model.parameters()).device, (len(ids) - 1) // time
+    count = _validation_windows(ids, time)
+    device = next(model.parameters()).device
     inputs = ids[: count * time].view(count, time).to(device)
     targets = ids[1 : count * time + 1].view(count, time).to(device)
     parts = zip(inputs.split(32), targets.split(32), strict=True)
@@ -114,6 +123,10 @@ def train(
     optimizer: torch.optim.Optimizer | None = None,
 ) -> list[dict]:
     """Train in place and return the log: step, lr, train loss, val loss, grad norm."""
+    _validation_windows(val_ids, time)
+    # The original sample_batch excludes the last possible start.
+    if len(train_ids) < time + 2:
+        raise ValueError(f"train_ids needs at least {time + 2} tokens")
     device = next(model.parameters()).device
     optimizer = optimizer or make_optimizer(model, peak_lr)
     rng = torch.Generator().manual_seed(seed)
@@ -135,7 +148,7 @@ def train(
                 "step": step,
                 "lr": lr,
                 "train": loss.item(),
-                "val": val_loss(model, val_ids),
+                "val": val_loss(model, val_ids, time),
                 "grad_norm": grad_norm.item(),
             }
             history.append(row)

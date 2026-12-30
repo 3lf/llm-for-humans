@@ -73,7 +73,10 @@ def step_peak_bytes(
 
 def held_bytes(model: GPT, batch: int, time: int, recompute: bool) -> int:
     """GPU memory that the graph holds between forward and backward."""
-    tokens = torch.ones(batch, time, dtype=torch.long, device=pick_device())
+    device = next(model.parameters()).device
+    if device.type != "mps" or pick_device().type != "mps":
+        raise ValueError("The memory check needs a model on the selected MPS device")
+    tokens = torch.ones(batch, time, dtype=torch.long, device=device)
     if not recompute:
         model(tokens[:1, :8])  # warm-up
     before = torch.mps.current_allocated_memory()
@@ -99,13 +102,14 @@ def print_adapters() -> None:
 
 def print_check(batch: int = 8, time: int = 512) -> None:
     """The formula for the activations against the allocator of the GPU."""
-    if not torch.backends.mps.is_available():
-        print("\nno MPS device: the memory check is skipped")
+    device = pick_device()
+    if device.type != "mps" or not torch.backends.mps.is_available():
+        print("\nMPS is unavailable or inactive. The memory check is skipped.")
         return
     print(f"\nnokhodi, {batch} x {time} tokens, FP32: memory held for backward, MiB")
     print(f"{'':<26}{'predicted':>10}{'measured':>10}{'ratio':>7}")
     torch.manual_seed(0)
-    model = GPT(NOKHODI).to(pick_device())
+    model = GPT(NOKHODI).to(device)
     lora = add_lora(model, 16, ALL_LINEAR)
     for name, candidate in (("full tuning", model), ("LoRA", lora)):
         for recompute in (False, True):

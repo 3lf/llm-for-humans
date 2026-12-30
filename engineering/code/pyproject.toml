@@ -7,7 +7,7 @@ dependencies = ["torch>=2.6", "numpy>=2.0"]
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.9"]
-figures = ["playwright>=1.50", "pillow>=11"]
+figures = ["playwright>=1.50", "pillow>=11", "filelock>=4"]
 pictures = [
     {include-group = "figures"},
     "brotli>=1.1", "fonttools>=4.55", "pypdfium2>=4.30", "uharfbuzz>=0.45",
