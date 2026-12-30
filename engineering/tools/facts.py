@@ -239,7 +239,7 @@ def packages(deadline: float | None = None) -> list[str]:
     return work
 
 
-def links(deadline: float | None = None) -> list[str]:
+def links(deadline: float | None = None, refused: Counter | None = None) -> list[str]:
     if deadline is None:
         deadline = monotonic() + WEB_SECONDS
     where = {}
@@ -259,24 +259,34 @@ def links(deadline: float | None = None) -> list[str]:
                 where.setdefault((url[0] or url[1]).split("#")[0], f"{page}:{number}")
     work, again = [], []
     retries = Counter()
-    # 403 and 429 only mean that a site does not like programs.
-    for url, state, _ in answers(where, deadline, status_only=True):
+
+    def check(url: str, state: int | str, *, retry: bool) -> None:
         if isinstance(state, str):
             work.append(f"Check {url} ({state}) in {where[url]}")
-        elif state in (0, 404, 410) or 500 <= state < 600:
-            host = (urlsplit(url).hostname or "").rstrip(".")
+            return
+        host = (urlsplit(url).hostname or "").rstrip(".")
+        if state in (403, 429):
+            if refused is not None:
+                refused[host, state, retry] += 1
+            return
+        server_error = 500 <= state < 600
+        if not server_error and state not in (0, 404, 410):
+            return
+        if not retry:
             if retries[host] >= HOST_RETRIES:
                 work.append(f"Check {url} ({state}, retry limit) in {where[url]}")
-                continue
+                return
             retries[host] += 1
             again.append(url)
-    for url, state, _ in answers(again, deadline, status_only=True):
-        if isinstance(state, str):
-            work.append(f"Check {url} ({state}) in {where[url]}")
-        elif 500 <= state < 600:
+        elif server_error:
             work.append(f"Check {url} ({state}, server error) in {where[url]}")
-        elif state in (0, 404, 410):
+        else:
             work.append(f"dead link {url} ({state}) in {where[url]}")
+
+    for url, state, _ in answers(where, deadline, status_only=True):
+        check(url, state, retry=False)
+    for url, state, _ in answers(again, deadline, status_only=True):
+        check(url, state, retry=True)
     return work
 
 
@@ -300,7 +310,7 @@ def dates(today: date) -> list[str]:
     return work
 
 
-def monthly():
+def monthly(refused: Counter | None = None):
     deadline = monotonic() + WEB_SECONDS
     for check, args in (
         (offline, ()),
@@ -308,7 +318,7 @@ def monthly():
         (prices, (deadline,)),
         (endings, (deadline,)),
         (packages, (deadline,)),
-        (links, (deadline,)),
+        (links, (deadline, refused)),
     ):
         try:
             yield from check(*args)
@@ -317,12 +327,20 @@ def monthly():
 
 
 def main(arguments: list[str]) -> int:
-    work = monthly() if arguments == ["--month"] else offline()
+    refused = Counter()
+    work = monthly(refused) if arguments == ["--month"] else offline()
     result = 0
     for item in work:
         print(f"- [ ] {item}", flush=True)
         result = 1
-    if not result:
+    if refused:
+        print("\n### Links that the check could not verify\n")
+        print("Host | HTTP status | Attempt | Responses")
+        print("--- | --- | --- | ---:")
+        for (host, state, retry), count in sorted(refused.items()):
+            attempt = "Retry" if retry else "First"
+            print(f"{host} | {state} | {attempt} | {count}")
+    elif not result:
         print("Nothing to do.")
     return result
 

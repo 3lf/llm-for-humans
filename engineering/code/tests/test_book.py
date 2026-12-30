@@ -141,6 +141,48 @@ def test_server_errors_get_one_retry_before_a_warning(monkeypatch):
     assert calls == {500: 2, 503: 2, 599: 2, 403: 1, 429: 1}
 
 
+@pytest.mark.parametrize("broken", [False, True])
+def test_monthly_link_refusals_are_counts_not_failures(monkeypatch, capsys, broken):
+    import facts
+
+    replies = {
+        "https://book.example/one?key=private": [403],
+        "https://BOOK.example./two": [403],
+        "https://book.example/three": [429],
+        "https://book.example/four": [503, 403],
+        "https://book.example/five": [404, 429],
+        "https://other.example/six": [429],
+    }
+    if broken:
+        replies["https://other.example/missing"] = [410, 410]
+    page = facts.ROOT / "basics/part-01.md"
+    sample = "\n".join(f"[link]({url})" for url in replies)
+    sample += "\n[duplicate](https://book.example/three#part)"
+    monkeypatch.setattr(facts, "FILES", {"basics": {page: sample}, "engineering": {}})
+    for check in ("offline", "dates", "prices", "endings", "packages"):
+        monkeypatch.setattr(facts, check, lambda *args: [])
+
+    def get(url, *, status_only, timeout):
+        assert status_only
+        return replies[url].pop(0), ""
+
+    monkeypatch.setattr(facts, "get", get)
+    assert facts.main([]) == 0
+    assert capsys.readouterr().out == "Nothing to do.\n"
+    assert facts.main(["--month"]) == int(broken)
+    assert not any(replies.values())
+    report = capsys.readouterr().out
+    assert report.count("- [ ]") == report.count("dead link") == int(broken)
+    assert "private" not in report and "https://book.example" not in report
+    assert report.splitlines()[-5:] == [
+        "book.example | 403 | First | 2",
+        "book.example | 403 | Retry | 1",
+        "book.example | 429 | First | 1",
+        "book.example | 429 | Retry | 1",
+        "other.example | 429 | First | 1",
+    ]
+
+
 def test_link_retry_uses_only_the_time_left(monkeypatch):
     import facts
 
