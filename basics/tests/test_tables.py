@@ -8,13 +8,19 @@ import re
 import sys
 import tomllib
 import unittest
+from contextlib import redirect_stdout
 from datetime import date
+from io import StringIO
 from pathlib import Path
+from unittest.mock import patch
 
 from example_source import book_text
 
+# isort: split
+# example_source adds the code folder to the import path.
+from llmeng.book import PRICE_HEADER, review_age, review_month, table_rows
+
 ROOT = Path(__file__).resolve().parents[2]
-MARKER = re.compile(r"<!-- volatile-data-reviewed: (\d{4})-(\d{2}) -->")
 MONTHS = "ژانویه فوریه مارس آوریل مه ژوئن ژوئیه اوت سپتامبر اکتبر نوامبر دسامبر".split()
 LABEL = re.compile(rf"آخرین بررسی، [۰-۹]+ \w+ [۰-۹]{{4}} \([۰-۹]+ ({'|'.join(MONTHS)}) ([۰-۹]{{4}})\)")
 BAR = re.compile(r'^(.*?)<br><a id="ico[1-9]\d*"><img src="[^"]*bar(?:-2)?\.svg" width="(\d+)"[^>]*></a>$')
@@ -22,31 +28,28 @@ MAX_AGE = 4  # months
 PRICE = 15  # Each dollar in the example adds 15 pixels.
 
 
-def reviewed(book: str) -> tuple[int, int]:
-    """The month in the marker of a book. It is the last full check of all its tables."""
-    ((year, month),) = MARKER.findall(book_text(ROOT / book))
-    return int(year), int(month)
-
-
-def table(text: str, header: str) -> list[list[str]]:
-    """The cells of each row of the only table with this header."""
-    after = text.split(f"\n{header}\n")
-    if len(after) != 2:
-        raise ValueError(f"{len(after) - 1} tables with the header {header}")
-    rows = after[1].split("\n\n", 1)[0].splitlines()[1:]
-    return [[cell.strip() for cell in row.strip("| ").split(" | ")] for row in rows]
-
-
 class TableTests(unittest.TestCase):
     def setUp(self):
         self.text = book_text()
-        self.example = table(self.text, "| مدل فرضی | ورودی | خروجی |")
-        self.rates = table(self.text, "| مدل | ورودی | خروجی | پنجره |")
+        self.example = table_rows(self.text, "| مدل فرضی | ورودی | خروجی |")
+        self.rates = table_rows(self.text, PRICE_HEADER)
 
     def test_the_price_table_date_matches_the_review_marker(self):
-        year, month = reviewed("basics")
+        year, month = review_month(self.text)
         label = MONTHS[month - 1], str(year).translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹"))
         self.assertEqual(LABEL.findall(self.text), [label])
+
+    def test_age_check_accepts_four_months_and_rejects_five(self):
+        text = "<!-- volatile-data-reviewed: 2026-12 -->"
+        with patch(f"{__name__}.book_text", return_value=text), redirect_stdout(StringIO()):
+            self.assertEqual(check_age(date(2027, 4, 1)), 0)
+            self.assertEqual(check_age(date(2027, 5, 1)), 1)
+            self.assertEqual(check_age(date(2026, 11, 1)), 1)
+
+    def test_price_table_requires_one_header(self):
+        for text in ("", self.text + self.text):
+            with self.assertRaisesRegex(ValueError, "tables with the header"):
+                table_rows(text, PRICE_HEADER)
 
     def test_each_example_bar_has_the_length_of_its_number(self):
         self.assertEqual([name for name, _, _ in self.example], ["مدل الف", "مدل ب"])
@@ -63,8 +66,12 @@ class TableTests(unittest.TestCase):
         config = tomllib.loads((ROOT / "engineering/tools/watch.toml").read_text("utf-8"))
         names = []
         for model, read, write, window in self.rates:
-            self.assertRegex(model, r"^\[.+?\]\(https://[^)]+\)$")
-            names.append(re.search(r"\[(.*?)\]", model)[1])
+            link, separator, note = model.partition("<br>")
+            self.assertRegex(link, r"^\[.+?\]\(https://[^)]+\)$")
+            name = re.search(r"\[(.*?)\]", link)[1]
+            expected = "<br>از ۱ ژانویه ۲۰۲۷" if name == "Gemini 3.8 Flash" else ""
+            self.assertEqual(separator + note, expected)
+            names.append(name)
             self.assertRegex(window, r"^[1-9]\d*(?:\.\d+)?[MK]$")
             for cell in (read, write):
                 self.assertRegex(cell, r'^<code dir="ltr">\$[0-9]+\.[0-9]{2}</code>$')
@@ -73,14 +80,13 @@ class TableTests(unittest.TestCase):
     def test_only_the_web_version_has_the_price_list(self):
         pdf = re.sub(r"<!-- web-only:start -->.*?<!-- web-only:end -->", "", self.text, flags=re.DOTALL)
         self.assertIn("| مدل فرضی |", pdf)
-        self.assertNotIn("| مدل | ورودی | خروجی | پنجره |", pdf)
+        self.assertNotIn(PRICE_HEADER, pdf)
 
 
 def check_age(today: date) -> int:
     old = 0
     for book in ("basics", "engineering"):
-        year, month = reviewed(book)
-        age = (today.year - year) * 12 + today.month - month
+        age = review_age(book_text(ROOT / book), today)
         print(f"{book}: the last full check of the tables is {age} months old")
         old += not 0 <= age <= MAX_AGE
     return 1 if old else 0

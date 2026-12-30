@@ -2,6 +2,7 @@
 
 import re
 from collections.abc import Iterator
+from datetime import date
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -23,6 +24,31 @@ def read_book(folder: Path) -> dict[Path, str]:
             raise ValueError(f"Expected part-{number:02}.md, found {part}")
         pages[part] = part.read_text(encoding="utf-8")
     return pages
+
+
+PRICE_HEADER = "| مدل | ورودی | خروجی | پنجره |"
+REVIEW_MARKER = re.compile(r"<!-- volatile-data-reviewed: (\d{4})-(\d{2}) -->")
+
+
+def table_rows(text: str, header: str) -> list[list[str]]:
+    """Read one table of prices. Keep the links and markup for the format checks."""
+    _, *after = text.split(f"\n{header}\n")
+    if len(after) != 1:
+        raise ValueError(f"{len(after)} tables with the header {header}")
+    rows = after[0].split("\n\n", 1)[0].splitlines()[1:]
+    return [[cell.strip() for cell in row.strip("| ").split("|")] for row in rows]
+
+
+def review_month(text: str) -> tuple[int, int]:
+    """Read the year and month of the last full check of the tables."""
+    ((year, month),) = REVIEW_MARKER.findall(text)
+    return int(year), int(month)
+
+
+def review_age(text: str, today: date) -> int:
+    """Count calendar months since the review."""
+    year, month = review_month(text)
+    return (today.year - year) * 12 + today.month - month
 
 
 def snippet_ranges(text: str) -> Iterator[tuple[int, int]]:
