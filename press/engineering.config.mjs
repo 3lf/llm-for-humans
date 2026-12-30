@@ -2,17 +2,8 @@
 // The numbers 25 to 29 are the appendices.
 import { codeNotes } from './code-notes.mjs';
 import { defineBook } from './book.mjs';
+import { volumes } from './volumes.mjs';
 
-const starts = [
-  { title: 'زبان مشترک', startHeading: 'فصل ۱:' },
-  { title: 'اقتصاد توکن', startHeading: 'فصل ۴:' },
-  { title: 'معماری', startHeading: 'فصل ۷:' },
-  { title: 'پیش‌آموزش', startHeading: 'فصل ۱۲:' },
-  { title: 'پس‌آموزش', startHeading: 'فصل ۱۵:' },
-  { title: 'اجرای سریع', startHeading: 'فصل ۱۹:' },
-  { title: 'اندازه‌گیری و انتشار', startHeading: 'فصل ۲۳:' },
-  { title: 'پیوست‌ها', startHeading: 'قراردادهای کتاب' },
-];
 // Pictures that do not fit on the page of their paragraph. The build tells when this list needs a change.
 const floats = [
   'ch01-pipeline',
@@ -52,16 +43,11 @@ const floats = [
 const tight = [1, 2, 8, 9, 11, 12, 13, 14, 16, 17, 18, 22, 24, 'appendix-2'];
 
 export default await defineBook({
-  book: 'engineering',
-  page: { first: 'مهندسی LLM به زبان آدمیزاد', contents: 'فهرست مطالب' },
-  starts, floats, tight,
+  ...volumes.engineering,
+  floats, tight,
   skip: ['کجا می‌شکنه؟', 'تمرین', 'خلاصه فصل', 'برای عمیق‌تر شدن'],
   notes: codeNotes,
   figureCode: ['engineering/figures', 'engineering/figures/src'],
-  title: 'مهندسی LLM به زبان آدمیزاد',
-  subtitle: 'از معماری و آموزش تا اجرای سریع مدل‌های زبانی',
-  edition: 'ویرایش اول',
-  subject: 'مهندسی مدل‌های زبانی بزرگ',
   cover: { first: 'مهندسی LLM', rest: 'به زبان آدمیزاد', deck: 'از معماری و آموزش تا اجرای سریع مدل‌های زبانی' },
   chapterOnly: ['برگه فرمول‌ها'],
   pdf: 'llm-engineering-for-humans-book',
