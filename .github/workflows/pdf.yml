@@ -14,6 +14,7 @@ on:
       - engineering/part-*.md
       - engineering/figures/**
       - engineering/code/**
+      - engineering/tools/selected-rows.json
       - images/**
       - press/**
       - .github/actions/**
@@ -89,10 +90,13 @@ jobs:
             npm run "$book" | tee -a build.log
             npm run "$book" print | tee -a build.log
           done
-          if grep -E 'runs? out of the page|breaks the title' build.log; then
+          if grep -E '^page [0-9]+: \[(TITLE_SPLIT|PAGE_OVERFLOW)\]' build.log; then
             echo '::error::Something does not fit on its page. The lines above say where.'
             exit 1
           fi
+
+      - name: Check the menus against the four PDFs
+        run: npm run numbers --prefix press
 
       - name: Check the PDFs
         run: |

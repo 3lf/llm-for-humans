@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace as NS
 from unittest.mock import Mock, patch
 
-from example_source import EXAMPLES, execute_definitions, find_python_block, find_python_with_output
+from example_source import EXAMPLES, book_text, execute_definitions, find_python_block, find_python_with_output
 
 
 def response(text="ANSWER", finish="stop", refusal=None):
@@ -689,6 +689,8 @@ class AdditionalExamples(unittest.TestCase):
             content = send.call_args.kwargs["messages"][0]["content"]
             self.assertIn("واحد پول", content[0]["text"])
             self.assertIn("ناخوانا", content[0]["text"])
+            self.assertIn("اسم غذا، عدد جلوی غذا و واحد پول", content[0]["text"])
+            self.assertIn(f"«{content[0]['text']}»", book_text())
             url = content[1]["image_url"]["url"]
             self.assertEqual(base64.b64decode(url.split(",", 1)[1]), b"fixture")
             for item in [

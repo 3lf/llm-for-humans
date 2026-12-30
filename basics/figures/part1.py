@@ -126,7 +126,7 @@ def loop() -> Fig:
         ("اجرا", "send", 1, 0, "main", "soft"),
         ("بررسی خروجی", "search", 2, 0, "main", "soft"),
         ("یک تغییر", "pencil", 2, 1, "amber", "solid"),
-        ("نسخه بهتر", "trend", 1, 1, "main", "soft"),
+        ("نسخه تازه", "doc", 1, 1, "main", "soft"),
     ]
     boxes = []
     for name, icon, column, row, color, kind in steps:
@@ -134,13 +134,13 @@ def loop() -> Fig:
         boxes.append(
             fig.node(x, y, w, h, name, "", icon, color, kind, 27, True, icon_size=42)
         )
-    first, run, look, change, better = boxes
+    first, run, look, change, revised = boxes
     fig.link(first, run, "l r")
     fig.link(run, look, "l r")
     fig.link(look, change, "b t")
-    fig.link(change, better, "r l")
-    fig.link(better, run, "t b", color="amber", width=3.4)
-    fig.label(599, better.cy, "تکرار", "loop", "amber", 29, 800)
+    fig.link(change, revised, "r l")
+    fig.link(revised, run, "t b", color="amber", width=3.4)
+    fig.label(599, revised.cy, "تکرار", "loop", "amber", 29, 800)
     return fig
 
 
@@ -280,15 +280,23 @@ def bracket(fig, x, top, bottom, color):
 
 @figure("vis-07-sampling-controls")
 def sampling() -> Fig:
-    """One list of candidates and three ways to change who may win."""
+    """Show how temperature changes probabilities and how two filters remove options."""
     fig = canvas(880)
     fig.panel(20, 20, 680, 312, color="amber")
     fig.text(360, 56, "Temperature", 30, "amber", 800)
-    fig.text(559, 60, "عدد کم", 25, "gray", 700)
-    fig.text(163, 60, "عدد زیاد", 25, "gray", 700)
-    token_bars(fig, 664, 92, [1, 0.1, 0.1, 0.1], 4, "amber", 210)
-    token_bars(fig, 268, 92, [0.72, 0.72, 0.72, 0.72], 4, "amber", 210)
-    fig.route([(392, 172), (300, 172)], "amber")
+    fig.text(540, 56, "دمای ۱", 27, "gray", 700)
+    fig.text(180, 56, "دمای ۲", 27, "gray", 700)
+    # Both sides use the same scale. The percentages match the table in chapter 5.
+    rows = [("آدم", 90, 70.3), ("خونه", 9, 22.2), ("اتوبوس", 1, 7.4)]
+    for i, (word, before, after) in enumerate(rows):
+        y = 116 + i * 56
+        fig.text(360, y, word, 26, "main", 700)
+        fig.rect(420, y - 11, 2 * before, 22, "amber", COLORS["amber"][0], 5, 0)
+        fig.rect(
+            300 - 2 * after, y - 11, 2 * after, 22, "amber", COLORS["amber"][0], 5, 0
+        )
+        fig.text(674, y, "٪" + fa(before), 25, "main", 700, "right")
+        fig.text(46, y, "٪" + fa(after), 25, "main", 700, "left")
     fig.label(360, 300, "تنوع خروجی", "sliders", "amber", 27)
 
     for y, title, note, keep, color in (

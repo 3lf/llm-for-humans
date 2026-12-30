@@ -78,9 +78,9 @@ def batch_limit() -> Fig:
         side = -22 if device is H100 else 24
         fig.text(ax.px(1.15), y + side, label, MIN_SIZE, "red", 600, "left", halo=True)
     batches = [10 ** (i / 12) for i in range(49)]
-    # Orange is the only curve that crosses the limits. The others are ordered.
-    colors = ("amber", *RAMP[3:])
-    for context, color in zip((128, 2_048, 8_192, 32_768), colors, strict=True):
+    # The 512-token curve crosses only the lower line.
+    colors = (RAMP[3], "amber", *RAMP[4:])
+    for context, color in zip((128, 512, 2_048, 8_192), colors, strict=True):
         ys = [decode_intensity(REF_8B, b, context) for b in batches]
         ax.plot(batches, ys, color, width=4)
         fig.text(

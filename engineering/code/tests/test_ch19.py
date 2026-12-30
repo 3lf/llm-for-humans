@@ -1,6 +1,7 @@
 import pytest
 import torch
 
+import ch19_release
 from ch19_formats import FP4_LEVELS, hadamard, nf4_levels, nvfp4, rotate, smooth
 from ch19_qat import RoundedLinear
 from ch19_quantization import (
@@ -16,6 +17,7 @@ from llmeng.cost import (
     max_sequences,
     mean_bits,
 )
+from llmeng.data import Ticket
 from llmeng.specs import GIB, REF_8B
 
 
@@ -94,6 +96,29 @@ def test_damage_is_paired_and_keeps_the_smallest_topic_apart():
     assert row["changed"] == 0.75
     assert row["difference"][0] == -0.25
     assert (row["rare"], row["rare_lost"], row["rare_won"]) == (0.5, 1, 1)
+
+
+@pytest.mark.parametrize(
+    "label, recall, display",
+    [("مالی", None, "داده نداریم"), ("لغو", 0.0, "0.0%")],
+)
+def test_missing_cancellations_differ_from_zero_recall(
+    label, recall, display, monkeypatch, capsys
+):
+    test = [Ticket("نمونه", label, 1, "نمونه", None, 0)]
+    monkeypatch.setattr(ch19_release, "tuned_model", lambda tickets, seed: None)
+    monkeypatch.setattr(ch19_release, "predict_topics", lambda *_: ["مالی"])
+    monkeypatch.setattr(ch19_release, "round_topics", lambda *_: ["مالی"])
+    rows = ch19_release.print_damage(test, test)
+    assert all(row["rare"] == recall for row in rows.values())
+    assert rows["FP32"]["difference"] == (0.0, 0.0, 0.0)
+    lines = capsys.readouterr().out.splitlines()
+    assert "1 new ticket," in lines[0]
+    assert len(lines[3:]) == len(rows) == 9
+    assert all(line.endswith(display) for line in lines[3:])
+    ch19_release.print_other_models(test, test, rows)
+    other = capsys.readouterr().out
+    assert other.count("داده نداریم") == (12 if recall is None else 0)
 
 
 def test_smaller_weights_and_smaller_kv_multiply_the_capacity():
