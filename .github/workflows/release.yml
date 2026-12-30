@@ -51,16 +51,21 @@ jobs:
           expected="https://github.com/$GITHUB_REPOSITORY/releases/latest/download"
           books="$(sed -nE "s/^  pdf: '([^']+)'.*/\1/p" press/*.config.mjs)"
           pages=(README.md basics/README.md basics/part-*.md engineering/README.md engineering/part-*.md)
-          grep -hoE 'https://github\.com/[^")]+\.pdf' "${pages[@]}" | sort -u | while read -r url; do
-            name="$(basename "$url" .pdf)"
-            if [[ "${url%/*}" != "$expected" ]] || ! grep -qxF "${name%-print}" <<< "$books"; then
+          while read -r url; do
+            name="${url##*/}"
+            case "$name" in
+              llm-engineering-for-humans-book-images.epub) name="${name%-images.epub}" ;;
+              *.epub) name="${name%.epub}" ;;
+              *.pdf) name="${name%.pdf}"; name="${name%-print}" ;;
+            esac
+            if [[ "${url%/*}" != "$expected" ]] || ! grep -qxF "$name" <<< "$books"; then
               echo "::error::This link does not point to a file of the latest release: $url"
               exit 1
             fi
-          done
+          done < <(grep -hoE 'https://github\.com/[^") ]+\.(pdf|epub)' "${pages[@]}" | sort -u)
 
   pdf:
-    name: PDFs
+    name: PDFs and EPUBs
     needs: ready
     uses: ./.github/workflows/pdf.yml
     with:
@@ -80,7 +85,10 @@ jobs:
           path: release
       - name: Check the checksums
         working-directory: release
-        run: sha256sum --check --strict SHA256SUMS.txt
+        run: |
+          sha256sum --check --strict SHA256SUMS.txt
+          jq -e --arg tag "$VERSION" --arg sha "$GITHUB_SHA" \
+            '.version == $tag and .sourceCommit == $sha and .preview == false' collection.json
       - name: Create the draft
         working-directory: release
         env:
@@ -88,10 +96,12 @@ jobs:
         run: |
           size() { echo "$(( ($(stat -c %s "$1") + 500000) / 1000000 )) MB"; }
           cat > "$RUNNER_TEMP/notes.md" <<EOF
-          | کتاب | نمایشگر | چاپ |
-          |---|---|---|
-          | جلد اول، کاربردی | \`llm-for-humans-book.pdf\` ($(size llm-for-humans-book.pdf)) | \`llm-for-humans-book-print.pdf\` ($(size llm-for-humans-book-print.pdf)) |
-          | جلد دوم، تخصصی | \`llm-engineering-for-humans-book.pdf\` ($(size llm-engineering-for-humans-book.pdf)) | \`llm-engineering-for-humans-book-print.pdf\` ($(size llm-engineering-for-humans-book-print.pdf)) |
+          | کتاب | گوشی و کتاب‌خوان | نمایشگر | چاپ |
+          |---|---|---|---|
+          | جلد اول، کاربردی | \`llm-for-humans-book.epub\` | \`llm-for-humans-book.pdf\` ($(size llm-for-humans-book.pdf)) | \`llm-for-humans-book-print.pdf\` ($(size llm-for-humans-book-print.pdf)) |
+          | جلد دوم، تخصصی | \`llm-engineering-for-humans-book.epub\` | \`llm-engineering-for-humans-book.pdf\` ($(size llm-engineering-for-humans-book.pdf)) | \`llm-engineering-for-humans-book-print.pdf\` ($(size llm-engineering-for-humans-book-print.pdf)) |
+
+          اگه فرمول‌ها توی کتاب‌خوانت درست دیده نمی‌شن، نسخهٔ تصویری جلد دوم رو بگیر. اسمش به \`-images.epub\` ختم می‌شه.
           EOF
           flags=(--draft --target "$GITHUB_SHA" --title "LLM به زبان آدمیزاد، هر دو جلد، $VERSION" --notes-file "$RUNNER_TEMP/notes.md" --generate-notes)
           if [[ "$VERSION" == *-rc.* ]]; then
@@ -103,5 +113,8 @@ jobs:
             "llm-engineering-for-humans-book.pdf#جلد دوم، برای نمایشگر" \
             "llm-engineering-for-humans-book-print.pdf#جلد دوم، برای چاپ" \
             "llm-for-humans-book-high-quality.pdf#جلد اول، برای نمایشگر (همون فایل با اسم قدیمی)" \
-            SHA256SUMS.txt
-          echo "The draft is ready. Read it, open the four PDFs, and publish it by hand." >> "$GITHUB_STEP_SUMMARY"
+            "llm-for-humans-book.epub#جلد اول، برای کتاب‌خوان" \
+            "llm-engineering-for-humans-book.epub#جلد دوم، برای کتاب‌خوان" \
+            "llm-engineering-for-humans-book-images.epub#جلد دوم، با عکس فرمول‌ها" \
+            collection.json REPORT.md SHA256SUMS.txt
+          echo "Check all four PDFs and all three EPUBs in the draft. Check the model archive separately before manual publication." >> "$GITHUB_STEP_SUMMARY"

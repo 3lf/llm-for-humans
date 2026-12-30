@@ -30,6 +30,8 @@ jobs:
       - run: npm ci --ignore-scripts --prefix press
       - name: Patterns that GitHub shows wrong
         run: npm run lint --prefix press
+      - name: Check links, exercises and the bilingual index
+        run: node press/content.mjs
       - name: Code blocks, recorded outputs, links and style
         run: python3 engineering/tools/check_book.py
       - name: The list of facts that get old fits the text
