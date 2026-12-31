@@ -112,16 +112,7 @@ def share_right(answers: list[list[str]], tickets: list[Ticket]) -> float:
     return right_share([text for row in answers for text in row], truth)
 
 
-def print_paid(
-    pools: list[list[list[str]]], tickets: list[Ticket], verify: Verifier
-) -> None:
-    """The exploits: frequent answers that are not right and still get the reward."""
-    paid: Counter[tuple[str, str]] = Counter()
-    for pool in pools:
-        for row, t in zip(pool, tickets, strict=True):
-            paid.update(
-                (t.label, a) for a in row if a != t.reply and verify(a, t.label)
-            )
+def print_paid(paid: Counter[tuple[str, str]]) -> None:
     print("frequent answers that are not right and get the reward")
     for (label, text), count in paid.most_common(6):
         print(f"{count:>5}  {label}: {text.strip().replace(chr(10), ' | ')}")
@@ -140,16 +131,21 @@ def print_log(logs: list[list[dict[str, float]]]) -> None:
 Pools = list[list[list[str]]]  # for each seed and ticket: the answers of the model
 
 
-def train_and_report(verify: Verifier, repeats: int = 8) -> tuple[list, Pools]:
+def train_and_report(
+    verify: Verifier, repeats: int = 8, *, show_examples: bool = True
+) -> tuple[list, Pools]:
     """GRPO with this reward for each seed; print what the reward did not see."""
     tickets = test_tickets()
     logs, reward, right, pools = [], [], [], []
+    paid: Counter[tuple[str, str]] = Counter()
     for seed in range(SEEDS):
         model, log = train(verify, seed)
         pool = write(model, tickets, repeats)
         pairs = [(a, t) for row, t in zip(pool, tickets, strict=True) for a in row]
-        passed = sum(verify(answer, ticket.label) for answer, ticket in pairs)
-        reward.append(passed / len(pairs))
+        passed = [(a, t) for a, t in pairs if verify(a, t.label)]
+        reward.append(len(passed) / len(pairs))
+        if show_examples:
+            paid.update((t.label, a) for a, t in passed if a != t.reply)
         right.append(share_right(pool, tickets))
         logs.append(log)
         pools.append(pool)
@@ -157,7 +153,8 @@ def train_and_report(verify: Verifier, repeats: int = 8) -> tuple[list, Pools]:
     print_log(logs)
     print(f"after, on test tickets: reward {spread(reward)}")
     print(f"                        right  {spread(right)}")
-    print_paid(pools, tickets, verify)
+    if show_examples:
+        print_paid(paid)
     return logs, pools
 
 

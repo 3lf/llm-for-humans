@@ -226,7 +226,9 @@ H100 SXM  ridge   295      393 tokens
 
 <p align="center"><img src="figures/ch04-batch-limit.webp" alt="شدت محاسباتی Decode با زیاد شدن تعداد درخواست‌ها. منحنی ۱۲۸ توکنی از هر دو خط قرمز رد می‌شه، ۵۱۲ فقط از خط RTX 4090 و ۲٬۰۴۸ و ۸٬۱۹۲ از هیچ‌کدوم." width="900" height="590"><br><em>حساب روی کاغذ برای مدل 8B. خط نارنجی رو دنبال کن. با ۵۱۲ توکن سابقه برای هر نفر، این خط بین دو خط قرمز صاف می‌شه. محدودیت جا اینجا حساب نشده.</em></p>
 
-با ۳۰۰ نفر و ۵۱۲ توکن سابقه، شدت می‌شه حدود ۱۳۰. حالا اگه تعداد نفرها رو باز هم بیشتر کنیم چی؟ ستون آخر جدول، یعنی `limit`، می‌گه حتی اگه خوندن وزن‌ها مجانی بشه، شدت از ۲۲۷٫۶ رد نمی‌شه. پس روی RTX 4090 با یه دسته بزرگ از ۱۶۴ می‌گذریم، ولی روی H100 حتی با این کار هم به ۲۹۵ نمی‌رسیم.
+با ۳۰۰ نفر و ۵۱۲ توکن سابقه، شدت می‌شه حدود ۱۳۰. حالا اگه تعداد نفرها رو باز هم بیشتر کنیم چی؟ ستون آخر جدول، یعنی `limit`، می‌گه حتی اگه خوندن وزن‌ها مجانی بشه، شدت از ۲۲۷٫۶ رد نمی‌شه. یعنی منحنی از خط RTX 4090 رد می‌شه، ولی به خط ۲۹۵تایی H100 نمی‌رسه.
+
+حالا اون دسته روی یه RTX 4090 جا می‌شه؟ برای رد شدن از نقطه تلاقی، با همین ۵۱۲ توکن باید دست‌کم ۵۷۵ نفر رو با هم جواب بدیم. وزن‌های مدل و کش این ۵۷۵ نفر روی هم ۵۰٫۹ GiB جا می‌خوان. کارت ۲۴ GiB حافظه داره. اگه ۲ GiB هم برای برنامه کنار بذاریم، فقط ۱۱۲ نفر جا می‌شن. یعنی به ازای هر بایت حدود ۷۶ عملیات داریم. هنوز خیلی با ۱۶۴ فاصله داریم.
 
 دو خط آخر خروجی مرز رو می‌گن. توی این مدل، با سابقه بلندتر از ۳۹۳ توکن روی H100 یا ۷۱۶ توکن روی 4090، بزرگ کردن دسته به‌تنهایی ما رو به سقف محاسبه نمی‌رسونه.
 
@@ -918,7 +920,7 @@ def loss(self, n: float, d: float) -> float:
     return self.E + self.A * n**-self.alpha + self.B * d**-self.beta
 
 def optimum(self, flops: float) -> tuple[float, float]:
-    """Best (N, D) for C = 6ND: where both terms fall equally fast."""
+    """At fixed C = 6ND, the two slopes sum to zero at the optimum."""
     a, b = self.alpha, self.beta
     g = (a * self.A / (b * self.B)) ** (1 / (a + b))
     n = g * (flops / 6) ** (b / (a + b))
@@ -983,9 +985,15 @@ N* grows as C^0.513, D* as C^0.487
 <!-- src: ch06_fit.py#isoflop -->
 ```python
 def valley_bottom(sizes: np.ndarray, loss: np.ndarray) -> float:
-    """Fit a parabola to loss against log N and return the size at its bottom."""
-    a, b, _ = np.polyfit(np.log(sizes), loss, 2)
-    return float(np.exp(-b / (2 * a))) if a > 0 else float("nan")
+    """Return a minimum only if the data cover both sides of the valley."""
+    x = np.log(sizes)
+    a, b, _ = np.polyfit(x, loss, 2)
+    low, high = x.min(), x.max()
+    tolerance = np.sqrt(np.finfo(float).eps) * np.max(np.abs(loss))
+    if a * (high - low) ** 2 <= tolerance:
+        return float("nan")
+    bottom = -b / (2 * a)
+    return float(np.exp(bottom)) if low < bottom < high else float("nan")
 
 
 def fit_law(grid: list) -> tuple[float, float]:
@@ -1000,7 +1008,9 @@ def predict(law: tuple[float, float], flops: float | np.ndarray) -> np.ndarray:
     return np.exp(intercept + slope * np.log(flops))
 ```
 
-اگه سهمی رو به پایین باز بشه یا به‌جاش خط راست دربیاد، تابع `valley_bottom` مقدار `nan` پس می‌ده. توی این شبیه‌سازی شش تا بودجه داریم، از $`6 \times 10^{18}`$ تا $`3 \times 10^{20}`$ عملیات. هرکدوم ۹ اندازه، روی هم ۵۴ آزمایش. حالا ببین با این‌ها چقدر به ستون آخر، یعنی جواب اصلی، نزدیک شدیم.
+اگه خطا تا آخرین اندازه‌ای که امتحان کردی همین‌طور پایین اومد، از کجا می‌دونی ته دره کجاست؟ تابع `valley_bottom` فقط وقتی اندازه مدل رو پس می‌ده که هم مدل کوچیک‌تر از اون رو امتحان کرده باشیم، هم مدل بزرگ‌تر. اگه سهمی رو به پایین باز بشه، توی این بازه تقریباً صاف باشه یا ته دره بیرون بازه بیفته، `nan` می‌گیری. `tolerance` کمک می‌کنه خطای گرد کردن رو با خمیدگی اشتباه نگیریم.
+
+توی این شبیه‌سازی شش تا بودجه داریم، از $`6 \times 10^{18}`$ تا $`3 \times 10^{20}`$ عملیات. هرکدوم ۹ اندازه، روی هم ۵۴ آزمایش. حالا ببین با این‌ها چقدر به ستون آخر، یعنی جواب اصلی، نزدیک شدیم.
 
 <div dir="ltr">
 

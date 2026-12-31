@@ -75,9 +75,15 @@ class Engine:
 
 
 # region open-loop
+def _fresh_queue(plan: list[Request]) -> deque[Request]:
+    if any(request.token_times for request in plan):
+        raise ValueError("Call make_requests again with the same seed.")
+    return deque(plan)
+
+
 def open_loop(engine: Engine, plan: list[Request]) -> None:
     """Send each request at its planned time, whatever the engine does."""
-    todo = deque(plan)
+    todo = _fresh_queue(plan)
     while todo or engine.waiting or engine.active:
         if not engine.waiting and not engine.active:
             engine.now = max(engine.now, todo[0].arrival)
@@ -94,7 +100,7 @@ def closed_loop(engine: Engine, users: int, plan: list[Request]) -> None:
     """Each user waits for the complete answer and then sends the next request."""
     if users < 1:
         raise ValueError("The test needs at least one user.")
-    todo = deque(plan)
+    todo = _fresh_queue(plan)
     for _ in range(min(users, len(plan))):
         request = todo.popleft()
         request.arrival = engine.now
@@ -115,7 +121,7 @@ def capped_loop(engine: Engine, plan: list[Request], limit: int) -> list[float]:
     """Follow the plan with at most `limit` open requests. Return the send times."""
     if limit < 1:
         raise ValueError("The limit must permit at least one request.")
-    todo, free, sent = deque(plan), [0.0] * limit, []
+    todo, free, sent = _fresh_queue(plan), [0.0] * limit, []
     while todo or engine.waiting or engine.active:
         if not engine.waiting and not engine.active:
             engine.now = max(engine.now, todo[0].arrival)

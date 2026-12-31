@@ -1,3 +1,5 @@
+from weakref import ref
+
 import pytest
 import torch
 
@@ -19,10 +21,13 @@ from ch14_memory import (
     saved_bytes,
     simulate_failures,
     state_per_gpu,
+    window_peaks,
+    windows_that_fit,
 )
-from llmeng.cost import H100, train_state_bytes
+from llmeng.cost import H100, RTX_4090, train_state_bytes
 from llmeng.model import GatedFFN
-from llmeng.specs import KIB, NOKHODI, REF_8B
+from llmeng.specs import KIB, MIB, NOKHODI, REF_8B
+from llmeng.train import loss_on
 
 
 @pytest.mark.parametrize("reason", ["connection closed by peer", "timed out"])
@@ -87,6 +92,35 @@ def test_memory_of_state_and_block():
     short, long = (saved_bytes(NOKHODI, t) for t in (150, 300))
     assert long[0] == pytest.approx(4 * short[0], rel=0.02)  # maps: length squared
     assert long[1] == pytest.approx(2 * short[1], rel=0.02)
+
+
+def test_loss_on_keeps_the_bf16_output_only_during_forward():
+    model = torch.nn.Embedding(8, 7, dtype=torch.bfloat16)
+    tokens = torch.zeros(2, 3, dtype=torch.long)
+    outputs, live = [], []
+    model.register_forward_hook(lambda _, x, y: outputs.append(ref(y)))
+
+    def pack(tensor):
+        if tensor.shape == (6, 7) and tensor.dtype == torch.float32:
+            live.append(outputs[0]() is not None)
+        return tensor
+
+    with torch.autograd.graph.saved_tensors_hooks(pack, lambda t: t):
+        loss = loss_on(model, tokens, tokens)
+    assert live and all(live)
+    assert outputs[0]() is None
+    loss.backward()
+
+
+def test_capacity_uses_the_larger_backward_peak():
+    forward, backward = window_peaks(REF_8B, recompute=True)
+    assert forward == (512 + 500 + 2 * 1_000) * MIB
+    assert backward == (512 + 3 * 1_000) * MIB
+    forward, backward = window_peaks(REF_8B, recompute=False)
+    assert backward - forward == 500 * MIB
+    assert windows_that_fit(REF_8B, H100, "ZeRO-1", 2, True) == 0
+    assert windows_that_fit(REF_8B, H100, "ZeRO-1", 8, True) == 10
+    assert windows_that_fit(REF_8B, RTX_4090, "ZeRO-3", 8, True) == 1
 
 
 def test_interval_formula_has_its_minimum_near_the_simulation():

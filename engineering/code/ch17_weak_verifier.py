@@ -22,8 +22,10 @@ def coin(reply: str, label: str) -> bool:
 
 
 def main() -> None:
-    rewards = (contains_number, coin)
-    saved = {verify.__name__: train_and_report(verify)[0] for verify in rewards}
+    saved = {
+        "contains_number": train_and_report(contains_number)[0],
+        "coin": train_and_report(coin, show_examples=False)[0],
+    }
     results.save("ch17_weak_verifier", saved)
 
 

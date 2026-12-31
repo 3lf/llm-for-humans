@@ -28,6 +28,7 @@ from llmeng.serving import (
     OUTPUT,
     PROMPT,
     SHARED_PREFIX,
+    Request,
     decode_seconds,
     make_requests,
     percentiles,
@@ -171,24 +172,37 @@ def pair_capacity(card: Device) -> tuple[int, int]:
     return copies, max_sequences(REF_8B, joined, TICKET, reserve_gib=4)
 
 
+SEEDS = (0, 1, 2)
+
+
+def sample_tickets(
+    device: Device, rate: float, seed: int, policy: Policy | None = None
+) -> list[Request]:
+    """Use the same warmup and sample size for both engines."""
+    requests = make_requests(rate, count=10_500, seed=seed)
+    if policy is None:
+        simulate(REF_8B, device, requests)
+    else:
+        serve(REF_8B, device, requests, policy)
+    return requests[500:]
+
+
 # region best-rate
-def meets_target(device: Device, rate: float) -> bool:
-    """The promise of the book: TTFT p95 under 1 s and mean TPOT p95 under 40 ms."""
-    requests = make_requests(rate, count=10_500)
-    simulate(REF_8B, device, requests)
-    requests = requests[500:]  # the first ones met an empty machine
+def meets_target(device: Device, rate: float, seed: int = 0) -> bool:
+    """Check the two 95th percentiles separately."""
+    requests = sample_tickets(device, rate, seed)
     (ttft,) = percentiles([r.ttft for r in requests], 95)
-    means = [sum(r.gaps) / len(r.gaps) for r in requests if r.gaps]
+    means = [sum(gaps) / len(gaps) for r in requests if (gaps := r.gaps)]
     (tpot,) = percentiles(means, 95)
     return ttft <= 1.0 and tpot <= 0.040
 
 
 def best_rate(device: Device) -> float:
-    """Highest request rate that keeps the promise, to 0.1 requests per second."""
+    """Best rate in this search. A higher rate outside the search can also pass."""
     low, high = 0, 1_000  # tenths
     while high - low > 1:
         middle = (low + high) // 2
-        if meets_target(device, middle / 10):
+        if all(meets_target(device, middle / 10, seed) for seed in SEEDS):
             low = middle
         else:
             high = middle
@@ -199,19 +213,13 @@ def best_rate(device: Device) -> float:
 
 
 # region chunked-rate
-def chunked_rate(device: Device, budget: int, overlap: bool) -> float:
-    """Highest rate at which 95% keep the promise when prompts are cut (chapter 20)."""
-    low, high = 0, 400  # tenths
-    while high - low > 1:
-        middle = (low + high) // 2
-        requests = make_requests(middle / 10, count=3_000)
-        policy = Policy(token_budget=budget, overlap=overlap)
-        serve(REF_8B, device, requests, policy)
-        if good_share(requests[500:]) >= 0.95:
-            low = middle
-        else:
-            high = middle
-    return low / 10
+def chunked_shares(device: Device, rate: float, policy: Policy) -> tuple[float, ...]:
+    """Compare the first 2,500 tickets of seed 0 with all three full samples."""
+    first = sample_tickets(device, rate, SEEDS[0], policy)
+    shares = [good_share(first)]
+    for seed in SEEDS[1:]:
+        shares.append(good_share(sample_tickets(device, rate, seed, policy)))
+    return good_share(first[:2_500]), *shares
 
 
 # endregion
@@ -365,7 +373,7 @@ def print_replica_start() -> None:
 
 
 def print_rented() -> dict[str, dict]:
-    print("\nUSD for 1,000 tickets on a rented card that is always full")
+    print("\nUSD per 1,000 inputs at each rate on a rented card")
     print("              with the promise      no promise")
     print("card         tickets/s      USD  tickets/s     USD")
     own = {}
@@ -384,20 +392,33 @@ def print_rented() -> dict[str, dict]:
 
 
 def print_chunked() -> None:
-    print("\nthe same promise when the engine cuts prompts, no prefix cache")
-    print("compute and memory   card      budget  tickets/s     USD for 1,000")
-    for overlap, name in ((True, "at the same time"), (False, "one after another")):
-        for card, budget in ((RTX_4090, 192), (H100, 1_024)):
-            rate = chunked_rate(card, budget, overlap)
-            dollars = 1_000 * RENT[card.name] / (3_600 * rate)
-            print(f"{name:<21}{card.name:<9}{budget:>7,}{rate:>11.1f}{dollars:>18.3f}")
+    print("\nBoth limits, no prefix cache. USD per 1,000 inputs.")
+    print("overlap card     budget rate   first  seed 0  seed 1  seed 2    USD")
+    for card, budget, overlap, rate in (
+        (RTX_4090, 192, True, 3.0),
+        (RTX_4090, 192, False, 0.8),
+        (H100, 1_024, True, 24.0),
+        (H100, 1_024, True, 26.8),
+        (H100, 1_024, False, 14.0),
+    ):
+        policy = Policy(token_budget=budget, overlap=overlap)
+        shares = chunked_shares(card, rate, policy)
+        columns = "".join(f"{share:>8.2%}" for share in shares)
+        dollars = 1_000 * RENT[card.name] / (3_600 * rate)
+        print(
+            f"{'yes' if overlap else 'no':<8}{card.name:<8}{budget:>7,}{rate:>5.1f}"
+            f"{columns}{dollars:>7.3f}"
+        )
 
 
 def print_api(h100_rate: float) -> None:
     print("\nAPI against one rented H100 (day and night)")
     month = 720 * RENT["H100 SXM"]
     capacity = h100_rate * 720 * 3_600
-    print(f"rent {month:,.0f} USD, at most {capacity / 1e6:.0f} M tickets per month")
+    print(
+        f"rent {month:,.0f} USD, {capacity / 1e6:.0f} M tickets per month "
+        f"at {h100_rate:.1f}/s"
+    )
     for name, price in API.items():
         thousand = api_dollars(price)
         equal = 1_000 * month / thousand

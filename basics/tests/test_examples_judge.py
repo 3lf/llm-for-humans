@@ -1,6 +1,7 @@
 """Check the judge script and the book example without API calls."""
 
 import json
+import re
 import unittest
 from contextlib import redirect_stdout
 from io import StringIO
@@ -111,10 +112,11 @@ class JudgeExampleTests(unittest.TestCase):
         self.assertIn("رد", failed)
 
     def test_a_missing_score_prints_no_average(self):
-        no_reference = self.code.replace('reference = "این بیت از گلستان سعدیه."', 'reference = ""')
-        self.assertNotEqual(no_reference, self.code)
+        no_reference, changes = re.subn(r'^( +reference = )".*"$', r'\1""', self.code, flags=re.MULTILINE)
+        self.assertEqual(changes, 1)
         for code, replies in [
             (None, [scores(None, 4, 5), scores(5, 4, None)]),
+            (None, [scores(5, None, 2), scores(1, None, 5)]),
             (no_reference, [scores(5, 5, 5), scores(5, 5, 5)]),
         ]:
             for line in self.run_script(*replies, code=code):

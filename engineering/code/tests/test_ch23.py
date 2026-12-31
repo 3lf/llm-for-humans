@@ -28,6 +28,22 @@ def test_engine_is_the_simulator_of_the_library():
     assert [r.token_times for r in ours] == [r.token_times for r in theirs]
 
 
+def test_load_loops_need_fresh_requests_for_the_same_schedule():
+    first, second = make_requests(17, 20, 3), make_requests(17, 20, 3)
+    assert first == second
+    open_loop(Engine(), first)
+    saved = copy.deepcopy(first)
+    with pytest.raises(ValueError, match="make_requests"):
+        open_loop(Engine(), first)
+    with pytest.raises(ValueError, match="make_requests"):
+        closed_loop(Engine(), 2, first)
+    with pytest.raises(ValueError, match="make_requests"):
+        capped_loop(Engine(), first, 2)
+    assert first == saved
+    open_loop(Engine(), second)
+    assert first == second
+
+
 def test_closed_loop_never_has_more_open_requests_than_users():
     plan = make_requests(rate=1, count=200)
     closed_loop(Engine(), 8, plan)

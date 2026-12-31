@@ -687,9 +687,9 @@ class AdditionalExamples(unittest.TestCase):
                 exec(code, {"__file__": str(script)})
             self.assertEqual(out.getvalue(), "عدسی\n")
             content = send.call_args.kwargs["messages"][0]["content"]
-            self.assertIn("واحد پول", content[0]["text"])
+            self.assertIn("واحد پول و مقیاس قیمت‌ها", content[0]["text"])
             self.assertIn("ناخوانا", content[0]["text"])
-            self.assertIn("اسم غذا، عدد جلوی غذا و واحد پول", content[0]["text"])
+            self.assertIn("اسم غذا، عدد جلوی غذا", content[0]["text"])
             self.assertIn(f"«{content[0]['text']}»", book_text())
             url = content[1]["image_url"]["url"]
             self.assertEqual(base64.b64decode(url.split(",", 1)[1]), b"fixture")

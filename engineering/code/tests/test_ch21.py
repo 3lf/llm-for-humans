@@ -4,6 +4,7 @@ import torch
 from ch21_speculative_decoding import (
     DRAFT_8B,
     CachedModel,
+    MarkovChain,
     ModelDraft,
     NgramDraft,
     best_length,
@@ -54,6 +55,19 @@ def test_verify_follows_the_main_model():
         0.6, abs=0.015
     )
     assert sum(kept for _, kept in results) / 20_000 == pytest.approx(0.7, abs=0.015)
+
+
+@pytest.mark.parametrize("k", [0, 15, 16, 32])
+@pytest.mark.parametrize("same", [True, False])
+def test_markov_chain_keeps_the_row_before_the_first_guess(k, same):
+    table = torch.tensor([[0.0, 1.0], [1.0, 0.0]])
+    rng = torch.Generator().manual_seed(0)
+    draft = ModelDraft(MarkovChain(table if same else torch.eye(2)), rng)
+    target = MarkovChain(table)
+    for first in (0, 1):
+        run = speculate(target, draft, [first], 40, k, rng)
+        assert run.tokens == [(first + i) % 2 for i in range(len(run.tokens))]
+        assert run.accepted == (run.tested if same else 0)
 
 
 def test_greedy_speculation_changes_no_token():

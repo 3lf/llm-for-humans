@@ -19,7 +19,7 @@ const need = (ok, message) => { if (!ok) { console.log(`error: ${message}`); err
 
 function checkDownload(file, text) {
   for (const [url] of text.matchAll(/https:\/\/github\.com\/3lf\/[^" )]+\.(?:pdf|epub)/gu)) {
-    need(front.includes(latest) && url.startsWith(latest), `${file}: unexpected download ${url}`);
+    need(url.startsWith(latest), `${file}: unexpected download ${url}`);
   }
 }
 checkDownload('README.md', front);
@@ -46,26 +46,21 @@ for (const { book, number, stem: pdf } of Object.values(volumes)) {
     for (const line of lines(text, mark)) need(line.includes(facts), `${file}: the alt text of ${mark} must have «${facts}»`);
   }
   const target = checkMenu(front, page, number);
-  const preview = !target.startsWith(latest);
-  const button = preview ? 'وضعیت PDF' : 'دانلود PDF';
-  const action = preview ? 'وضعیت انتشار' : 'دانلود کتاب';
-  const alt = preview ? action : action + '،';
-  if (preview) need(page.includes(`href="${target}">وضعیت انتشار PDF و EPUB</a>`), `${index}: add the release status link`);
-  need(design.includes(`PDF = '${button}'`) && design.includes(`${action}</span>`), 'Check both button labels in design.html.');
+  need(design.includes("PDF = 'دانلود PDF'") && design.includes('دانلود کتاب</span>'), 'Check both button labels in design.html.');
   const volume = `جلد ${i === 0 ? 'اول' : 'دوم'}`;
   for (const line of lines(front, `${card}-download.webp`)) {
     need(line.includes(`href="#pdf-${i + 1}"`), `${card}-download.webp must open the download menu for ${volume}.`);
-    need(line.includes(`alt="${alt} ${volume}، PDF و EPUB"`), `${card}-download.webp needs an alternative for ${volume}.`);
+    need(line.includes(`alt="دانلود کتاب، ${volume}، PDF و EPUB"`), `${card}-download.webp needs an alternative for ${volume}.`);
   }
   for (const line of lines(page, `home-${i + 1}-pdf.webp`)) {
     need(line.includes(`href="${target}"`), `${index}: the PDF button must open ${target}`);
-    need(line.includes(`alt="${button}، ${size}"`), `${index}: the PDF button must show «${size}»`);
+    need(line.includes(`alt="دانلود PDF، ${size}"`), `${index}: the PDF button must show «${size}»`);
   }
   for (const [kind, name] of [['screen', pdf], ['print', `${pdf}-print`]]) {
     const file = join(root, 'press/dist', kind === 'print' ? `${book}-print` : book, `${name}.pdf`);
     if (!existsSync(file)) { console.log(`info: no ${name}.pdf in dist, its numbers are not checked`); continue; }
     const real = `${persian(Math.round(statSync(file).size / 1e6))} مگابایت`;
-    if (kind === 'print') { need(lines(page, target.startsWith(latest) ? `${name}.pdf` : 'PDF چاپی').every((line) => line.includes(`(${real})`)), `${book}/README.md: the print edition has ${real}`); continue; }
+    if (kind === 'print') { need(lines(page, `${name}.pdf`).every((line) => line.includes(`(${real})`)), `${book}/README.md: the print edition has ${real}`); continue; }
     const count = (await PDFDocument.load(readFileSync(file), { updateMetadata: false })).getPageCount();
     need(size === real, `design.html: the PDF of ${book} has ${real}, not ${size}`);
     need(pages === persian(count), `design.html: the PDF of ${book} has ${count} pages. Set pages to ${persian(count)}.`);

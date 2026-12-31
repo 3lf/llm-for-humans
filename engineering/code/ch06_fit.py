@@ -37,9 +37,15 @@ def run_grid(rng: np.random.Generator, noise: float, count: int = 9) -> list:
 
 # region isoflop
 def valley_bottom(sizes: np.ndarray, loss: np.ndarray) -> float:
-    """Fit a parabola to loss against log N and return the size at its bottom."""
-    a, b, _ = np.polyfit(np.log(sizes), loss, 2)
-    return float(np.exp(-b / (2 * a))) if a > 0 else float("nan")
+    """Return a minimum only if the data cover both sides of the valley."""
+    x = np.log(sizes)
+    a, b, _ = np.polyfit(x, loss, 2)
+    low, high = x.min(), x.max()
+    tolerance = np.sqrt(np.finfo(float).eps) * np.max(np.abs(loss))
+    if a * (high - low) ** 2 <= tolerance:
+        return float("nan")
+    bottom = -b / (2 * a)
+    return float(np.exp(bottom)) if low < bottom < high else float("nan")
 
 
 def fit_law(grid: list) -> tuple[float, float]:

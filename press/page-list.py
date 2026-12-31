@@ -132,17 +132,6 @@ def direct_outputs(xml, section, outputs):
             xml.edits.append((opened, close, rendered.encode()))
 
 
-def keep_table_numbers(xml, section):
-    # Press flags tables with more than six columns. Keep each number on one line.
-    for table in section.iterfind(".//{*}table"):
-        headers = table.findall("{*}thead/{*}tr/{*}th")
-        if len(headers) <= 6 or "style" in table.attrib:
-            continue
-        if all(title(cell).isdecimal() for cell in headers[1:]):
-            pos = xml.spans[table][1] - 1
-            xml.edits.append((pos, pos, b' style="overflow-wrap: normal"'))
-
-
 def image_id(canonical):
     return "urn:sha256:" + hashlib.sha256((canonical + ":image").encode()).hexdigest()
 
@@ -217,7 +206,6 @@ def paginate(source, index):
                 raise ValueError(f"Check the chapter in {path}")
             omit_controls(xml, section, badges)
             direct_outputs(xml, section, outputs)
-            keep_table_numbers(xml, section)
             images.update(img.attrib["src"] for img in section.iterfind(".//{*}img"))
             link_count += len(section.findall(".//{*}a[@href]"))
             if chapter is not None:

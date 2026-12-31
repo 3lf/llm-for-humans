@@ -8,6 +8,8 @@ import { volumes } from './volumes.mjs';
 const floats = [
   'ch01-pipeline',
   'ch01-sampling',
+  'ch02-overfitting',
+  'ch02-step-memory',
   'ch04-roofline',
   'ch04-batch-limit',
   'ch05-frontier',
@@ -25,8 +27,6 @@ const floats = [
   'ch11-capacity',
   'ch12-minhash',
   'ch14-who-holds-what',
-  'ch15-memory',
-  'ch15-dial',
   'ch18-soft-targets',
   'ch18-kl-directions',
   'ch19-real-size',
@@ -38,9 +38,6 @@ const floats = [
   'ch21-speedup',
   'ch22-devices',
   'ch22-offload',
-  'ch22-buy-rent',
-  'ch23-goodput',
-  'ch24-pareto',
 ];
 // Chapters with a little less space, so that their last page does not hold only some lines. The build tells this, too.
 const tight = [1, 2, 8, 9, 11, 12, 13, 14, 16, 17, 18, 22, 24, 'appendix-2'];

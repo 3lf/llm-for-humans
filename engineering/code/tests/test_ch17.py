@@ -4,6 +4,7 @@ from itertools import product
 import pytest
 import torch
 
+import ch17_grpo as grpo
 from ch17_patched_verifier import pass_at_k, patched, vote
 from ch17_rl_reasoning import (
     contains_number,
@@ -64,6 +65,24 @@ def test_patched_verifier_closes_the_hole_that_training_found():
     assert strict(spliced, "ارسال")
     assert not patched(spliced, "ارسال")
     assert all(patched(t.reply, t.label) for t in make_tickets(300, seed=3))
+
+
+@pytest.mark.parametrize("show_examples", [True, False])
+def test_reward_and_examples_use_the_same_draw(monkeypatch, capsys, show_examples):
+    ticket = make_tickets(1)[0]
+    monkeypatch.setattr(grpo, "SEEDS", 1)
+    monkeypatch.setattr(grpo, "STEPS", 0)
+    monkeypatch.setattr(grpo, "test_tickets", lambda: [ticket])
+    monkeypatch.setattr(grpo, "train", lambda *args: (None, []))
+    monkeypatch.setattr(grpo, "write", lambda *args: [["A", "B", "C"]])
+    draws = iter([False, False, True])
+    grpo.train_and_report(
+        lambda *_: next(draws), repeats=3, show_examples=show_examples
+    )
+    text = capsys.readouterr().out
+    assert "reward 0.33" in text
+    assert f"{ticket.label}: A" not in text
+    assert (f"{ticket.label}: C" in text) == show_examples
 
 
 def test_pass_at_k_and_vote_on_a_known_pool():

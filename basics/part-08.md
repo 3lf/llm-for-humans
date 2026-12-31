@@ -160,7 +160,7 @@ for code in ["۰۰۷۲", "٠٠٧٢", "0072"]:
 
 <table>
 <tr><td align="center" valign="top" width="70" nowrap><a id="ico6"><img src="../images/ui/prompt.svg" width="36" height="36" alt=""></a><br><sub><b>درخواست تازه</b></sub></td><td width="1000">پیام رو با «سلام همسایه‌ها» شروع کن. بعد توی یه جمله ساده و خودمونی بگو چه روزی، از کی تا کی و چرا نمی‌شه از آسانسور استفاده کرد. از طرف من چیزی اضافه نکن.</td></tr>
-<tr><td align="center" valign="top" width="70" nowrap><a id="ico7"><img src="../images/ui/model.svg" width="36" height="36" alt=""></a><br><sub><b>جواب فرضی</b></sub></td><td width="1000">سلام همسایه‌ها، فردا از ۹ تا ۱۱ آسانسور رو تعمیر می‌کنن و نمی‌شه ازش استفاده کرد.</td></tr>
+<tr><td align="center" valign="top" width="70" nowrap><a id="ico7"><img src="../images/ui/model.svg" width="36" height="36" alt=""></a><br><sub><b>جواب فرضی</b></sub></td><td width="1000">سلام همسایه‌ها، فردا از ۹ تا ۱۱ به‌خاطر تعمیرات نمی‌شه از آسانسور استفاده کرد.</td></tr>
 </table>
 
 قبل از فرستادن پیام، روز و ساعت‌ها رو با اصلش چک کن. معلومه چرا نمی‌شه از آسانسور استفاده کرد؟ یه حرف هم هست که به اندازه همه این‌ها مهمه. از «نمی‌شه» فقط «ن» رو بردار. چی شد؟

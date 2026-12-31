@@ -55,7 +55,7 @@ def mcnemar(old_right: Array, new_right: Array) -> tuple[int, int, float]:
 
 # region tickets-needed
 def tickets_needed(disagree: float, change: float) -> int:
-    """Tickets that show a change of accuracy in 80% of the tests, at 5% level.
+    """Normal approximation for 80% power at the 5% level.
 
     disagree: share of the tickets where exactly one version is right.
     """
@@ -64,6 +64,27 @@ def tickets_needed(disagree: float, change: float) -> int:
 
 
 # endregion
+
+
+def _mcnemar_power(tickets: int, disagree: float, change: float) -> Array:
+    """Power of the exact two-sided test at 5% for each sample size up to tickets."""
+    if not 0 < disagree <= 1 or not abs(change) <= disagree:
+        raise ValueError("Check the probabilities of a fix and a new error.")
+    fix = (disagree + change) / (2 * disagree)
+    null = actual = counts = np.array([1.0])
+    conditional = np.zeros(tickets + 1)
+    power = np.zeros(tickets + 1)
+    for n in range(1, tickets + 1):
+        # For n disagreements, each version can win the two-sided test.
+        null = np.convolve(null, [0.5, 0.5])
+        actual = np.convolve(actual, [1 - fix, fix])
+        tail = null.cumsum()
+        reject = 2 * np.minimum(tail, tail[::-1]) <= 0.05
+        conditional[n] = actual[reject].sum()
+        # For n tickets, average over all possible counts of disagreements.
+        counts = np.convolve(counts, [1 - disagree, disagree])
+        power[n] = counts @ conditional[: n + 1]
+    return power
 
 
 # region cluster-interval
@@ -323,7 +344,7 @@ def print_comparison(trial: Trial) -> dict:
 
 
 def print_power() -> None:
-    print("\ntickets that show a change of accuracy (80% power, 5% level)")
+    print("\nnormal approximation for accuracy (80% power, 5% level)")
     shares = (0.05, 0.1, 0.2)
     print(" versions disagree on" + "".join(f"{100 * d:>9.0f}%" for d in shares))
     for change in (0.03, 0.02, 0.01, 0.005):
@@ -331,6 +352,10 @@ def print_power() -> None:
         print(f" change {100 * change:.1f} points   {cells}")
     ours = tickets_needed(0.019, 0.01)
     print(f" our two versions disagree on 1.9%: {ours:,} tickets for 1 point")
+    power = _mcnemar_power(2_000, 0.019, 0.01)
+    needed = np.flatnonzero(power >= 0.8)[0]
+    print(f" exact McNemar: {100 * power[ours]:.2f}% power at {ours:,} tickets")
+    print(f" first sample size with at least 80% power: {needed:,}")
     print(f" two separate tests, 90% to 91%: {canary_size(0.90, 0.91):,} tickets each")
     print(" no bad answer in N: the bad share can still be")
     for n in (50, 300, 1_000):

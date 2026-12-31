@@ -45,6 +45,14 @@ def test_softmax_uses_only_differences_and_does_not_overflow():
     assert naive.isnan().all()
 
 
+def test_a_small_positive_temperature_can_give_zero_in_fp32():
+    logits = torch.tensor([5.0, 2.0, -1.0], dtype=torch.float32)
+    assert next_token_probs(logits, 0.0001).tolist() == [1.0, 0.0, 0.0]
+    logits[1] = 5.0
+    assert next_token_probs(logits, 0.0001).tolist() == [0.5, 0.5, 0.0]
+    assert logits.argmax().item() == 0
+
+
 def test_sampling_filters():
     probs = torch.tensor([0.5, 0.25, 0.15, 0.07, 0.03])
     logits = probs.log()
@@ -63,7 +71,7 @@ def test_sampling_filters():
     assert torch.allclose(hot, probs.sqrt() / probs.sqrt().sum())
 
 
-def test_without_a_cut_no_token_disappears():
+def test_unfiltered_sampling_preserves_small_representable_probabilities():
     """cumsum rounds up to 1.0, so a cut at "1.0" would drop weak tokens."""
     logits = torch.randn(2_048, generator=torch.Generator().manual_seed(0)) * 2
     for temperature in (0.5, 1.0, 1.5):

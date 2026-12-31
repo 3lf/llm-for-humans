@@ -221,12 +221,21 @@ def print_silent_bugs() -> dict[str, list[float]]:
     cells = "".join(f"{f(losses['never rotated']):>7.2f}" for f in (fmean, min, max))
     print(f"\ntrained from the start without rotation:{cells}")
 
-    print("\nthe same model, trained on 256 tokens, on longer texts: mean loss")
-    for time in (256, 512, 1_024):
-        losses[f"{time}"] = [val_loss(model, val_ids, time) for model in models]
-        print(f"{time:>6,}{fmean(losses[f'{time}']):>7.2f}")
+    losses.update(compare_contexts(models, val_ids))
     print("attention on the first token, by layer:", end=" ")
     print(" ".join(f"{share:.1%}" for share in first_token_shares(models, val_ids)))
+    return losses
+
+
+def compare_contexts(models: list[FlexGPT], ids: Tensor) -> dict[str, list[float]]:
+    """Keep the same targets for all three context lengths."""
+    targets = (len(ids) - 1) // 1_024 * 1_024
+    shared = ids[: targets + 1]  # the first token is only an input
+    print(f"\nmean loss on the same {targets:,} targets, training length 256")
+    losses = {}
+    for time in (256, 512, 1_024):
+        losses[str(time)] = [val_loss(model, shared, time) for model in models]
+        print(f"{time:>6,}{fmean(losses[str(time)]):>7.2f}")
     return losses
 
 

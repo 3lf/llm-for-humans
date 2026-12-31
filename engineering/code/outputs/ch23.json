@@ -84,9 +84,11 @@
  " req/s   Poisson   even gaps   even gaps and equal lengths",
  "    16     98.4%     100.0%             100.0%",
  "    18     93.2%      99.8%             100.0%",
- "    20     32.5%       6.8%               5.6%"
+ "    20     32.5%       6.8%               5.6%",
+ "Poisson at target 20: 19.59 req/s",
+ "Same gaps scaled to 150 s: 19.3% on time"
 ],
-"data": {"arrivals": [[16, 98.4, 100.0, 100.0], [18, 93.2, 99.84, 100.0], [20, 32.52, 6.76, 5.56]]}},
+"data": {"arrivals": [[16, 98.4, 100.0, 100.0], [18, 93.2, 99.84, 100.0], [20, 32.52, 6.76, 5.56]], "scaled_percent": 19.28}},
 
 "ch23_same_tokens": {"text": [
  "192 prompts, 96 greedy tokens each, FP16",

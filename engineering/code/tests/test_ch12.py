@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import numpy as np
 import pytest
 
@@ -13,7 +15,14 @@ from ch12_data import (
     shingles,
     signatures,
 )
-from ch12_splits import SEEDS, by_pattern, by_pattern_naive, generations, score
+from ch12_splits import (
+    SEEDS,
+    by_pattern,
+    by_pattern_naive,
+    compare_labels,
+    generations,
+    score,
+)
 from llmeng.data import make_tickets
 
 
@@ -69,3 +78,17 @@ def test_accumulated_data_never_loses_a_pattern():
     kept, replaced = generations(20, 400, True, 0), generations(20, 400, False, 0)
     assert kept == sorted(kept)
     assert replaced[-1] < replaced[0]
+
+
+def test_both_counters_use_only_texts_that_neither_saw():
+    first, second, other = make_tickets(3, seed=0)
+    second = replace(second, label="لغو")
+    first = replace(first, label="مالی")
+    other = replace(other, label="مالی")
+    test = [replace(first, customer=99), second, second, other]
+    trains = {1: [first], 2: [second, second]}
+    rows = compare_labels(trains, test)
+    assert rows[1] == {"accuracy": 0.5, "seen": 0.25, "common": 1, "correct": 1}
+    assert rows[2] == {"accuracy": 0.5, "seen": 0.5, "common": 1, "correct": 0}
+    with pytest.raises(ValueError, match="No test text is new to all models"):
+        compare_labels(trains, test[:-1])

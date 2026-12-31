@@ -289,7 +289,8 @@ class RAGExamplesTests(unittest.TestCase):
         self.assertEqual([m["role"] for m in messages], ["system", "user"])
         self.assertIn("داده", messages[0]["content"])
         self.assertIn(f"<context>\n{first.page_content}\n{second.page_content}\n</context>", messages[1]["content"])
-        self.assertIn(ns["question"], messages[1]["content"])
+        customer = f"مشخصات سفارش به گفته مشتری\n{ns['details']}\nسوال مشتری\n{ns['question']}"
+        self.assertIn(customer, messages[1]["content"])
         self.assertNotIn(third.page_content, messages[1]["content"])
 
     @patch.dict(os.environ, {"ANONYMIZED_TELEMETRY": "False"})

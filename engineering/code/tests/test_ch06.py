@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from ch06_fit import BUDGETS, fit_law, run_grid
+from ch06_fit import BUDGETS, fit_law, model_sizes, run_grid, valley_bottom
 from ch06_scaling_laws import PUBLISHED, REFIT, Law, device_hours, training_flops
 from llmeng.specs import REF_8B
 
@@ -34,6 +34,24 @@ def test_more_serving_means_a_smaller_model_at_equal_loss():
     assert sizes[0] > sizes[1] > sizes[2]  # equal sizes would mean that serving is free
     n, d = REFIT.lifetime_best(target, 1e13)
     assert REFIT.loss(n, d) == pytest.approx(target)
+
+
+def test_a_straight_line_or_a_flat_curve_has_no_clear_minimum():
+    sizes = model_sizes(6e18, 9)
+    x = np.log(sizes)
+    with np.errstate(over="raise", divide="raise"):
+        for loss in (5 - x / 10, 5 + x / 10, 5 + 1e-12 * (x - x.mean()) ** 2):
+            assert np.isnan(valley_bottom(sizes, loss))
+
+
+def test_the_minimum_must_be_inside_the_grid():
+    sizes = model_sizes(6e18, 9)
+    x = np.log(sizes)
+    for bottom in (x.min() - 1, x.max() + 1):
+        assert np.isnan(valley_bottom(sizes, (x - bottom) ** 2))
+    curve = (x - x.mean()) ** 2
+    assert np.isnan(valley_bottom(sizes, -curve))
+    assert valley_bottom(sizes, curve) == pytest.approx(sizes[4])
 
 
 def test_noiseless_runs_give_back_the_true_exponent():

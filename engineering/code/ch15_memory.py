@@ -58,14 +58,16 @@ def block_values(spec: ModelSpec, eager_context: int = 0) -> int:
 
 
 def step_peak_bytes(
-    spec: ModelSpec, tokens: int, logits: int, recompute: bool
-) -> float:
-    """Peak of activations for one sequence in BF16, with FP32 logits and loss."""
-    inputs, block = 2 * spec.d_model, 2 * block_values(spec)
-    output = 2 * 4 * spec.vocab * logits  # logits and their log-softmax
-    if recompute:  # keep the input of each block, and rebuild one block at a time
-        return tokens * spec.layers * inputs + max(output, tokens * block)
-    return tokens * spec.layers * block + output
+    spec: ModelSpec, tokens: int, logits: int, recompute: bool, keep_logits: bool = True
+) -> int:
+    """Estimate peak bytes for one sequence with BF16 blocks and an eager loss."""
+    block = 2 * tokens * block_values(spec)
+    saved = spec.layers * (2 * tokens * spec.d_model if recompute else block)
+    table = 4 * spec.vocab * logits  # one FP32 value per option and position
+    retained = table if keep_logits else 0  # sft keeps logits throughout backward
+    rebuild = block if recompute else 0
+    loss = 3 * table  # log probabilities and two gradients
+    return saved + retained + max(loss, rebuild)
 
 
 # endregion
@@ -131,7 +133,7 @@ def print_budget(tokens: int = PROMPT + OUTPUT) -> dict:
         "LoRA on BF16": (weight_bytes(REF_8B), state),
         "QLoRA": (nf4_base_bytes(REF_8B), state),
     }
-    print(f"\nmemory of one step in GiB, 8B model, {tokens:,} tokens each, r=16")
+    print(f"\nestimated GiB per step, 8B model, {tokens:,} tokens each, r=16")
     sizes = "".join(f"{b:>6}" for b in (1, 2, 4, 8))
     print(f"{'':<14}{'weights':>9}{'adapter':>9}   {'total, batch:':<14}{sizes}")
     saved = {}
