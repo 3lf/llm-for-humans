@@ -171,7 +171,7 @@ shasum -a 256 -c SHA256SUMS.txt
 1. توی [صفحه اول](../README.md) روی دکمه دانلود هر جلد بزن. باید صفحه دانلود [جلد اول](../basics/download.md) یا [جلد دوم](../engineering/download.md) باز بشه. هم دکمه‌ها و هم لینک‌های متنی هر صفحه رو چک کن. این لینک‌ها و لینک‌های مستقیم [فهرست اول](../basics/README.md) و [فهرست دوم](../engineering/README.md) از مسیر `releases/latest/download` به هفت فایل می‌رسن. تا انتشار نسخه تازه، آخرین نسخه عمومی رو می‌گیری. قبل از ساخت، پیام انتظار رو بردار تا توی تگ هم لینک‌ها درست باشن.
 2. تاریخ جلد (`DATE` در `book.mjs`) و اسم ویرایش هر جلد (`edition` در `volumes.mjs`) رو چک کن. برای انتشار اصلی، شماره تازه رو بدون حرف `v` توی `version` در `CITATION.cff` بنویس. تاریخ قبلی رو از `date-released` بردار و تا انتشار، خود فیلد رو هم نذار.
 3. برای آزمون محلی، قبل از ساخت هر چهار PDF و هر سه EPUB، مثلاً `export RELEASE_VERSION=v2.0.1` رو بزن. شماره نسخه رو تا آخر ساخت بسته عوض نکن. برای پیش‌نمایش بدون تگ از `unset RELEASE_VERSION` استفاده کن.
-4. اگه جلد عوض شده، حتی فقط تاریخش، با دستور اول پایتون پایین دوباره بکش و بعد EPUBها رو از نو بساز. تعداد صفحه‌ها و حجم گرد‌شده به نزدیک‌ترین نیم مگابایت رو توی `BOOKS` در [design.html](../images/front/source/design.html) و توی فهرست و صفحه دانلود هر جلد بررسی کن. اگه عددی عوض شده، متن جایگزین تصویرها و حجم فایل‌ها رو هم درست کن. با دستور دوم تصویرهای صفحه اول، فهرست‌ها و صفحه‌های دانلود رو بساز. توی `press` دستورهای `npm run numbers` و `node content.mjs` رو بزن.
+4. اگه جلد عوض شده، کتاب‌های سه‌بعدی رو با دستور اول پایتون پایین دوباره بکش. تعداد صفحه‌ها و حجم گرد‌شده به نزدیک‌ترین نیم مگابایت رو توی `BOOKS` در [design.html](../images/front/source/design.html) و توی فهرست و صفحه دانلود هر جلد بررسی کن. اگه عددی عوض شده، متن جایگزین تصویرها و حجم فایل‌ها رو هم درست کن. با دستور دوم تصویرهای صفحه اول، فهرست‌ها و صفحه‌های دانلود رو بساز. توی `press` دستورهای `npm run numbers` و `node content.mjs` رو بزن.
 5. بعد از مرج روی `main`، از بخش Actions گردش‌کار `Release` رو روی `main` اجرا کن. برای آزمون، شماره تازه‌ای مثل `v2.1.0-rc.1` بده. تگ، نسخه یا پیش‌نویس قبلی با همین شماره جلوی ساخت رو می‌گیره. نسخه آزمایشی جای آخرین نسخه عمومی رو نمی‌گیره.
 6. توی پیش‌نویس، اسم و حجم هفت فایل اصلی رو با `collection.json` تطبیق بده. هش هر ۱۰ فایل رو بررسی کن. هر چهار PDF رو باز کن. هر سه EPUB رو هم توی Apple Books یا یه کتاب‌خوان واقعی دیگه باز کن. لینک‌های شناسنامه، مثال‌ها و رفت‌وبرگشت بین دو جلد رو توی کامیت `sourceCommit` چک کن. آدرس‌های یادداشت انتشار باید شماره همین نسخه رو داشته باشن. تا تگ عمومی نشده، لینک‌های تگ رو از روی مسیرشون بررسی کن. اسکریپت همه‌چیز رو نمی‌بینه. پس توی هر EPUB این‌ها رو با چشم ببین:
    - جلد کتاب توی قفسه.
@@ -187,7 +187,7 @@ shasum -a 256 -c SHA256SUMS.txt
 
 ```bash
 cd engineering/code
-uv run --group pictures python ../../images/scenes/build.py panel-1 panel-2 stand-1 stand-2 epub-cover-1 epub-cover-2
+uv run --group pictures python ../../images/scenes/build.py panel-1 panel-2 stand-1 stand-2
 uv run --group pictures python ../../images/front/source/build.py
 ```
 
@@ -228,14 +228,9 @@ uv run --group pictures python ../../images/front/source/build.py
 | شکل‌های جلد دوم: <code dir="ltr">engineering/figures/*.webp</code> | [`engineering/figures/src`](../engineering/figures/src) | مرورگر Playwright |
 | نشان‌ها و سربرگ بخش‌ها: <code dir="ltr">images/ui</code> | [`images/ui/build.py`](../images/ui/build.py) | مرورگر Playwright |
 | صفحه اول: <code dir="ltr">images/front</code> | [`images/front/source/build.py`](../images/front/source/build.py) | مرورگر Playwright |
-| جلدها، کلیدها و پیچ‌ها: <code dir="ltr">images/art</code> | [`images/scenes/build.py`](../images/scenes/build.py) | مک با کارت گرافیک؛ هر جلد تا ده دقیقه |
-| جلد EPUBها: <code dir="ltr">images/art/epub-cover-*.webp</code> | [`images/scenes/build.py`](../images/scenes/build.py) | PDF مطالعهٔ همون جلد |
+| کلیدها و پیچ‌ها: <code dir="ltr">images/art</code> | [`images/scenes/build.py`](../images/scenes/build.py) | مک با کارت گرافیک؛ هر پیچ حدود یه دقیقه |
 
-روی جلد EPUB همون عنوان، نویسنده و تاریخ صفحهٔ اول PDF میاد. اگه متن، ظاهر یا تصویر جلد رو عوض کردی، اول PDF مطالعه رو بساز. بعد توی پوشهٔ `engineering/code` این دستور رو بزن. اگه یادت بره، `npm run numbers` خطا می‌ده.
-
-```bash
-uv run --group pictures python ../../images/scenes/build.py epub-cover-1 epub-cover-2
-```
+جلدها رو این کدها نمی‌سازن. <code dir="ltr">images/art/cover-1.jpg</code> و <code dir="ltr">cover-2.jpg</code> عکس آمادهٔ جلدن و همهٔ نوشته‌ها توی خود عکسه. PDF مطالعه و EPUBها همین فایل رو برمی‌دارن. جلد نسخهٔ چاپی توی <code dir="ltr">cover-1-paper.jpg</code> و <code dir="ltr">cover-2-paper.jpg</code> هست. هر چهار تا ۲۰۰۰ در ۲۸۲۴ پیکسلن. اگه نوشتهٔ جلد عوض شد، `cover` توی [`volumes.mjs`](volumes.mjs) رو هم عوض کن. اون متن توی PDF دیده نمی‌شه، ولی جست‌وجو و صفحه‌خوان‌ها ازش استفاده می‌کنن.
 
 توی PDF، ایموجی‌های ✅ و ❌ کلید می‌شن و بقیه ایموجی‌ها، به‌جز صورتک‌های وسط جمله، نمیان.
 

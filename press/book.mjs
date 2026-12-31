@@ -45,7 +45,7 @@ export async function defineBook({ book, page, starts, skip, floats, tight, note
   const lost = chapterOnly.filter((name) => !parts.some((part) => part.chapters.some((chapter) => chapter.startsWith(name))));
   if (lost.length && !chapters) throw new Error(`These names in "chapterOnly" are not chapters: ${lost.join(', ')}`);
   // The specialised book has the numbers of its chapters in the titles.
-  await buildLook({ outDir, book, parts, print, cover: { ...cover, author: AUTHOR, date: DATE }, tight, notes, questions, repositoryBlob, sample: Boolean(chapters), first: chapters?.[0] ?? 1 });
+  await buildLook({ outDir, book, parts, print, cover: { ...cover, author: AUTHOR }, tight, notes, questions, repositoryBlob, sample: Boolean(chapters), first: chapters?.[0] ?? 1 });
   await fitDisplayMath({ outDir });
   return {
     source: `${folder}/book.md`,

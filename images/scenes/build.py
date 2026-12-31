@@ -1,4 +1,4 @@
-"""Draw the pictures of the covers, parts and chapters with a small path tracer.
+"""Draw the pictures of the parts and chapters, and the books of the front page.
 
     cd engineering/code
     uv run --group pictures python ../../images/scenes/build.py
@@ -6,12 +6,12 @@
 
 The first command draws what is missing, the second one draws these pictures again.
 
-light.js calculates the light, scenes.js has the shapes. The work needs a graphics
-processor: a key takes some seconds, a knob one minute, a cover up to ten minutes.
-The results are in images/art and images/front/source. They are in the repository, so
-you need this only for a new shape, a new chapter or a new part. The books of the front
-page (panel-1, panel-2, stand-1, stand-2) and the covers of the EPUBs (epub-cover-1,
-epub-cover-2) take the words from the PDFs, so build the PDFs first.
+light.js is a small path tracer, scenes.js has the shapes. The work needs a graphics
+processor: a key takes some seconds, a knob one minute. The results are in images/art
+and images/front/source. They are in the repository, so you need this only for a new
+shape, a new chapter or a new part. The books of the front page (panel-1, panel-2,
+stand-1, stand-2) have the covers of images/art, so draw them again after a change of a
+cover.
 """
 
 from __future__ import annotations
@@ -19,7 +19,6 @@ from __future__ import annotations
 import base64
 import io
 import math
-import shutil
 import sys
 from pathlib import Path
 
@@ -38,11 +37,6 @@ FLAGS = [
 ]
 CHAPTERS = {1: 30, 2: 24}
 PARTS = {1: 9, 2: 8}
-PRESS = HERE.parent.parent / "press/dist"
-PDF = {
-    1: PRESS / "basics/llm-for-humans-book.pdf",
-    2: PRESS / "engineering/llm-engineering-for-humans-book.pdf",
-}
 DIGITS = "۰۱۲۳۴۵۶۷۸۹"
 MACHINE = {"1": "top.png", "2": "screen.png", "3": "keys.png", "4": "front.png"}
 VIEW = {"CAM_X": "-8.5", "CAM_Y": "8.2", "CAM_Z": "9.6"}
@@ -189,19 +183,6 @@ class Studio:
         return Image.open(io.BytesIO(data)).convert("RGB")
 
 
-def cover(studio: Studio, book: int) -> Image.Image:
-    """The PDF takes 1912 of the 2040 px. The rest lies on the hinge of the book."""
-    if book == 1:
-        look = VIEW | {"AIM_X": ".236", "AIM_Y": ".10", "AIM_Z": ".102", "ZOOM": "3.55"}
-        return studio.light("device", (2040, 2700), 180, MACHINE, look, 0.8)
-    look = VIEW | {
-        "AIM_X": "-1.566", "AIM_Y": "6.75", "AIM_Z": ".136", "ZOOM": "2.66",
-        "RISE": ".94", "BELT": "1.", "BELTY": ".46", "FIRST": "2.98", "LEAVES": "8.",
-        "OUTX": "-3.05",
-    }  # fmt: skip
-    return studio.light("apart", (2040, 2700), 180, MACHINE, look, 1.15)
-
-
 def knob(studio: Studio, book: int, part: int) -> Image.Image:
     count = PARTS[book]
     angle = -120 + 240 / (count - 1) * (part - 1)
@@ -277,46 +258,16 @@ def spine(studio: Studio, book: int) -> bytes:
     return studio.print_of(html, 1200, high)
 
 
-def flat(book: int) -> Image.Image:
-    """The cover of the PDF: its words on the picture of images/art."""
-    import pypdfium2
-
-    if not PDF[book].exists():
-        sys.exit(f"Build this file first: {PDF[book]}")
-    art = Image.open(ART / f"cover-{book}.webp").convert("RGB").crop((0, 0, 1912, 2700))
-    page = pypdfium2.PdfDocument(PDF[book])[0]
-    # The PDF has the picture with less quality. Remove it and all that lies below it.
-    objects = list(page.get_objects(max_depth=1))
-    image = pypdfium2.raw.FPDF_PAGEOBJ_IMAGE
-    last = max(i for i, item in enumerate(objects) if item.type == image)
-    for item in objects[: last + 1]:
-        page.remove_obj(item)
-    scale = art.width / page.get_width()
-    words = page.render(scale=scale, fill_color=(0, 0, 0, 0)).to_pil()
-    art.paste(words, (0, 0), words)
-    return art
-
-
-def epub_cover(book: int) -> Image.Image:
-    """The stamp comes from the build of the PDF. press/numbers.mjs compares it."""
-    picture = flat(book)
-    stamp = PRESS.parent / ".build" / PDF[book].parent.name / "cover.sha256"
-    if stamp.stat().st_mtime > PDF[book].stat().st_mtime:
-        sys.exit(f"The last build did not finish. Build this file again: {PDF[book]}")
-    shutil.copyfile(stamp, ART / f"epub-cover-{book}.sha256")
-    return picture
-
-
 def front(book: int) -> bytes:
-    """The cover of the PDF, and at the right the strip that lies on the hinge."""
+    """The cover of the PDF. At the right, its last column covers the hinge."""
     high, wide = 1692, 1278
-    art = Image.open(ART / f"cover-{book}.webp").convert("RGB")
-    cover_ = art.resize((wide, high), Image.LANCZOS)
+    art = Image.open(ART / f"cover-{book}.jpg").convert("RGB")
+    out = art.crop((art.width - 1, 0, art.width, art.height)).resize((wide, high))
     part = round(wide * 510 / 544)
-    cover_.paste(flat(book).resize((part, high), Image.LANCZOS), (0, 0))
-    out = io.BytesIO()
-    cover_.save(out, "png")
-    return out.getvalue()
+    out.paste(art.resize((part, high), Image.LANCZOS), (0, 0))
+    file = io.BytesIO()
+    out.save(file, "png")
+    return file.getvalue()
 
 
 def standing(studio: Studio, book: int, wide: bool) -> Image.Image:
@@ -349,8 +300,6 @@ def jobs() -> dict[str, tuple]:
         for p in range(1, PARTS[2] + 1):
             out[f"layer-{p}{end}"] = FRONT, 88, lambda s, p=p, f=phone: layer(s, p, f)
     for b in (1, 2):
-        out[f"cover-{b}"] = ART, 90, lambda s, b=b: cover(s, b)
-        out[f"epub-cover-{b}"] = ART, 95, lambda s, b=b: epub_cover(b)
         out[f"panel-{b}"] = FRONT, 90, lambda s, b=b: standing(s, b, wide=True)
         out[f"stand-{b}"] = FRONT, 90, lambda s, b=b: standing(s, b, wide=False)
     return out

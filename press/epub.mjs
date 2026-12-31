@@ -8,10 +8,7 @@ import { codeNotes } from './code-notes.mjs';
 import { volumeFiles } from './content.mjs';
 import { bookLocations, finishEpub } from './locations.mjs';
 import { books } from './parts.mjs';
-import { epubVariants, volumes } from './volumes.mjs';
-
-/** The finished cover has the title and the author. The exporter embeds only this picture. */
-export const epubCover = (book) => `../images/art/epub-cover-${volumes[book].number}.webp`;
+import { coverFile, epubVariants, volumes } from './volumes.mjs';
 
 export function epubConfig(book) {
   const { page, starts, title, subtitle, edition, subject } = volumes[book];
@@ -48,7 +45,7 @@ async function build() {
         const file = join(staging, name + '.epub');
         const raw = join(staging, name + '-raw.epub');
         const receipt = await runEpub({
-          configFile: join(import.meta.dirname, book + '.epub.mjs'), cover: epubCover(book),
+          configFile: join(import.meta.dirname, book + '.epub.mjs'), cover: coverFile(book),
           out: raw, math, fonts: true, releaseVersion,
         });
         const final = finishEpub(index, receipt, raw, file, displayTitle);

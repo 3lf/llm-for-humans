@@ -163,7 +163,7 @@ const specs = (b) => `<ul class="specs"><li>${icon('chapters')}<span><b>${b.chap
 const overview = (b) => `<div class="tile overview ${b.tone}">${volume(b)}<h2>${b.big}<span>${REST}</span></h2><ul class="topics">${b.topics.map((s) => `<li>${s}</li>`).join('')}</ul>${specs(b)}</div>`;
 const read = (b) => `<div class="tile action ${b.tone}"><div class="button go">${icon('book')}مطالعهٔ آنلاین</div></div>`;
 const download = (b) => `<div class="tile action download ${b.tone}"><div class="button pdf"><span>${icon('down')}دانلود کتاب</span><small dir="ltr">PDF · EPUB</small></div></div>`;
-const pick = (b, n) => `<div class="pick ${b.tone}"><img src="../../art/cover-${n}.webp"><span><small>${b.volume}${icon('next')}</small>${b.pick}</span></div>`;
+const pick = (b, n) => `<div class="pick ${b.tone}"><img src="machine-${n}.webp"><span><small>${b.volume}${icon('next')}</small>${b.pick}</span></div>`;
 
 
 const shelf = (b, n) => `<div class="shelf ${b.tone}"><img src="panel-${n}.webp"><h2>دانلود ${b.volume}<small>${b.title}</small></h2></div>`;

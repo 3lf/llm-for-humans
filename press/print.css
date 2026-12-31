@@ -9,18 +9,11 @@
 .chapter-body ul > li::before { background: #000000; }
 .key { line-height: 24u; }
 .key.vol { line-height: 18u; }
-.cover .volume .key { line-height: 30u; }
 .toc-part-head .key { line-height: 21u; }
 .question > .key { line-height: 19u; }
 .answer-details .question > .key { line-height: 15.5u; }
 
-/* Line drawings in the place of the pictures. */
-.cover .deck { color: #55585f; }
-.cover .pin { background: #000000; }
-.cover .pin::before { background: #000000; }
-.sentence { position: absolute; inset-inline: 42u; top: 380u; display: flex; justify-content: center; gap: 7u; }
-.sentence b { flex: 1; height: 62u; border: 1.4u solid #000000; border-radius: 11u; box-shadow: inset 0 -7u 0 #e4e5e8; font: 800 19u/50u var(--display); text-align: center; }
-.sentence b:last-child { background: #000000; color: #ffffff; box-shadow: none; }
+/* Line drawings in the place of the pictures. Only the cover has a picture for paper. */
 .dial b { position: absolute; width: 60u; height: 40u; margin: -20u -30u; font: 850 27u/40u var(--display); text-align: center; color: #9a9da5; }
 .dial b.on { font-weight: 900; font-size: 34u; color: #000000; }
 .chapter-opener { border-bottom: 1.5u solid #000000; }
