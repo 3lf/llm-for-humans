@@ -129,6 +129,14 @@ test('no width of the page cuts a bracket or a quote mark from its word', async 
   await tab.addStyleTag({ content: '.chapter-body p strong bdi { display: inline-block !important; }' }); // the build must see this fault
   assert.match((await lone())[0], /^page 1: \[LONE_BRACKET\]/u);
 });
+test('a code box holds its pieces together, but not the block after it', async () => {
+  const lines = ['def one():', '    a = 1', '    b = 2', '    return a + b', '', '', ...Array.from({ length: 12 }, (_, i) => `x${i} = ${i}`), '', 'def two():', '    return 2'];
+  const box = `<div class="codeblock" dir="ltr" data-lang="python"><pre><code dir="ltr">${lines.map((line) => `<span class="line">${line}</span>`).join('')}</code></pre></div>`;
+  const held = await dressed(box, () => [...document.querySelectorAll('.codeblock .line')].map((line) => line.classList.contains('hold')));
+  assert.equal(held.at(-1), false);
+  assert.equal(held[lines.indexOf('def two():')], true);
+  assert.ok(held.slice(8, 10).includes(false)); // a page break may stand in the middle
+});
 test('8B stays 8B in a heading', async () => {
   assert.match(await dressed('<h2 id="a">نقشه حافظه مدل 8B</h2>', () => globalThis.see('.chapter-body h2 .name')), /^8B /u);
 });

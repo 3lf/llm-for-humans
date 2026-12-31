@@ -97,6 +97,7 @@ h1, h2, h3, h4, .part-transition strong, .colophon-kicker { --display: var(--tex
 .toc-chapter { margin-top: 5u; }
 .toc-sections { padding-inline-start: 26u; }
 .toc-section { break-inside: avoid; }
+.toc-section:last-child:not(:first-child) { break-before: avoid; }
 .toc-section .section-mark { display: none; }
 .toc-section a { font: 400 9.9u/1.86 var(--text); color: var(--soft); }
 .toc-section .dots { background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAMCAYAAAB4MH11AAAACXBIWXMAAITgAACE4AE4OoN3AAAAXUlEQVQ4y2NgQABGIOYFYgkgloViCagYIwOFgBlqmBwOLAFVQxZgJGA4siVk+YSXCMNhmJccCyRIsECcHAtkSbBAltYWyAzKIKJ5JNM8mdI8o6EXFeJIRYU4pUUFACx2DTB0zi78AAAAAElFTkSuQmCC"); }
@@ -180,6 +181,8 @@ h1, h2, h3, h4, .part-transition strong, .colophon-kicker { --display: var(--tex
 .chapter-body li { position: relative; padding-inline-start: 17u; line-height: var(--list); break-inside: avoid; }
 .chapter-body li:is(.long, :has(> :is(ul, ol))) { break-inside: auto; orphans: 2; widows: 2; }
 .chapter-body li > :is(ul, ol) { break-before: avoid; }
+.chapter-body li.short:first-child:not(:last-child) { break-after: avoid; }
+.chapter-body li.short:last-child:not(:first-child) { break-before: avoid; }
 .chapter-body li + li { margin-block-start: 5u; }
 .chapter-body li > * + * { margin-block-start: 5u; }
 .chapter-body ul > li::before { content: ''; position: absolute; inset-inline-start: 1u; top: 9u; width: 6u; height: 6.5u; border-radius: 2u; background: var(--key); }
@@ -201,7 +204,7 @@ h1, h2, h3, h4, .part-transition strong, .colophon-kicker { --display: var(--tex
 .codeblock code { display: block; padding: 0; background: none; font-size: inherit; color: #e9eaee; }
 .codeblock .line { display: block; min-height: min(1.82em, 13.832u); padding-inline: 12u; }
 .codeblock.whole { break-inside: avoid; }
-:is(.codeblock, pre.example) .hold, .codeblock .say:nth-last-child(-n+4) { break-after: avoid; }
+:is(.codeblock, pre.example) .hold { break-after: avoid; }
 /* Shiki writes the colours of github-dark into the HTML. These are ours. */
 .codeblock span[style*='#E1E4E8'] { color: #e9eaee !important; }
 .codeblock span[style*='#F97583'] { color: #ff9466 !important; }
@@ -264,8 +267,6 @@ h2 + p + .talk + .label:has(+ .talk > .turn-model) { break-before: avoid; }
 .note.long { display: block; position: relative; padding-inline-start: 55u; break-inside: auto; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .note.long > :first-child > .icon { width: 30u; height: 30u; position: absolute; inset-inline-start: 13u; top: 11u; }
 .note.long > * + * { margin-block-start: 5u; padding-inline-start: 0; }
-/* Keep the last summary points with the link for further study. */
-.note-plain + h2.fixed { break-before: avoid; }
 .note.long li:last-child { break-before: avoid; } /* the last point does not stand alone on a page */
 .note-plain.long { padding-inline-start: 14u; }
 .note + .note { margin-block-start: 6u; }
@@ -301,7 +302,7 @@ tbody td { padding: 7u 11u 8u; border-bottom: 1u solid var(--line); vertical-ali
 tbody tr:nth-child(even) td { background: var(--zebra); }
 tbody td:first-child { font-weight: 550; color: var(--strong); }
 tbody tr { break-inside: avoid; }
-tbody tr:nth-child(2), tbody tr:last-child { break-before: avoid; }
+table:not(.tall) tbody tr:nth-child(2), tbody tr:last-child { break-before: avoid; }
 .dense :is(th, td) { padding-inline: 5u; font-size: 9.5u; line-height: 1.75; }
 .dense :is(th, td):first-child { padding-inline-start: 11u; }
 .bar, .bar-2 { display: block; height: 6u; margin-block: 3u 1u; border-radius: 1.5u; background: var(--orange); }

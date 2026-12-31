@@ -230,6 +230,11 @@ export function dress(o) {
     line.removeAttribute('style');
     return width / letter;
   }
+  /** A page break leaves two lines or more of each piece between two empty lines. */
+  const holdPairs = (lines) => lines.forEach((line, i) => {
+    const full = (at) => Boolean(lines[at]?.textContent.trim());
+    if (full(i) && full(i + 1) && (!full(i - 1) || !full(i + 2))) line.classList.add('hold');
+  });
   for (const block of all('.codeblock')) {
     let before = block.previousSibling;
     while (before && before.nodeType === 3 && !before.data.trim()) before = before.previousSibling;
@@ -249,14 +254,6 @@ export function dress(o) {
       }
       block.prepend(bar);
     }
-    // A page break needs eight lines on each side. A note takes the place of two lines.
-    const notes = o.notes[`${source?.[1]}#${source?.[2]}`]?.length ?? 0;
-    if (lines.length + 2 * notes < 16) block.classList.add('whole');
-    else for (const line of [...lines.slice(0, 7), ...lines.slice(-8, -1)]) line.classList.add('hold');
-    // The first line of a function does not stand at the end of a page without its body.
-    lines.forEach((line, i) => { if (/^(?:@|(?:async )?def |class )/u.test(line.textContent)) for (const l of lines.slice(i, i + 2)) l.classList.add('hold'); });
-    // The same for a comment, and for a line that opens a block or a bracket.
-    for (const line of lines) if (/^\s*#|[:([{]\s*$/u.test(line.textContent)) line.classList.add('hold');
     // The notes on the code: a line of the book, and what it does. A long excerpt has two boxes with the same name.
     for (const note of o.notes[`${source?.[1]}#${source?.[2]}`] ?? []) {
       const [start, title, words] = note;
@@ -266,11 +263,30 @@ export function dress(o) {
         note.used = (note.used ?? 0) + 1;
       }
     }
+    // A page break needs eight lines on each side, and a note takes the place of two lines.
+    // Between two functions, with two empty lines, a function of three lines is enough.
+    const space = lines.map((line) => (line.matches('.noted') ? 3 : 1)), total = space.reduce((a, b) => a + b);
+    let above = 0;
+    lines.forEach((line, i) => {
+      above += space[i];
+      const [up, down] = i && !text(lines[i - 1]) && !text(line) ? [5, 3] : [8, 8];
+      if (above < up || total - above < down) line.classList.add('hold');
+    });
+    if (lines.slice(0, -1).every((line) => line.matches('.hold'))) block.classList.add('whole');
+    // The first line of a function does not stand at the end of a page without its body.
+    lines.forEach((line, i) => { if (/^(?:@|(?:async )?def |class )/u.test(line.textContent)) for (const l of lines.slice(i, i + 2)) l.classList.add('hold'); });
+    // The same for a comment, and for a line that opens a block or a bracket.
+    for (const line of lines) if (/^\s*#|[:([{]\s*$/u.test(line.textContent)) line.classList.add('hold');
+    holdPairs(lines);
+    // The end of the box holds nothing. With the block after it, the box would go to the next page although it fits.
+    lines.at(-1).classList.remove('hold');
+    for (const line of lines) if (line.matches('.noted.hold')) line.nextSibling.classList.add('hold');
   }
   // A long prompt that goes to the next page takes at least three lines with it.
   for (const box of all('pre.example--long')) {
     const lines = all('.bidi-line', box);
     for (const line of [...lines.slice(0, 2), ...lines.slice(-4, -1)]) line.classList.add('hold');
+    holdPairs(lines);
   }
   // A Persian prompt between two backticks is a sentence: it runs from right to left, in the letters of the text.
   for (const code of all('.chapter-body :not(pre) > code')) {
@@ -316,6 +332,8 @@ export function dress(o) {
   for (const p of all('.chapter-body > p')) if (text(p).length > 140) p.classList.add('free');
   // A long point of a list may go over the end of a page, two lines on each side.
   for (const li of all('.chapter-body li')) if (text(li).length > 260) li.classList.add('long');
+  // A point of one line does not stand alone at the end or the start of a page.
+  for (const li of all('.chapter-body li')) if (text(li).length < 75) li.classList.add('short');
 
   /* ---- tables ---- */
   // A plus after a code box stands on the wrong side in a line from right to left.
@@ -347,12 +365,16 @@ export function dress(o) {
   }
   for (const table of all('.table-wrap table')) {
     const heads = all('thead th', table), rows = all('tbody tr', table);
-    if (rows.length < 6) table.closest('.table-wrap').classList.add('whole'); // no page break, so no picture can come between its lines
+    // No page break in a small table, so no picture can come between its lines. Four rows of long texts fill half a page, so they may break in the middle.
+    const small = rows.length < 6 && (rows.length < 4 || text(table).length < 450);
+    if (small) table.closest('.table-wrap').classList.add('whole');
     const dense = heads.length > 4 || (heads.length > 3 && rows.length > 40); // smaller letters: many columns, or a glossary
     const widths = !table.querySelector('.bar, .bar-2') && heads.length > 1 && columnWidths([table.querySelector('thead tr'), ...rows], heads, dense);
     if (widths) { table.style.tableLayout = 'fixed'; heads.forEach((th, i) => { th.style.width = `${((100 * widths[i]) / 402).toFixed(2)}%`; }); }
     if (dense) table.classList.add('dense');
-    if (rows.length > 4) table.closest('.heading-table-group')?.classList.add('long');
+    if (rows.length > 4 || !small) table.closest('.heading-table-group')?.classList.add('long');
+    // The first row stays with the second one, but a row of three lines or more can stand alone below its head.
+    if (widths && [...rows[0].children].some((cell, i) => wide(text(cell)) > 2 * (widths[i] - 22))) table.classList.add('tall');
   }
 
   /* ---- the page that explains the keys ---- */
