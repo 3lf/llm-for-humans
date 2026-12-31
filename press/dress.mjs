@@ -361,7 +361,7 @@ export function dress(o) {
   }
 }
 
-/** Adds the running head, the mark of the part and the page number to each page. */
+/** Add the running head and page number after pagination. */
 export function furnish(o) {
   const fa = (n) => String(n).replace(/\d/gu, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
   document.documentElement.lang = 'fa'; // the page belongs to the viewer, and without this the PDF says en-US to a screen reader
@@ -383,7 +383,7 @@ export function furnish(o) {
   pages.forEach((page, i) => {
     const side = page.dataset.vivliostylePageSide; // the outer side: "right" or "left"
     const box = page.querySelector('[data-vivliostyle-bleed-box]') ?? page;
-    const chapter = page.querySelector('.chapter'), opens = page.querySelector('.chapter-opener'), { part, run } = chapter?.dataset ?? {};
+    const chapter = page.querySelector('.chapter'), opens = page.querySelector('.chapter-opener');
     // A full picture ends a hair before the edge, or it needs a second page. The page itself fills the rest.
     const picture = page.querySelector('.cover, .part-transition')?.style.backgroundImage;
     if (picture?.includes('.jpg')) box.style.background = `${picture} center / 100% 100%`;
@@ -397,8 +397,7 @@ export function furnish(o) {
     link.textContent = link.href.replace('https://', '');
     foot.append(link);
     if (!chapter || opens) return;
-    add('on-head', `<b>${o.volume.name}</b><i></i><span>${run}</span>`);
-    if (part) add('on-tab', fa(part)).style.top = `calc(${66 + (part - 1) * (560 / o.parts.length)} * var(--u))`;
+    add('on-head', `<b>${o.volume.name}</b><i></i><span>${chapter.dataset.run}</span>`);
   });
   return pages.length;
 }

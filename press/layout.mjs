@@ -37,8 +37,8 @@ export function layoutHooks(book, folder) {
     },
     async afterLayout({ page, quality }) {
       for (const line of await page.evaluate(layoutAdvice)) console.log(line);
-      const { volume, parts, css } = facts;
-      console.log(`${await page.evaluate(furnish, { volume, parts, css })} pages`);
+      const { volume, css } = facts;
+      console.log(`${await page.evaluate(furnish, { volume, css })} pages`);
       const blocks = media.get(quality);
       for (const { index, ...box } of await page.evaluate(printedBoxes)) blocks[index].boxes.push(box);
       if (!await page.evaluate(() => globalThis.pageStartsAreKnown)) {

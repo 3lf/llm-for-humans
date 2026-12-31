@@ -59,7 +59,7 @@ for (const { book, number, stem: pdf } of Object.values(volumes)) {
   for (const [kind, name] of [['screen', pdf], ['print', `${pdf}-print`]]) {
     const file = join(root, 'press/dist', kind === 'print' ? `${book}-print` : book, `${name}.pdf`);
     if (!existsSync(file)) { console.log(`info: no ${name}.pdf in dist, its numbers are not checked`); continue; }
-    const real = `${persian(Math.round(statSync(file).size / 1e6))} مگابایت`;
+    const real = `${persian(Math.round(statSync(file).size / 500_000) / 2).replace('.', '٫')} مگابایت`;
     if (kind === 'print') { need(lines(page, `${name}.pdf`).every((line) => line.includes(`(${real})`)), `${book}/README.md: the print edition has ${real}`); continue; }
     const count = (await PDFDocument.load(readFileSync(file), { updateMetadata: false })).getPageCount();
     need(size === real, `design.html: the PDF of ${book} has ${real}, not ${size}`);

@@ -50,14 +50,18 @@ test('the map covers the full viewport and fingerprints the original chapter fil
   assert.ok(tab.viewport().height >= 240 * 96 / 25.4);
 });
 
-test('the page number links to the project only on numbered pages', async () => {
+for (const name of ['جلد اول', 'جلد دوم']) test(`${name} keeps the head and project link without a tab on either side`, async t => {
   const tab = await browser.newPage();
+  t.after(() => tab.close());
   const url = 'https://github.com/3lf/llm-for-humans';
-  await tab.setContent(['<i class="cover"></i>', `<a class="colophon-qr" href="${url}"></a>`, '<i class="part-transition"></i>', 'متن']
-    .map((html) => `<div data-vivliostyle-page-container>${html}</div>`).join(''));
-  await tab.evaluate(furnish, { css: '' });
-  assert.deepEqual(await tab.evaluate(() => [...document.querySelectorAll('.on-number a')].map((a) => [a.href, a.textContent])), Array(2).fill([url, url.slice(8)]));
-  await tab.close();
+  const chapter = '<section class="chapter" data-part="7" data-run="فصل ۱۸">متن</section>';
+  await tab.setContent(['<i class="cover"></i>', `<a class="colophon-qr" href="${url}"></a>`, '<i class="part-transition"></i>', chapter, chapter]
+    .map((html, i) => `<div data-vivliostyle-page-container data-vivliostyle-page-side="${i % 2 ? 'right' : 'left'}">${html}</div>`).join(''));
+  await tab.evaluate(furnish, { volume: { name }, css: '' });
+  assert.deepEqual(await tab.$$eval('.on-number span', nodes => nodes.map(n => n.textContent)), ['۲', '۴', '۵']);
+  assert.deepEqual(await tab.$$eval('.on-number a', nodes => nodes.map(a => [a.href, a.textContent])), Array(3).fill([url, url.slice(8)]));
+  assert.deepEqual(await tab.$$eval('.on-head', nodes => nodes.map(n => n.textContent)), Array(2).fill(name + 'فصل ۱۸'));
+  assert.equal(await tab.$('.on-tab'), null);
 });
 test('a link to the contents reaches the navigation that README Press creates', async () => {
   const link = `<a href="#rp:contents">فهرست</a>`;
@@ -102,7 +106,7 @@ test('a short last word stays with the number before it', async () => {
 test('a code box does not start or end with an empty line after a page break', async () => {
   const tab = await browser.newPage();
   await tab.setContent('<div class="codeblock"><code><span class="line"> </span><span class="line">def one():</span><span class="line"></span></code></div>');
-  await tab.evaluate(furnish, { volume: { name: '' }, parts: [], css: '' });
+  await tab.evaluate(furnish, { css: '' });
   assert.equal(await tab.evaluate(() => document.querySelectorAll('.line').length), 1);
   await tab.close();
 });

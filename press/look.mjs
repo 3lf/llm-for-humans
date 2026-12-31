@@ -45,7 +45,7 @@ const BOOKS = {
 .chapter[data-chapter='5'] .chapter-body { --gap: 8.5u; }
 .chapter[data-chapter='5'] tbody td { padding-block: 4u; }
 .chapter[data-chapter='7'] tbody td { padding-block: 6u; }`,
-    marks: ':root { --mark-accent: #b63a08; --mark-soft: #686b74; --mark-key: #ff6426; --mark-side: #d84a12; --mark-ink: #1b1c20; }',
+    marks: ':root { --mark-accent: #b63a08; --mark-soft: #686b74; }',
     legend: [
       ['گفت‌وگو', { system: 'سیستم پرامپت', user: 'کاربر', prompt: 'پرامپت', model: 'جواب مدل', idea: 'فکر', tool: 'ابزار', file: 'فایل', note: 'یادداشت', good: 'خوب', bad: 'بد' }],
       ['کادرهای متن', { tip: 'نکته', warn: 'مراقب باش', pin: 'یادت باشه', new: 'تازه', date: 'تاریخ', shield: 'امنیت', lock: 'محرمانه', people: 'آدم‌ها', plug: 'اتصال', fast: 'سرعت', chart: 'عدد و رقم', map: 'نقشه', layers: 'لایه‌ها', tools: 'جعبه‌ابزار', list: 'فهرست', look: 'نگاه دقیق‌تر', test: 'آزمایش', star: 'پیشنهاد' }],
@@ -68,7 +68,7 @@ const BOOKS = {
 /* Leave space for the last lines on the same page. */
 .chapter:is([data-chapter='appendix-1'], [data-chapter='13'], [data-chapter='24']) tbody td { padding-block: 6u; }
 .chapter[data-chapter='13'] .chapter-body { --gap: 9.5u; --list: 1.86; }`,
-    marks: ':root { --mark-accent: #1b1c20; --mark-soft: #61656f; --mark-key: #2b2d33; --mark-side: #0b0c0e; --mark-ink: #ffffff; }',
+    marks: ':root { --mark-accent: #1b1c20; --mark-soft: #61656f; }',
     legend: [
       ['بخش‌های ثابت هر فصل', { can: 'بعد از این فصل', code: 'کد فصل', list: 'لازم داری', warn: 'کجا می‌شکنه؟', look: 'نشونه', cause: 'علت', test: 'تست', tools: 'وصله', exercise: 'تمرین', answers: 'جواب‌ها', star: 'خلاصه فصل', book: 'برای عمیق‌تر شدن' }],
     ],
@@ -76,8 +76,7 @@ const BOOKS = {
     layers: [['احتمال', 218, 381], ['FFN', 218, 425], ['Attention', 219, 466], ['KV Cache', 220, 505], ['امبدینگ', 222, 542], ['توکنایزر', 223, 577]],
   },
 };
-// On paper the mark of a part is only an outline.
-const PAPER_MARKS = ':root { --mark-accent: #000000; --mark-soft: #55585f; --mark-key: #ffffff; --mark-side: #dcdde0; --mark-ink: #000000; } .on-tab { border: 0.3mm solid #000000; }';
+const PAPER_MARKS = ':root { --mark-accent: #000000; --mark-soft: #55585f; }';
 // The number of a chapter is a cut-out of one sheet with six keys in a row. This is its place on the picture of the key.
 // The colours of the neighbours can reach some pixels into a cut-out, so its edge stays away.
 const FACE = { left: 180, top: 180, width: 372, height: 300, inRow: 6, edge: 10 };
