@@ -233,7 +233,8 @@ def paginate(source, index):
 
         opf = XML(book.read("EPUB/book.opf"))
         if links:
-            pages = '<nav epub:type="page-list" role="doc-pagelist">'
+            # Readers use this list to go to a page. It is not part of the text.
+            pages = '<nav epub:type="page-list" role="doc-pagelist" hidden="hidden">'
             pages += "<h2>صفحهٔ شروع فصل‌ها در PDF</h2>"
             nav.append(
                 nav.root.find("{*}body"),
