@@ -90,7 +90,7 @@
 "ch24-pareto": ["e85b04d31f9e2e91", "2c6f4b58afc61c3a"],
 "vis-01-tokenization-pipeline": ["d04a1e0efbff6ee8", "86c62c4c11ddc709"],
 "vis-02-embedding-semantic-map": ["9fa168538c8d96a8", "972be4984c593cf5"],
-"vis-03-next-token-probability": ["c24966087c864d12", "abd0b9181c63fea4"],
+"vis-03-next-token-probability": ["37eb3ec8e3500902", "02865eb9bcc19974"],
 "vis-04-llm-architecture-families": ["c2d7da8c1c80e7b8", "9149bec5fc260e72"],
 "vis-05-prompt-anatomy": ["e09a932853da5644", "551b1058b8bc53ef"],
 "vis-06-prompt-iteration-loop": ["7a3131a0a86cac68", "d097da6a9039f57f"],
