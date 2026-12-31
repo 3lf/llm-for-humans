@@ -49,9 +49,11 @@ with zipfile.ZipFile(sys.argv[1]) as z:
     const difference = await sharp(embedded).composite([{ input: finished, blend: 'difference' }]).removeAlpha().png().toBuffer();
     const { channels } = await sharp(difference).stats();
     assert.ok(channels.every(({ max }) => max < 50), 'The EPUB has another cover.'); // JPEG changes a colour by about 15 of 255.
+    // The width of a bar is its value. So each bar and each dot of a table keeps its size from Markdown, in em.
+    const marks = [...raw.matchAll(/<img [^>]*width="(\d+)" height="(\d+)"/gu)].map(([, wide, high]) => [wide / 16, high / 16]).filter(([, high]) => high <= 1);
     // Check the actual XHTML in each chapter, including the examples with Persian text.
     execFileSync('python3', ['-I', '-c', `
-import sys, zipfile, re
+import json, re, sys, zipfile
 from xml.etree.ElementTree import fromstring, tostring
 def sections(path):
     with zipfile.ZipFile(path) as archive:
@@ -64,6 +66,8 @@ assert not any(x.findall('.//{*}sub/{*}a[@href="nav.xhtml#toc"]') for x in after
 assert sum(len(x.findall('.//{*}a[@href]')) for x in after) == int(sys.argv[3])
 original, result = examples(before), examples(after)
 assert [s for s, _ in original] == [s for s, _ in result]
+styles = [re.fullmatch('width:(.+)em;height:(.+)em', i.get('style', '')) for x in after for i in x.findall('.//{*}img')]
+assert [[float(n) for n in style.groups()] for style in styles if style] == json.loads(sys.argv[5])
 def tables(chapters):
     return [table for x in chapters for table in x.findall('.//{*}table')]
 reader = tables(after)
@@ -86,7 +90,7 @@ else:
     assert ' '.join(ids) == '۱ ۲ ۳ ۴ ۵ ۶ ۷ ۸ ۹ ۱۰'
     assert ' '.join(delays) == '۰٫۳ ۰٫۴ ۰٫۶ ۰٫۹ ۱٫۴ ۲٫۲ ۰٫۵ ۰٫۷ ۳٫۱ ۰٫۸'
     assert ' '.join(gaps) == '۲۸ ۳۵ ۳۱ ۳۸ ۳۰ ۲۹ ۴۴ ۳۹ ۳۳ ۵۲'
-`, input, output, String(final.links), book]);
+`, input, output, String(final.links), book, JSON.stringify(marks)]);
   }
 });
 
