@@ -2,17 +2,19 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { runEpub } from 'readme-press';
 import { volumeFiles } from '../content.mjs';
-import { ltrOutputs } from '../epub.mjs';
+import { epubCover, ltrOutputs } from '../epub.mjs';
 import { finishEpub } from '../locations.mjs';
 import { books } from '../parts.mjs';
 import { epubVariants, volumes } from '../volumes.mjs';
 
 const here = resolve(import.meta.dirname, '..');
+const sharp = createRequire(import.meta.resolve('readme-press'))('sharp');
 
 test('both EPUBs use every original chapter and appendix, without print inputs', async (t) => {
   const folder = mkdtempSync(join(tmpdir(), 'epub-'));
@@ -22,7 +24,7 @@ test('both EPUBs use every original chapter and appendix, without print inputs',
     const raw = files.map((file) => readFileSync(resolve(here, '..', file), 'utf8')).join('\n\n');
     const input = join(folder, book + '.epub'), output = join(folder, book + '-reader.epub');
     const receipt = await runEpub({
-      configFile: join(here, book + '.epub.mjs'), out: input, sourceCommit: '1'.repeat(40),
+      configFile: join(here, book + '.epub.mjs'), cover: epubCover(book), out: input, sourceCommit: '1'.repeat(40),
     });
     assert.equal(receipt.sourceSha256, createHash('sha256').update(raw).digest('hex'));
     assert.equal(receipt.chapters, chapters + appendices + 1); // Include the introduction.
@@ -33,6 +35,20 @@ test('both EPUBs use every original chapter and appendix, without print inputs',
     const final = finishEpub(null, receipt, input, output, hints);
     assert.equal(final.pages, 0);
     assert.equal(final.sha256, createHash('sha256').update(readFileSync(output)).digest('hex'));
+    // A library shows only this picture. It must be the finished cover, not the picture without words.
+    const embedded = execFileSync('python3', ['-I', '-c', `
+import sys, zipfile
+from xml.etree.ElementTree import fromstring
+with zipfile.ZipFile(sys.argv[1]) as z:
+    cover, = fromstring(z.read('EPUB/book.opf')).findall('.//{*}item[@properties="cover-image"]')
+    sys.stdout.buffer.write(z.read('EPUB/' + cover.get('href')))
+`, output], { maxBuffer: 10_000_000 });
+    const { width, height } = await sharp(embedded).metadata();
+    assert.deepEqual([width, height], [1912, 2700]);
+    const finished = resolve(here, `../images/art/epub-cover-${volumes[book].number}.webp`);
+    const difference = await sharp(embedded).composite([{ input: finished, blend: 'difference' }]).removeAlpha().png().toBuffer();
+    const { channels } = await sharp(difference).stats();
+    assert.ok(channels.every(({ max }) => max < 50), 'The EPUB has another cover.'); // JPEG changes a colour by about 15 of 255.
     // Check the actual XHTML in each chapter, including the examples with Persian text.
     execFileSync('python3', ['-I', '-c', `
 import sys, zipfile, re

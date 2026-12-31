@@ -1,4 +1,4 @@
-// PDF and EPUB use the same titles, editions and part boundaries.
+// PDF and EPUB use the same titles, covers, editions and part boundaries.
 export const volumes = {
   basics: {
     book: 'basics', number: 1, stem: 'llm-for-humans-book',
@@ -7,6 +7,7 @@ export const volumes = {
     subtitle: 'راهنمای فارسیِ مدل‌های زبانی بزرگ',
     edition: 'ویرایش دوم', // the releases v1 had the first edition of this volume
     subject: 'راهنمای فارسی مدل‌های زبانی بزرگ',
+    cover: { first: 'LLM', rest: 'به زبان آدمیزاد', deck: 'هر چیزی که برای فهم مدل‌های زبانی لازمه، ساده و روشن' },
     starts: [
       { title: 'مبانی', startHeading: 'مدل‌های زبانی بزرگ (LLM) چی هستن اصلاً؟' },
       { title: 'پرامپت‌نویسی', startHeading: 'پرامپت‌نویسی: یعنی چی؟' },
@@ -26,6 +27,7 @@ export const volumes = {
     subtitle: 'از معماری و آموزش تا اجرای سریع مدل‌های زبانی',
     edition: 'ویرایش اول',
     subject: 'مهندسی مدل‌های زبانی بزرگ',
+    cover: { first: 'مهندسی LLM', rest: 'به زبان آدمیزاد', deck: 'از معماری و آموزش تا اجرای سریع مدل‌های زبانی' },
     starts: [
       { title: 'زبان مشترک', startHeading: 'فصل ۱:' },
       { title: 'اقتصاد توکن', startHeading: 'فصل ۴:' },

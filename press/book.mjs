@@ -10,7 +10,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 export const repository = 'https://github.com/3lf/llm-for-humans';
 export const AUTHOR = 'علی نجفی';
 export const LICENSE = 'متن و شکل‌ها با مجوز CC BY-SA 4.0 و همه کدها با مجوز MIT';
-const DATE = 'دی ۱۴۰۵';
+export const DATE = 'دی ۱۴۰۵';
 
 /** A release uses its tag. A preview uses the source commit of the build. */
 export function sourceRoot({ RELEASE_VERSION: tag, GITHUB_REPOSITORY: repo, GITHUB_SHA: sha }) {

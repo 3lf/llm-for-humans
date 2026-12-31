@@ -1,10 +1,12 @@
 // Puts the theme together: the fonts of README Press and KaTeX, theme.css, the colours of one volume, and the pictures.
 // It also writes dress.json, the facts that dress.mjs needs when the HTML is ready.
+import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { books as counts } from './parts.mjs';
+import { volumes } from './volumes.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pressFile = realpathSync(fileURLToPath(import.meta.resolve('readme-press')));
@@ -84,6 +86,16 @@ const FACE = { left: 180, top: 180, width: 372, height: 300, inRow: 6, edge: 10 
 /** 1u in the style sheets is a third of a millimetre, one pixel of the design. */
 const inMillimetres = (css) => css.replace(/(?<![\w#-])(-?(?:\d+\.?\d*|\.\d+))u\b/gu, (_all, n) => `${Number((n / 3).toFixed(4))}mm`);
 
+/** One hash for the words, the style and the picture of a cover. With it, numbers.mjs finds an old cover of an EPUB. */
+export function coverStamp(book, words) {
+  const { volume, colours, layers } = BOOKS[book], read = (file) => readFileSync(join(here, file), 'utf8');
+  const css = (read('theme.css') + colours).replace(/\/\*.*?\*\//gsu, '');
+  const rules = css.match(/[^{}]+\{[^{}]*\}/gu).filter((rule) => /:root|\.cover\b/u.test(rule));
+  const html = read('dress.mjs').split('/* ---- the cover ---- */')[1].split('\n\n')[0];
+  return createHash('sha256').update(readFileSync(join(ART, `cover-${volumes[book].number}.webp`)))
+    .update(JSON.stringify([words, volume, layers, rules, html])).digest('hex');
+}
+
 /** A PDF keeps a JPEG as it is, and it stores every other picture without loss. */
 async function drawArt(folder, book, parts) {
   const n = book === 'basics' ? 1 : 2, { chapters, appendices } = counts.get(book);
@@ -118,6 +130,7 @@ export async function buildLook({ outDir, book, parts, print, cover, repositoryB
     .replace(/,\s*url\([^)]*\.(?:woff|ttf)\)\s*format\(["'](?:woff|truetype)["']\)/gu, '')
     .replace(/url\((["']?)fonts\//gu, 'url($1fonts/katex/');
   writeFileSync(join(theme, 'book.css'), [fonts, katex, inMillimetres([read('theme.css'), look.colours, print ? read('print.css') : ''].join('\n'))].join('\n'));
+  writeFileSync(join(outDir, 'cover.sha256'), coverStamp(book, cover) + '\n'); // for the cover of the EPUB, see images/scenes/build.py
   writeFileSync(join(outDir, 'dress.json'), JSON.stringify({
     book, print, sample, first, notes, questions, repositoryBlob, tight, icons, cover, chapters: counts.get(book).chapters, volume: look.volume, layers: look.layers ?? [], parts: parts.map(({ title }) => ({ title })),
     legend: look.legend.map(([title, keys]) => [title, Object.entries(keys)]), css: `${look.marks}\n${read('pages.css')}\n${print ? PAPER_MARKS : ''}`,
