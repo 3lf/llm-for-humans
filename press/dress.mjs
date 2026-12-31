@@ -291,6 +291,12 @@ export function dress(o) {
     if (close) { after.data = after.data.slice(close.length); row.append(close); }
   }
 
+  // « پر» shows a token that starts with a space. The line does not break at that space.
+  for (const box of all('.chapter-body')) {
+    const walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) if (/« | »/u.test(walk.currentNode.data) && !walk.currentNode.parentElement.closest('pre')) walk.currentNode.data = walk.currentNode.data.replace(/(?<=«) | (?=»)/gu, '\u00a0');
+  }
+
   /* ---- the ends of paragraphs and pages ---- */
   // A short last word does not stand alone on its line: the space before it does not break.
   for (const p of all('.chapter-body :is(p, li, figcaption)')) {

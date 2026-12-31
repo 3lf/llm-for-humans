@@ -150,7 +150,8 @@ h1, h2, h3, h4, .part-transition strong, .colophon-kicker { --display: var(--tex
 .label { break-after: avoid; margin-block-start: 15u; }
 .label + * { margin-block-start: 6u; }
 .chapter-body strong { font-weight: 700; color: var(--strong); }
-.chapter-body > p strong > .latin-isolate:only-child { display: inline-block; max-width: 100%; }
+/* A Latin name stays whole. A box of its own (inline-block) would let the line break between the name and its brackets. */
+.chapter-body > p strong > .latin-isolate:only-child { white-space: nowrap; }
 .chapter-body .label strong { font: 800 12.2u/1.75 var(--display); color: var(--accent); }
 .chapter-body em { color: var(--soft); font-style: normal; }
 .chapter-body a:not(.plain) { color: var(--link); border-bottom: 1u solid rgba(255, 100, 38, 0.6); }

@@ -1,13 +1,14 @@
 // What dress.mjs makes from the HTML of README Press. Each test is one thing that a reader of the PDF saw wrong.
 // It needs the browser of the PDF build, because only a browser knows on which side a letter stands.
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { after, before, test } from 'node:test';
 import puppeteer from 'puppeteer';
-import { layoutHooks, layoutAdvice, printedBoxes } from '../layout.mjs';
+import { layoutHooks, layoutAdvice, loneBrackets, printedBoxes } from '../layout.mjs';
 import { dress, furnish } from '../dress.mjs';
+import { inMillimetres } from '../look.mjs';
 
 let browser;
 before(async () => { browser = await puppeteer.launch({ args: process.env.CI ? ['--no-sandbox'] : [] }); });
@@ -36,6 +37,7 @@ async function dressed(body, read) {
     return await tab.evaluate(read);
   } finally { await tab.close(); }
 }
+const styles = (...files) => `<style>${inMillimetres(files.map((file) => readFileSync(join(import.meta.dirname, '..', file), 'utf8')).join('\n'))}</style>`;
 const code = (line) => dressed(`<div class="codeblock" dir="ltr" data-lang="python"><pre><code dir="ltr"><span class="line"><span>${line}</span></span></code></pre></div>`, () => globalThis.see('.codeblock .line'));
 
 test('the map covers the full viewport and fingerprints the original chapter files', async (t) => {
@@ -109,6 +111,23 @@ test('a code box does not start or end with an empty line after a page break', a
   await tab.evaluate(furnish, { css: '' });
   assert.equal(await tab.evaluate(() => document.querySelectorAll('.line').length), 1);
   await tab.close();
+});
+test('no width of the page cuts a bracket or a quote mark from its word', async (t) => {
+  const tab = await browser.newPage();
+  t.after(() => tab.close());
+  await tab.setContent(page('<p>به این کار می‌گن <strong>پیش‌بینی توکن بعدی (<bdi dir="ltr" class="latin-isolate">Next Token Prediction</bdi>)</strong>. بعدش « پر» و «لام » میاد.</p>') + styles('theme.css'));
+  await tab.evaluate(dress, facts);
+  const lone = async () => {
+    const found = [];
+    for (let width = 200; width < 500; width += 5) {
+      await tab.evaluate((w) => { document.body.style.width = `${w}px`; document.body.dataset.vivliostylePageContainer = ''; }, width);
+      found.push(...await tab.evaluate(loneBrackets));
+    }
+    return found;
+  };
+  assert.deepEqual(await lone(), []);
+  await tab.addStyleTag({ content: '.chapter-body p strong bdi { display: inline-block !important; }' }); // the build must see this fault
+  assert.match((await lone())[0], /^page 1: \[LONE_BRACKET\]/u);
 });
 test('8B stays 8B in a heading', async () => {
   assert.match(await dressed('<h2 id="a">نقشه حافظه مدل 8B</h2>', () => globalThis.see('.chapter-body h2 .name')), /^8B /u);

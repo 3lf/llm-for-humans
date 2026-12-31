@@ -82,7 +82,7 @@ const PAPER_MARKS = ':root { --mark-accent: #000000; --mark-soft: #55585f; }';
 const FACE = { left: 180, top: 180, width: 372, height: 300, inRow: 6, edge: 10 };
 
 /** 1u in the style sheets is a third of a millimetre, one pixel of the design. */
-const inMillimetres = (css) => css.replace(/(?<![\w#-])(-?(?:\d+\.?\d*|\.\d+))u\b/gu, (_all, n) => `${Number((n / 3).toFixed(4))}mm`);
+export const inMillimetres = (css) => css.replace(/(?<![\w#-])(-?(?:\d+\.?\d*|\.\d+))u\b/gu, (_all, n) => `${Number((n / 3).toFixed(4))}mm`);
 
 /** A PDF keeps a JPEG as it is, and it stores every other picture without loss. */
 async function drawArt(folder, book, parts) {

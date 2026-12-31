@@ -92,8 +92,8 @@ jobs:
             npm run "$book" | tee -a build.log
             npm run "$book" print | tee -a build.log
           done
-          if grep -E '^page [0-9]+: \[(TITLE_SPLIT|PAGE_OVERFLOW)\]' build.log; then
-            echo '::error::Something does not fit on its page. The lines above say where.'
+          if grep -E '^page [0-9]+: \[(TITLE_SPLIT|PAGE_OVERFLOW|LONE_BRACKET)\]' build.log; then
+            echo '::error::Something does not fit on its page or its line. The lines above say where.'
             exit 1
           fi
 
