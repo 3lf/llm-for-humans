@@ -1,40 +1,54 @@
-// A release keeps these pages at its tag. The menus always offer the latest public books.
+// Keep this check usable before the release job installs any packages.
 import { WEB_ONLY } from './github-page.mjs';
-import { epubVariants, volumes } from './volumes.mjs';
+import { epubVariants } from './volumes.mjs';
 
 const releases = 'https://github.com/3lf/llm-for-humans/releases/latest';
 export const latest = releases + '/download/';
 
-export function checkMenu(front, page, number) {
-  const spec = Object.values(volumes).find(volume => volume.number === number);
-  const { stem } = spec;
-  const id = 'pdf-' + number;
+// Each BOOKS entry keeps the facts for the cover and the download buttons on one line.
+export function designBooks(design) {
+  return design.split('\n').filter(line => line.includes("chapters: '")).map(line =>
+    Object.fromEntries([...line.matchAll(/(\w+): '([^']+)'/gu)].map(([, key, value]) => [key, value])));
+}
+
+export function checkDownloads(front, page, downloads, spec, sizes) {
+  const { book, number, stem } = spec;
+  const id = 'pdf-' + number, path = book + '/download.md';
   const volume = number === 1 ? 'جلد اول' : 'جلد دوم';
   const comments = /<!--.*?-->/gsu;
-  const menus = [...front.replace(comments, '').matchAll(/<details\b[^>]*>\s*<summary>(.*?)<\/summary>(.*?)<\/details>/gsu)];
-  const menu = menus.find(([, title]) => title.includes(`<a id="${id}"></a>`) && title.includes(volume));
-  if (!menu || front.split(`id="${id}"`).length !== 2 || front.includes(`id="user-content-${id}"`)) {
-    throw new Error(`Use #${id} once in the summary for ${volume}. GitHub adds its own prefix.`);
+  const home = front.replace(comments, ''), body = downloads.replace(comments, '');
+  const header = page.match(WEB_ONLY)?.[0].replace(comments, '') ?? '';
+  if (home.split(`id="${id}"`).length !== 2 || home.includes(`id="user-content-${id}"`)) {
+    throw new Error(`Keep the old bookmark #${id} once in README.md.`);
   }
-  if (front.includes('هنوز منتشر نشدن') || page.includes('هنوز منتشر نشدن')) {
+  if (!home.includes(`<a href="${path}" title="دانلود ${volume}"><img src="images/front/book-${number}-download.webp"`) ||
+      !home.includes(`<a href="${path}">دانلود ${volume}</a>`) || home.includes(`href="#${id}"`)) {
+    throw new Error(`Link the button and the text in README.md to ${path}.`);
+  }
+  if ([front, page, downloads].some(text => text.includes('هنوز منتشر نشدن'))) {
     throw new Error('Remove the preview notice before the build.');
   }
-  const body = menu[2];
-  const header = page.match(WEB_ONLY)?.[0].replace(comments, '') ?? '';
-  if (!body.includes(`href="${releases}"`)) throw new Error(`Link to the source archive in #${id}.`);
+  if (!body.includes(`href="${releases}"`) || !body.includes('Source&nbsp;code&nbsp;(zip)')) {
+    throw new Error(`Link to the source archive in ${path}.`);
+  }
   const files = new Map([
-    [stem + '.pdf', ['PDF برای مطالعه', 'دانلود&nbsp;PDF']],
-    [stem + '-print.pdf', ['PDF برای چاپ', 'PDF چاپی']],
+    [stem + '.pdf', ['pdf', sizes.size, 'PDF برای مطالعه', 'دانلود&nbsp;PDF']],
+    [stem + '-print.pdf', ['print', sizes.printSize, 'PDF برای چاپ', 'PDF چاپی']],
   ]);
   for (const { name, math } of epubVariants(spec)) {
     files.set(name + '.epub', math === 'image'
-      ? ['EPUB با عکس فرمول‌ها', 'EPUB با عکس فرمول‌ها']
-      : ['EPUB برای گوشی و کتاب‌خوان', 'EPUB']);
+      ? ['images', sizes.imageSize, 'EPUB با عکس فرمول‌ها', 'EPUB با عکس فرمول‌ها']
+      : ['epub', sizes.epubSize, 'EPUB برای گوشی و کتاب‌خوان', 'EPUB']);
   }
-  for (const [name, [menuLabel, pageLabel]] of files) {
+  for (const [name, [key, size, label, pageLabel]] of files) {
     const link = `<a href="${latest}${name}">`;
-    if (!body.includes(link + menuLabel + '</a>')) throw new Error(`Check ${name} in #${id}.`);
-    if (!header.includes(link + pageLabel + '</a>')) throw new Error(`Check ${name} in ${spec.book}/README.md.`);
+    const button = link + `<img src="../images/front/download-${number}-${key}.webp"`;
+    const image = body.split(button)[1]?.split('>')[0];
+    const text = link + `${label}</a> (${size.replace(' ', '&nbsp;')})`;
+    if (!image?.includes(`alt="دانلود ${label}، ${size}"`) || !body.includes(text)) {
+      throw new Error(`Check the button, text link and size for ${name} in ${path}.`);
+    }
+    if (!header.includes(link + pageLabel + '</a>')) throw new Error(`Check ${name} in ${book}/README.md.`);
   }
   for (const [, url] of (body + page).matchAll(/href="([^"]+)"/gu)) {
     if (url.startsWith(latest) && !files.has(url.slice(latest.length))) {

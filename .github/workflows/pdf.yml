@@ -8,9 +8,11 @@ on:
       - README.md
       - basics/examples/**
       - basics/README.md
+      - basics/download.md
       - basics/part-*.md
       - basics/figures/**
       - engineering/README.md
+      - engineering/download.md
       - engineering/part-*.md
       - engineering/figures/**
       - engineering/code/**
@@ -95,7 +97,7 @@ jobs:
             exit 1
           fi
 
-      - name: Check the menus against the four PDFs
+      - name: Check the download pages against the four PDFs
         run: npm run numbers --prefix press
 
       - name: Check the PDFs

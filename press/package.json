@@ -8,7 +8,7 @@
   },
   "scripts": {
     "test": "node --test",
-    "lint": "node lint.mjs ../README.md ../basics/README.md ../engineering/README.md ../engineering/CONTRIBUTING.md ../engineering/code/README.md ../engineering/code/data/README.md ../CONTRIBUTING.md README.md",
+    "lint": "node lint.mjs ../README.md ../basics/README.md ../basics/download.md ../engineering/README.md ../engineering/download.md ../engineering/CONTRIBUTING.md ../engineering/code/README.md ../engineering/code/data/README.md ../CONTRIBUTING.md README.md",
     "numbers": "node numbers.mjs",
     "prebasics": "node lint.mjs ../basics/README.md",
     "basics": "node build.mjs basics",

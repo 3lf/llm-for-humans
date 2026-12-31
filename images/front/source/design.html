@@ -118,15 +118,30 @@
   .other img { width: 156px; height: 128px; object-fit: cover; -webkit-mask: none !important; mask: none !important } .other > div { flex: 1; display: grid; gap: 1px } .other small { font: 600 14.5px/1.6 Estedad; opacity: .85 }
   .other .volume { display: flex; font-size: 17.5px } .other .volume .key { width: 27px; height: 28px; padding-bottom: 3px; border-radius: 7px; font-size: 15px } .other b.name { font-size: 22px; font-weight: 850; line-height: 1.6 } .other .button.go { flex: none; height: 54px; padding: 0 26px 5px; font-size: 18px }
   .phone .other { flex-wrap: wrap; gap: 0; height: auto; padding: 0 0 18px } .phone .other img { width: 124px; height: 146px } .phone .other > div { padding: 0 16px; gap: 3px } .phone .other b.name { font-size: 18.5px } .phone .other .button.go { flex: 1 0 calc(100% - 36px); margin: 16px 18px 0 }
+
+  /* Each download key has one link. Two keys fit across the desktop page. */
+  .shelf { position: relative; width: 816px; height: 216px; background: #fae7db; border-radius: 18px; overflow: hidden }
+  .shelf.two { background: #2a2c32; color: white }
+  .shelf img { position: absolute; width: 535px; top: -9px; left: 0; mask: linear-gradient(90deg, #000 51%, transparent 88%) }
+  .shelf h2 { position: absolute; right: 42px; top: 50%; transform: translateY(-50%); font: 900 62px/1.3 Estedad }
+  .shelf small { display: block; font: 720 32px/1.7 Estedad }
+  .file { width: 408px; height: 110px; padding: 6px }
+  .file .button { width: 100%; height: 100%; justify-content: space-between; padding: 0 22px 5px; text-align: right; font: 780 22px/1.7 Estedad }
+  .file .button small { display: block; font: 520 17.5px/1.7 Vazirmatn }
+  .file .key { width: 52px; height: 54px; border-radius: 12px }
+  .file .icon { width: 28px; height: 28px; stroke-width: 2.2 }
+  .file .extra { color: #1b1c20; background: #fae7db; box-shadow: inset 0 -5px 0 #ddc7bb }
+  .two.file .extra { background: #43464f; color: white; box-shadow: inset 0 -5px 0 #191a1f }
+  .two.file .go { background: #2a2c32; color: white; box-shadow: inset 0 -5px 0 #121316 }
 </style>
 <div id="stage"></div>
 <script>
 const BOOKS = [
-  { tone: 'one', n: '۱', volume: 'جلد اول', kind: 'کاربردی', chapters: '۳۰', pages: '۳۲۸', size: '۱۱٫۵ مگابایت', needs: 'برنامه‌نویسی لازم نیست',
+  { tone: 'one', n: '۱', volume: 'جلد اول', kind: 'کاربردی', chapters: '۳۰', pages: '۳۲۸', size: '۱۱٫۵ مگابایت', printSize: '۹ مگابایت', epubSize: '۹ مگابایت', needs: 'برنامه‌نویسی لازم نیست',
     title: 'LLM به زبان آدمیزاد', big: 'LLM', sub: 'هر چیزی که برای فهم مدل‌های زبانی لازمه، ساده و روشن',
     pick: 'کار با مدل‌ها', requirement: 'شروع بدون کد', topics: ['پرامپت‌نویسی', 'ایجنت‌ها', 'کار با سند'],
     go: 'برو به جلد اول', near: 'جلد قبلی' },
-  { tone: 'two', n: '۲', volume: 'جلد دوم', kind: 'تخصصی', chapters: '۲۴', pages: '۷۸۸', size: '۲۳ مگابایت', needs: 'پایتون لازمه',
+  { tone: 'two', n: '۲', volume: 'جلد دوم', kind: 'تخصصی', chapters: '۲۴', pages: '۷۸۸', size: '۲۳ مگابایت', printSize: '۱۷ مگابایت', epubSize: '۱۳٫۵ مگابایت', imageSize: '۱۹٫۵ مگابایت', needs: 'پایتون لازمه',
     title: 'مهندسی LLM به زبان آدمیزاد', big: 'مهندسی LLM', sub: 'از معماری و آموزش تا اجرای سریع مدل‌های زبانی',
     pick: 'ساخت مدل', requirement: 'پایتون پایه', topics: ['ترنسفورمر', 'آموزش مدل', 'فاین‌تیون'],
     go: 'برو به جلد دوم', near: 'جلد بعدی' },
@@ -149,6 +164,17 @@ const overview = (b) => `<div class="tile overview ${b.tone}">${volume(b)}<h2>${
 const read = (b) => `<div class="tile action ${b.tone}"><div class="button go">${icon('book')}مطالعهٔ آنلاین</div></div>`;
 const download = (b) => `<div class="tile action download ${b.tone}"><div class="button pdf"><span>${icon('down')}دانلود کتاب</span><small dir="ltr">PDF · EPUB</small></div></div>`;
 const pick = (b, n) => `<div class="pick ${b.tone}"><img src="../../art/cover-${n}.webp"><span><small>${b.volume}${icon('next')}</small>${b.pick}</span></div>`;
+
+
+const shelf = (b, n) => `<div class="shelf ${b.tone}"><img src="panel-${n}.webp"><h2>دانلود ${b.volume}<small>${b.title}</small></h2></div>`;
+const files = (b) => [
+  ['pdf', 'PDF برای مطالعه', 'لپ‌تاپ و تبلت', b.size],
+  ['epub', 'EPUB برای گوشی و کتاب‌خوان', 'اندازهٔ متن دست خودته', b.epubSize],
+  ['print', 'PDF برای چاپ', 'زمینه سفید، جوهر کمتر', b.printSize],
+  ...(b.imageSize ? [['images', 'EPUB با عکس فرمول‌ها', 'اگه فرمول‌ها به‌هم ریختن', b.imageSize]] : []),
+];
+const file = (b, kind, title, hint, size) => `<div class="file ${b.tone}"><div class="button ${kind === 'pdf' || kind === 'epub' ? 'go' : 'extra'}">
+  <div>${title}<small>${hint} · ${size}</small></div><span class="key ${b.tone === 'one' ? 'black' : 'orange'}">${icon('down')}</span></div></div>`;
 
 /** The key for the current volume has no arrow. */
 const change = (here, phone) => `<div class="switch"><a class="all">${icon('book')}${ALL}</a>${BOOKS.map((b, i) => {
@@ -180,6 +206,8 @@ const slots = (here, phone) => () => [...stage.querySelectorAll('.all, .slot')].
 const pictures = [];
 BOOKS.forEach((b, i) => {
   const n = i + 1;
+  pictures.push([shelf(b, n), whole(`download-${n}-title`)]);
+  for (const row of files(b)) pictures.push([file(b, ...row), whole(`download-${n}-${row[0]}`)]);
   pictures.push([cover(b, n), whole(`book-${n}-cover`)], [overview(b), whole(`book-${n}-overview`)],
     [read(b), whole(`book-${n}-read`)], [download(b), whole(`book-${n}-download`)], [pick(b, n), whole(`pick-${n}`)]);
 });

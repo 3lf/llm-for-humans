@@ -8,7 +8,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { volumeFiles } from './content.mjs';
 import { volumes } from './volumes.mjs';
-import { checkMenu, latest } from './downloads.mjs';
+import { checkDownloads, designBooks, latest } from './downloads.mjs';
 
 const root = resolve(fileURLToPath(import.meta.url), '../..'), read = (file) => readFileSync(join(root, file), 'utf8');
 const persian = (n) => String(n).replace(/\d/gu, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -23,10 +23,10 @@ function checkDownload(file, text) {
   }
 }
 checkDownload('README.md', front);
-const books = [...design.matchAll(/chapters: '([^']*)', pages: '([^']*)', size: '([^']*)'/gu)];
+const books = designBooks(design);
 for (const { book, number, stem: pdf } of Object.values(volumes)) {
   const i = number - 1;
-  const [, chapters, pages, size] = books[i];
+  const { chapters, pages, size } = books[i];
   const facts = `${chapters} فصل، ${pages} صفحه`;
   const files = volumeFiles(book);
   const texts = files.map(read), page = texts[0];
@@ -45,11 +45,12 @@ for (const { book, number, stem: pdf } of Object.values(volumes)) {
   for (const [file, text, mark] of [['README.md', front, `${card}-overview.webp`], [index, page, `home-${i + 1}.webp`]]) {
     for (const line of lines(text, mark)) need(line.includes(facts), `${file}: the alt text of ${mark} must have «${facts}»`);
   }
-  const target = checkMenu(front, page, number);
+  const downloads = read(`${book}/download.md`);
+  checkDownload(`${book}/download.md`, downloads);
+  const target = checkDownloads(front, page, downloads, volumes[book], books[i]);
   need(design.includes("PDF = 'دانلود PDF'") && design.includes('دانلود کتاب</span>'), 'Check both button labels in design.html.');
   const volume = `جلد ${i === 0 ? 'اول' : 'دوم'}`;
   for (const line of lines(front, `${card}-download.webp`)) {
-    need(line.includes(`href="#pdf-${i + 1}"`), `${card}-download.webp must open the download menu for ${volume}.`);
     need(line.includes(`alt="دانلود کتاب، ${volume}، PDF و EPUB"`), `${card}-download.webp needs an alternative for ${volume}.`);
   }
   for (const line of lines(page, `home-${i + 1}-pdf.webp`)) {

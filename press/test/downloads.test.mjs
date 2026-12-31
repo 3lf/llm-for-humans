@@ -1,41 +1,55 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { checkMenu, latest } from '../downloads.mjs';
+import { checkDownloads, designBooks, latest } from '../downloads.mjs';
 import { volumes } from '../volumes.mjs';
 
 const read = file => readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
-const front = read('README.md');
+const front = read('README.md'), designs = designBooks(read('images/front/source/design.html'));
 const pending = 'فایل‌های این ویرایش هنوز منتشر نشدن';
 
-for (const { book, number, stem } of Object.values(volumes)) {
-  const page = read(book + '/README.md');
+for (const spec of Object.values(volumes)) {
+  const { book, number, stem } = spec;
+  const page = read(book + '/README.md'), path = book + '/download.md', downloads = read(path);
   const pdf = latest + stem + '.pdf', print = latest + stem + '-print.pdf';
   const epub = latest + stem + '.epub', images = latest + stem + '-images.epub';
+  const check = (home = front, index = page, files = downloads) =>
+    checkDownloads(home, index, files, spec, designs[number - 1]);
 
-  test(`Both menus for ${book} link to each public file.`, () => {
-    assert.equal(checkMenu(front, page, number), pdf);
+  test(`The cover and text open ${path} without a jump.`, () => {
+    assert.equal(check(), pdf);
+    assert.throws(() => check(front.replace(path, `#pdf-${number}`)), /button/u);
+    assert.throws(() => check(front.replace(path, number === 1 ? 'engineering/download.md' : 'basics/download.md')), /button/u);
+    assert.throws(() => check(front.replace(`href="${path}">دانلود`, 'href="README.md">دانلود')), /button/u);
+    assert.throws(() => check(front + `<a id="pdf-${number}"></a>`), /once/u);
+  });
+
+  test(`Every button and text link in ${path} downloads the correct edition.`, () => {
     for (const url of [pdf, print, epub, ...(number === 2 ? [images] : [])]) {
-      assert.throws(() => checkMenu(front.replaceAll(url, ''), page, number), /Check/u);
-      assert.throws(() => checkMenu(front, page.replaceAll(url, ''), number), /Check/u);
+      assert.throws(() => check(front, page.replaceAll(url, '')), /Check/u);
+      assert.throws(() => check(front, page, downloads.replace(url, '')), /Check/u);
+      const last = downloads.lastIndexOf(url);
+      assert.throws(() => check(front, page, downloads.slice(0, last) + downloads.slice(last + url.length)), /Check/u);
     }
     function checkSwap(a, b) {
       const swap = text => text.replaceAll(a, 'SWAP').replaceAll(b, a).replaceAll('SWAP', b);
-      assert.throws(() => checkMenu(swap(front), page, number), /Check/u);
-      assert.throws(() => checkMenu(front, swap(page), number), /Check/u);
+      assert.throws(() => check(front, page, swap(downloads)), /Check/u);
+      assert.throws(() => check(front, swap(page)), /Check/u);
     }
     checkSwap(pdf, print);
     if (number === 2) checkSwap(epub, images);
-    assert.throws(() => checkMenu(front, page + `<a href="${latest}other.epub">EPUB</a>`, number), /Unexpected/u);
+    const card = `download-${number}-pdf.webp`;
+    assert.throws(() => check(front, page, downloads.replace(card, 'wrong.webp')), /Check/u);
+    assert.throws(() => check(front, page, downloads.replaceAll(designs[number - 1].size, '۰ مگابایت')), /Check/u);
+    assert.throws(() => check(front, page, downloads + `<a href="${latest}other.epub">EPUB</a>`), /Unexpected/u);
   });
 
-  test(`The tag must not show a pending notice for ${book}.`, () => {
-    assert.throws(() => checkMenu(front.replaceAll('<details', '<!-- <details').replaceAll('</details>', '</details> -->'), page, number), /once/u);
-    assert.throws(() => checkMenu(front + pending, page, number), /preview/u);
-    assert.throws(() => checkMenu(front, page + pending, number), /preview/u);
-    assert.throws(() => checkMenu(front.replaceAll(latest, ''), page.replaceAll(latest, ''), number), /Check/u);
-    assert.throws(() => checkMenu(front, page.replace('web-only:start', ''), number), /Check/u);
-    assert.throws(() => checkMenu(front.replaceAll('/releases/latest"', '"'), page, number), /archive/u);
-    assert.throws(() => checkMenu(front + `<a id="pdf-${number}"></a>`, page, number), /once/u);
+  test(`Keep the release links for ${book} visible at the tag.`, () => {
+    assert.throws(() => check(front + pending), /preview/u);
+    assert.throws(() => check(front, page + pending), /preview/u);
+    assert.throws(() => check(front, page, downloads + pending), /preview/u);
+    assert.throws(() => check(front, page.replace('web-only:start', '')), /Check/u);
+    assert.throws(() => check(front, page, downloads.replaceAll('/releases/latest"', '"')), /archive/u);
+    assert.throws(() => check(front, page, downloads.replace('<details', '<!-- <details').replace('</details>', '</details> -->')), /Check/u);
   });
 }
