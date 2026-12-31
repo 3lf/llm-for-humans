@@ -10,6 +10,9 @@ import { bookLocations, finishEpub } from './locations.mjs';
 import { books, readBook } from './parts.mjs';
 import { epubVariants, volumes } from './volumes.mjs';
 
+/** The finished cover has the title and the author. The exporter embeds only this picture. */
+export const epubCover = (book) => `../images/art/epub-cover-${volumes[book].number}.webp`;
+
 export function epubConfig(book) {
   const { page, starts, title, subtitle, edition, subject } = volumes[book];
   return {
@@ -55,14 +58,14 @@ async function build() {
   const staging = mkdtempSync(join(dirname(target), '.epub-'));
   try {
     for (const volume of Object.values(volumes)) {
-      const { book, number } = volume;
+      const { book } = volume;
       const index = pages ? await bookLocations(book) : null;
       const outputs = ltrOutputs(book);
       for (const { math, name, displayTitle } of epubVariants(volume)) {
         const file = join(staging, name + '.epub');
         const raw = join(staging, name + '-raw.epub');
         const receipt = await runEpub({
-          configFile: join(import.meta.dirname, book + '.epub.mjs'), cover: `../images/art/cover-${number}.webp`,
+          configFile: join(import.meta.dirname, book + '.epub.mjs'), cover: epubCover(book),
           out: raw, math, fonts: true, releaseVersion,
         });
         const final = finishEpub(index, receipt, raw, file, outputs, displayTitle);

@@ -15,7 +15,6 @@ export default await defineBook({
   floats, tight,
   screenPictures: 'press/.build/figures-screen', // see "figures" in package.json
   figureCode: ['basics/figures', 'engineering/figures'],
-  cover: { first: 'LLM', rest: 'به زبان آدمیزاد', deck: 'هر چیزی که برای فهم مدل‌های زبانی لازمه، ساده و روشن' },
   chapterOnly: [
     'چطور پرامپت‌های بهتری بنویسیم؟', 'پارامترهای مهم در کار با LLMها', 'تکنیک‌های پرامپت‌نویسی',
     'مشکلات معروف LLMها', 'چطور دقت و امنیت LLM رو بالاتر ببریم؟',
