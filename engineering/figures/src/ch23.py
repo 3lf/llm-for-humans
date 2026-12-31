@@ -87,15 +87,13 @@ def p99_error() -> Fig:
         "amber",
         700,
         "left",
-        halo=True,
     )
     fig.text(
-        ax.px(460),
+        ax.px(730),
         ax.py(72),
         "۹۰ درصد آزمایش‌ها\nتوی این نوار می‌افتن",
         22,
         "main",
         600,
-        "left",
     )
     return fig

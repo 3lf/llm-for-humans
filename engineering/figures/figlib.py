@@ -40,6 +40,8 @@ from theme import (  # noqa: F401  (the figure files import these names from her
 PERSIAN = re.compile(r"[\u0600-\u06ff]")
 NUMBER = re.compile(r"[\u2066\u2069\u2212\u066b\u066c۰-۹\d.,+×-]+")
 FA_DIGITS = str.maketrans("0123456789.,", "۰۱۲۳۴۵۶۷۸۹٫٬")
+EXPONENT = re.compile("[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+$")
+PLAIN_DIGITS = str.maketrans("⁻⁰¹²³⁴⁵⁶⁷⁸⁹", "−0123456789")
 
 
 def fa(value: float | int | str, digits: int | None = None) -> str:
@@ -50,6 +52,13 @@ def fa(value: float | int | str, digits: int | None = None) -> str:
     text = text.translate(FA_DIGITS)
     # An isolate keeps the minus sign on the left inside a Persian line.
     return f"\u2066\u2212{text[1:]}\u2069" if text.startswith("-") else text
+
+
+def raised(match: re.Match) -> str:
+    """Vazirmatn has only ¹, ² and ³. Raise its normal digits, so that no system font
+    draws the others."""
+    digits = match[0].translate(PLAIN_DIGITS)
+    return f'<tspan dy="-0.45em" font-size="0.7em">{digits}</tspan>'
 
 
 def ink(color: str) -> str:
@@ -165,12 +174,13 @@ class Fig(Shapes):
                 f'dominant-baseline="central" direction="{"rtl" if rtl else "ltr"}" '
                 f'unicode-bidi="isolate"{spin}'
             )
+            body = EXPONENT.sub(raised, escape(line))
             if halo:  # a separate element: one stroke must not cover the next glyphs
                 self.raw(
                     f'<text class="halo" {attributes} fill="none" stroke="{PAPER}" '
-                    f'stroke-width="7" stroke-linejoin="round">{escape(line)}</text>'
+                    f'stroke-width="7" stroke-linejoin="round">{body}</text>'
                 )
-            self.raw(f'<text {attributes} fill="{fill}">{escape(line)}</text>')
+            self.raw(f'<text {attributes} fill="{fill}">{body}</text>')
 
     def box(self, x, y, w, h, title: str, sub: str = "", color="main", size=24, **kw):
         """A labelled box: a strong title and an optional muted second line."""

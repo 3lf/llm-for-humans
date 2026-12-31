@@ -119,7 +119,13 @@ CHECK = """(grid) => {
 }"""
 
 # Paint on the CPU in full pieces: the same figure then always gives the same pixels.
-FLAGS = ["--disable-gpu", "--disable-partial-raster", "--disable-lcd-text"]
+# On Linux, full hinting rounds each letter width and leaves uneven gaps in words.
+FLAGS = [
+    "--disable-gpu",
+    "--disable-partial-raster",
+    "--disable-lcd-text",
+    "--font-render-hinting=slight",
+]
 
 
 def browser_path() -> str | None:

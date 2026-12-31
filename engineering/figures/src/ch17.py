@@ -30,11 +30,11 @@ def group() -> Fig:
     """The reader sees that a group where all answers agree pushes nothing."""
     size = 8
     fig = Fig(900, 440)
-    fig.text(870, 86, "مزیت هر جواب", 22, INK, 600, "right")
+    fig.text(860, 86, "مزیت هر جواب", 22, INK, 600, "right")
     for i, right in enumerate((1, 4, 8)):
         rewards = torch.tensor([[1.0] * right + [0.0] * (size - right)])
         pushes = group_advantage(rewards)[0].tolist()
-        ax = Axes(fig, 630 - i * 290, 110, 240, 230, (0.4, 8.6), (-1.6, 3.2))
+        ax = Axes(fig, 620 - i * 290, 110, 240, 230, (0.4, 8.6), (-1.6, 3.2))
         zero = ax.py(0)
         for place, value in enumerate(pushes, 1):
             color = "teal" if place <= right else "red"
@@ -89,12 +89,15 @@ def smooth(values: list[float], width: int = 5) -> list[float]:
 def panel(ax: Axes, logs: list, title: str) -> None:
     ax.frame((0, 25, 50), range(0, 101, 25), "گام")
     ax.fig.text(ax.px(25), ax.y - 36, title, 22, "gray", 700)
+    curves = []
     for key, color, dash in (("reward", "gray", "10 8"), ("right", "blue", None)):
         rows = [smooth([row[key] for row in log]) for log in logs]
         columns = list(zip(*rows, strict=True))
         steps = range(len(columns))
         ax.band(steps, [min(c) for c in columns], [max(c) for c in columns], color)
-        ax.plot(steps, [sum(c) / len(c) for c in columns], color, dash=dash)
+        curves.append((steps, [sum(c) / len(c) for c in columns], color, dash))
+    for steps, means, color, dash in curves:  # a band must not cover a line
+        ax.plot(steps, means, color, dash=dash)
 
 
 @figure("ch17-verifiers")
@@ -102,14 +105,14 @@ def verifiers() -> Fig:
     """The reader sees that the same reward curve can hide a ruined model."""
     fig = Fig(900, 560)
     weak, strict, patched = (
-        Axes(fig, x, 90, 205, 300, (0, 50), (0, 100)) for x in (670, 370, 70)
+        Axes(fig, x, 78, 200, 300, (0, 50), (0, 100)) for x in (662, 366, 70)
     )
     panel(weak, results.load("ch17_weak_verifier")["contains_number"], "فقط عدد")
     panel(strict, results.load("ch17_grpo")["strict"], "سخت‌گیر")
     panel(patched, results.load("ch17_patched_verifier")["patched"], "وصله‌شده")
     fig.legend(
-        870,
-        500,
+        862,
+        488,
         (("پاداشی که مدل گرفت (درصد)", "gray"), ("جواب واقعاً درست (درصد)", "blue")),
     )
     return fig

@@ -3,6 +3,8 @@ from llmeng import results
 from llmeng.cost import checkpoint_gib
 from llmeng.specs import GIB, REF_8B
 
+SCALE = (-1, 0, 1)  # the numbers below the last line of the outlier figure
+
 
 @figure("ch19-outlier")
 def outlier() -> Fig:
@@ -22,6 +24,8 @@ def outlier() -> Fig:
         step, weights = data[name]["step"], data[name]["weights"]
         levels = [k * step for k in range(-7, 8) if abs(k * step) <= limit]
         fig.line(left, y + 60, right, y + 60, "gray", 2)
+        for value in SCALE if name == "outlier" else ():
+            fig.line(px(value), y + 60, px(value), y + 86, "gray", 2)
         for level in levels:
             fig.line(px(level), y + 42, px(level), y + 78, color, 4)
         for weight in weights:
@@ -32,7 +36,7 @@ def outlier() -> Fig:
             fig.dot(px(weight), y - 22, 8, "main")
         head = f"{title}: فاصله پله‌ها {fa(step, 2)}"
         fig.text(right, y - 74, head, 24, color, 700, "right")
-    for value in (-1, 0, 1):
+    for value in SCALE:
         fig.text(px(value), 440, fa(value), 22, "gray")
     return fig
 
@@ -73,13 +77,13 @@ def real_size() -> Fig:
         name = f"INT{bits}، گروه {fa(group)}"
         bars.append((name, list(checkpoint_gib(REF_8B, bits, group).values())))
     for i, (name, (table, codes, scales)) in enumerate(bars):
-        y = 40 + i * 90
+        y = 30 + i * 90
         parts = [(table, "gray", ""), (codes, "main", ""), (scales, "amber", "")]
         end = fig.stack(x, y, width, 58, [p for p in parts if p[0]], total)
         size = fa(table + codes + scales, 1)
         fig.text(end + 14, y + 29, f"{size} GiB", 24, "gray", 700, "left")
         fig.text(870, y + 29, name, 24, "main", 700, "right")
-    y = 40 + 3 * 90
+    y = 30 + 3 * 90
     end = x + width * paper / total
     fig.rect(x, y, end - x, 58, "gray", "none", 3, 2, dash="8 6")
     fig.text(end + 14, y + 29, f"{fa(paper, 1)} GiB", 24, "gray", 700, "left")
@@ -89,7 +93,7 @@ def real_size() -> Fig:
         (560, "وزن لایه‌ها", "main"),
         (340, "مقیاس‌ها", "amber"),
     ):
-        fig.legend(right, 412, [(label, color)])
+        fig.legend(right, 400, [(label, color)])
     return fig
 
 
