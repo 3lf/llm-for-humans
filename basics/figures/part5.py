@@ -496,13 +496,13 @@ def phrasing() -> Fig:
         stack=True,
         icon_size=50,
     )
-    fig.machine(300, 392, 76, "مدل", 34)
+    fig.machine(304, 392, 74, "مدل", 34)
     middle = goal.cy
     # above: four wordings, four different answers
     fig.text(472, 38, "بیان‌های متفاوت", 26, "gray", 700)
     fig.text(102, 38, "خروجی ناپایدار", 26, "red", 700)
     fig.route([(579, middle), (564, middle)], head=False)
-    fig.route([(390, middle), (300, middle), (300, 309)])
+    fig.route([(390, middle), (304, middle), (304, 311)])
     wordings = (0.95, 0.5), (0.45, 0.95), (0.7, 0.35), (0.95, 0.75)
     forms = "image", "chart", "table", "layout"
     for i, (one, two) in enumerate(wordings):
@@ -519,20 +519,20 @@ def phrasing() -> Fig:
             fig.lines(
                 166 if left else 126, y + 20 + 17 * k, 86 * part, 1, "red", last=1
             )
-        fig.route([(240, 341), (214, 341), (214, got.cy), (191, got.cy)], "red")
+        fig.route([(223, 341), (210, 341), (210, got.cy), (191, got.cy)], "red")
     # below: the same form each time
     guide = fig.node(400, 482, 300, 202, color="teal")
     for x, name, icon in ((625, "مثال", "chats"), (475, "قالب ثابت", "layout")):
         fig.icon(icon, x, 556, 64, "teal", 1.7)
         fig.text(x, 628, name, 28, "teal", 700)
     fig.divide(550, 510, 550, 660, COLORS["teal"][0])
-    fig.route([guide.side("l"), (300, guide.cy), (300, 475)], "teal")
+    fig.route([guide.side("l"), (304, guide.cy), (304, 473)], "teal")
     fig.text(110, 454, "خروجی یکدست‌تر", 26, "teal", 700)
     for i in range(3):
         same = fig.node(20, 482 + i * 73, 164, 56, color="teal", r=12)
         fig.icon("ok", 156, same.cy, 34, "teal")
         fig.lines(126, same.y + 20, 86, 2, "teal", 17)
-        fig.route([(240, 443), (214, 443), (214, same.cy), (191, same.cy)], "teal")
+        fig.route([(223, 443), (210, 443), (210, same.cy), (191, same.cy)], "teal")
     test = fig.node(20, 728, 680, 78, color="amber", kind="solid")
     fig.label(540, test.cy, "تست چند بیان", "search", BLACK, 28, 800)
     fig.label(180, test.cy, "سنجش پایداری", "chart", BLACK, 28)
@@ -670,8 +670,8 @@ def evaluation() -> Fig:
         if i == 1:
             fig.machine(490, way.cy, 33)  # this judge is a model
         elif i == 3:
-            for x, letter in ((508, "A"), (472, "B")):
-                fig.rect(x - 16, way.cy - 22, 32, 44, color, "none", 7, 2.4)
+            for x, letter in ((511, "A"), (479, "B")):
+                fig.rect(x - 14, way.cy - 22, 28, 44, color, "none", 7, 2.4)
                 fig.text(x, way.cy, letter, 24, color, 800)
         else:
             fig.icon("ruler" if i else "user", 490, way.cy, 54, color, 1.8)
@@ -697,5 +697,5 @@ def evaluation() -> Fig:
             head=i == 3,
         )
     fig.route([(302, 145), (302, 207)], "amber", DASH, 3.6)
-    fig.text(425, 176, "سنجش با ارزیابی انسان", 24, "amber", 750)
+    fig.text(433, 176, "سنجش با ارزیابی انسان", 24, "amber", 750)
     return fig

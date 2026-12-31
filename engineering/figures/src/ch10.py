@@ -15,7 +15,7 @@ def router() -> Fig:
     fig.box(540, 150, 130, 70, "مسیریاب", color="amber")
     fig.arrow(728, 185, 674, 185)
     for i in range(8):
-        y = 20 + i * 46
+        y = 20 + i * 44
         color = "main" if i in chosen else "gray"
         fig.rect(260, y, 170, 38, color, r=6)
         fig.text(345, y + 19, f"متخصص {fa(i + 1)}", 22, color, 700)
@@ -25,7 +25,7 @@ def router() -> Fig:
             fig.arrow(258, y + 19, 114, 200 if below else 170, "main", 3)
             fig.text(184, 272 if below else 98, chosen[i], 24, "main", 700)
     fig.box(20, 150, 90, 70, "جمع", color="main")
-    fig.text(345, 408, "همه توی حافظه", 22, "gray", 600)
+    fig.text(345, 394, "همه توی حافظه", 22, "gray", 600)
     return fig
 
 

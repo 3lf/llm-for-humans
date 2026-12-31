@@ -65,7 +65,7 @@ def dpo_logprobs() -> Fig:
     """The reader sees that ranking stays good while the written answers get ruined."""
     logs = results.load("ch16_dpo")["logs"]
     fig = Fig(900, 540)
-    written = Axes(fig, 535, 100, 335, 320, (0, 100), (0, 100))
+    written = Axes(fig, 520, 100, 335, 320, (0, 100), (0, 100))
     given = Axes(fig, 80, 100, 335, 320, (0, 100), (-40, 0))
     written.frame(range(0, 101, 50), range(0, 101, 25), "گام", "درست (درصد)")
     given.frame(range(0, 101, 50), range(-40, 1, 10), "گام", "لگاریتم احتمال")

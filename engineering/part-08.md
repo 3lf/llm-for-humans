@@ -1335,7 +1335,7 @@ Z' = Z\,e^{\,m - m'} + \sum_j e^{\,s_j - m'}, \qquad O' = O\,e^{\,m - m'} + \sum
 <div dir="ltr">
 
 ```math
-n = \sum_{i=0}^{k} \alpha^i = \begin{cases}\dfrac{1-\alpha^{k+1}}{1-\alpha} & \alpha < 1 \\ k+1 & \alpha=1 \end{cases}
+n = \sum_{i=0}^{k} \alpha^i = \begin{cases}\dfrac{1-\alpha^{k+1}}{1-\alpha} & \alpha < 1 \\[8pt] k+1 & \alpha=1 \end{cases}
 ```
 
 </div>

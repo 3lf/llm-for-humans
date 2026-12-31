@@ -91,7 +91,7 @@ def packing() -> Fig:
     lengths, shares = data["lengths"][175:], data["shares"]
     window, rows, width, height = WINDOW, 4, 380, 46
     fig = Fig(900, 430)
-    right, left = 870, 50
+    right, left = 860, 40
     for i in range(rows):
         y = 60 + i * (height + 18)
         used = width * min(lengths[i], window) / window

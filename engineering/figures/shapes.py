@@ -424,8 +424,9 @@ class Shapes:
         self.raw(
             f'<path class="art" d="M{x} {y + e}v{h - 2 * e}{side}v{-(h - 2 * e)}z" '
             f'fill="{edge}"/>'
-            f'<path class="art" d="M{x} {y + e}v{h - 2 * e - 7}{side}'
-            f'v{-(h - 2 * e - 7)}z" fill="{fill}"/>'
+            f'<path class="art" d="M{x + 1} {y + e}v{h - 2 * e - 7}'
+            f'a{w / 2 - 1} {e} 0 0 0 {w - 2} 0v{-(h - 2 * e - 7)}" fill="{fill}" '
+            f'stroke="{edge}" stroke-width="2"/>'  # white paper needs the side lines
             f'<ellipse class="art" cx="{x + w / 2}" cy="{y + e}" rx="{w / 2}" ry="{e}" '
             f'fill="{edge}" fill-opacity="0.75"/>'
         )

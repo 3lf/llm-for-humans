@@ -20,7 +20,7 @@ def ring() -> Fig:
     names = ["شروع", "بعد از نوبت ۱", "بعد از نوبت ۳", "بعد از نوبت ۶"]
     fig = Fig(900, 340)
     for i, (state, name) in enumerate(zip(states, names, strict=True)):
-        x = 900 - 20 - (i + 1) * size * cell - i * 38
+        x = 900 - 25 - (i + 1) * size * cell - i * 38
         fig.text(x + size * cell / 2, 46, name, 22, "gray", 600)
         fig.grid(x, 80, state, cell, high=size, fmt=fa)
         if i:

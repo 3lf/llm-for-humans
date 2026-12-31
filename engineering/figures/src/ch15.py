@@ -45,18 +45,21 @@ def rates() -> Fig:
         "Macro F1 روی تیکت‌های تازه",
         xfmt=lambda x: fa(f"{x:.4f}".rstrip("0")),
     )
-    level = ax.py(counter)
-    fig.line(ax.x, level, ax.x + ax.w, level, "gray", 2.5, "8 7")
-    ax.end_label(counter, "شمارنده کلمه", "gray")
     styles = {
         "full tuning": ("main", "همه وزن‌ها", 3e-4, 1.06),
         "LoRA r=16": ("teal", "LoRA رتبه ۱۶", 1.1e-3, 0.36),
     }
-    for name, (color, label, x, y) in styles.items():
+    for name, (color, *_) in styles.items():  # a band must not cover a line
         xs = [row[0] for row in data[name]]
         runs = [row[1] for row in data[name]]
         ax.band(xs, [min(r) for r in runs], [max(r) for r in runs], color)
-        ax.plot(xs, [mean(r) for r in runs], color, dash=DASH[color], dots=True)
+    level = ax.py(counter)
+    fig.line(ax.x, level, ax.x + ax.w, level, "gray", 2.5, "8 7")
+    ax.end_label(counter, "شمارنده کلمه", "gray")
+    for name, (color, label, x, y) in styles.items():
+        xs = [row[0] for row in data[name]]
+        means = [mean(row[1]) for row in data[name]]
+        ax.plot(xs, means, color, dash=DASH[color], dots=True)
         fig.text(ax.px(x), ax.py(y), label, 24, color, 700, halo=True)
     return fig
 

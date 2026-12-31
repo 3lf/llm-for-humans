@@ -81,18 +81,18 @@ def prefix_tree() -> Fig:
     scale, right, ticket = 0.62, 860, PROMPT - SHARED_PREFIX
     long, short = SHARED_PREFIX * scale, ticket * scale
     heading = "اگه متن با قوانین شروع بشه، یک بار ذخیره می‌شن"
-    fig.text(right, 34, heading, 24, "teal", 700, "right")
+    fig.text(right, 58, heading, 24, "teal", 700, "right")
     rules = f"قوانین، {fa(SHARED_PREFIX)} توکن"
-    fig.box(right - long, 118, long, 48, rules, "", "teal", 22)
+    fig.box(right - long, 142, long, 48, rules, "", "teal", 22)
     for i in range(3):
-        y = 70 + i * 60
+        y = 94 + i * 60
         x = right - long - 90 - short
-        fig.arrow(right - long - 4, 142, x + short + 6, y + 24, "gray", 2)
+        fig.arrow(right - long - 4, 166, x + short + 6, y + 24, "gray", 2)
         fig.box(x, y, short, 48, f"تیکت {fa(i + 1)}", "", "main", 22)
     heading = "اگه متن با ساعت شروع بشه، قوانین سه بار ذخیره می‌شن"
-    fig.text(right, 330, heading, 24, "red", 700, "right")
+    fig.text(right, 354, heading, 24, "red", 700, "right")
     for i in range(3):
-        y = 370 + i * 62
+        y = 394 + i * 62
         clock = 90
         fig.box(right - clock, y, clock, 48, fa(f"9:0{i}"), "", "amber", 22)
         fig.rect(right - clock - long, y, long, 48, "red", hatch=True)

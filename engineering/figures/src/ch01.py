@@ -77,12 +77,12 @@ def notes() -> Fig:
     parts = [p.strip() for p in results.load("ch01_text_to_logits")["pieces"]]
     fig = Fig(900, 470)
     parts, last = [*parts, "توکن"], len(parts)
-    w, gap, top = 97, 12, 84
+    w, gap, top = 97, 12, 96
     columns = [880 - (i + 1) * w - i * gap for i in range(len(parts))]
     fig.brace(
-        columns[last - 1], 880, 58, "یادداشت‌هاشون دیگه عوض نمی‌شه", "amber", up=True
+        columns[last - 1], 880, 70, "یادداشت‌هاشون دیگه عوض نمی‌شه", "amber", up=True
     )
-    fig.text(columns[last] + w / 2, 24, "توکن تازه", 22, "main", 600)
+    fig.text(columns[last] + w / 2, 36, "توکن تازه", 22, "main", 600)
     for i, (x, part) in enumerate(zip(columns, parts, strict=True)):
         middle = x + w / 2
         fig.rect(x, top, w, 60, "main", r=8, dash="8 6" if i == last else None)
