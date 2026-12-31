@@ -288,6 +288,8 @@ export function dress(o) {
     for (const line of [...lines.slice(0, 2), ...lines.slice(-4, -1)]) line.classList.add('hold');
     holdPairs(lines);
   }
+  // An English sentence between two quote marks runs from left to right with its own full stop or question mark.
+  for (const line of all('pre.example .bidi-line[dir="rtl"]')) line.innerHTML = line.innerHTML.replace(/(?<=«)[A-Za-z][^«»<>\u0600-\u06ff]*[.?!](?=»)/gu, '<bdi dir="ltr">$&</bdi>');
   // A Persian prompt between two backticks is a sentence: it runs from right to left, in the letters of the text.
   for (const code of all('.chapter-body :not(pre) > code')) {
     if (/^[\u0600-\u06ff].* /u.test(text(code))) { code.dir = 'rtl'; code.classList.add('persian'); }
@@ -395,8 +397,8 @@ export function furnish(o) {
   document.documentElement.lang = 'fa'; // the page belongs to the viewer, and without this the PDF says en-US to a screen reader
   document.querySelectorAll('img:not([alt])').forEach((e) => e.setAttribute('alt', '')); // Vivliostyle drops an empty alt
   document.head.insertAdjacentHTML('beforeend', `<style>${o.css}</style>`);
-  // A code box can go to the next page between two functions. The empty lines there would leave a black space at its end.
-  for (const code of document.querySelectorAll('.codeblock code')) {
+  // A code box or a long prompt can go to the next page between two parts. The empty lines there would leave an empty strip in the box.
+  for (const code of document.querySelectorAll('.codeblock code, pre.example--long')) {
     for (const end of ['firstElementChild', 'lastElementChild']) while (code[end] && !code[end].textContent.trim()) code[end].remove();
   }
   // After the page breaks, so the pages do not change. A PDF gets the text of a formula only from a picture with an alt text.

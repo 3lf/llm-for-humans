@@ -112,6 +112,13 @@ test('a code box does not start or end with an empty line after a page break', a
   assert.equal(await tab.evaluate(() => document.querySelectorAll('.line').length), 1);
   await tab.close();
 });
+test('a long prompt does not start or end with an empty line after a page break', async () => {
+  const tab = await browser.newPage();
+  await tab.setContent('<pre class="example example--long"><span class="bidi-line"></span><span class="bidi-line">یک</span><span class="bidi-line"></span></pre>');
+  await tab.evaluate(furnish, { css: '' });
+  assert.equal(await tab.evaluate(() => document.querySelectorAll('.bidi-line').length), 1);
+  await tab.close();
+});
 test('no width of the page cuts a bracket or a quote mark from its word', async (t) => {
   const tab = await browser.newPage();
   t.after(() => tab.close());
@@ -144,6 +151,10 @@ test('a title and its Latin name break between them, not in the title', async ()
     return [name.length, latin.length, latin[0].top > (name[0].top + name[0].bottom) / 2];
   });
   assert.deepEqual(lines, [1, 1, true]);
+});
+test('an English question in a Persian prompt ends with its question mark', async () => {
+  const prompt = '<pre class="example" dir="rtl"><span class="bidi-line" dir="rtl">مشتری پرسیده «Hi, where’s my order?» جواب بده.</span></pre>';
+  assert.match(await dressed(prompt, () => globalThis.see('pre')), /Hi, where’s my order\?/u);
 });
 test('a code box holds its pieces together, but not the block after it', async () => {
   const lines = ['def one():', '    a = 1', '    b = 2', '    return a + b', '', '', ...Array.from({ length: 12 }, (_, i) => `x${i} = ${i}`), '', 'def two():', '    return 2'];
