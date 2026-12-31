@@ -137,6 +137,14 @@ test('inline code on paper has a visible box around its padding', async (t) => {
   assert.ok(inline.padding > 0 && inline.box);
   assert.ok(!block.box);
 });
+test('a title and its Latin name break between them, not in the title', async () => {
+  const lines = await dressed(`<h2 id="a">۵. با مثال بهش یاد بده چی می‌خوای (Few-Shot Prompting)</h2>${styles('theme.css')}`, () => {
+    document.body.style.width = '134mm';
+    const [name, latin] = ['.name', '.latin'].map((part) => document.querySelector(`h2 ${part}`).getClientRects());
+    return [name.length, latin.length, latin[0].top > (name[0].top + name[0].bottom) / 2];
+  });
+  assert.deepEqual(lines, [1, 1, true]);
+});
 test('a code box holds its pieces together, but not the block after it', async () => {
   const lines = ['def one():', '    a = 1', '    b = 2', '    return a + b', '', '', ...Array.from({ length: 12 }, (_, i) => `x${i} = ${i}`), '', 'def two():', '    return 2'];
   const box = `<div class="codeblock" dir="ltr" data-lang="python"><pre><code dir="ltr">${lines.map((line) => `<span class="line">${line}</span>`).join('')}</code></pre></div>`;

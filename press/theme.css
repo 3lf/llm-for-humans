@@ -159,7 +159,10 @@ h1, h2, h3, h4, .part-transition strong, .colophon-kicker { --display: var(--tex
 .chapter-body :is(h2, h3, h4) { break-after: avoid; break-inside: avoid; }
 .chapter-body * + h2, .chapter-body * + .heading-table-group > h2 { margin-block-start: 24u; }
 .chapter-body h2 .title { flex: 1; text-wrap: balance; }
-.chapter-body h2 .latin { margin-inline-start: 4u; font: 550 11u/1 var(--text); color: var(--soft); letter-spacing: 0; }
+/* The title and its Latin name are two units. If one line is too short for both, the name goes below the title. */
+.chapter-body h2 :is(.name:has(+ .latin), .latin) { display: inline-block; }
+.chapter-body h2 .name:has(+ .latin) { margin-inline-end: 4u; }
+.chapter-body h2 .latin { font: 550 11u/1 var(--text); color: var(--soft); letter-spacing: 0; }
 .chapter-body h2 small { display: block; margin-top: -1u; font: 650 12.5u/1.7 var(--display); color: var(--soft); letter-spacing: 0; }
 .chapter-body h2 .key { margin-top: 1u; }
 .chapter-body h2 .icon { width: 30u; height: 30u; }
