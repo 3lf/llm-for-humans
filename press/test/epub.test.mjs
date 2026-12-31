@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { runEpub } from 'readme-press';
+import { DATE } from '../book.mjs';
 import { volumeFiles } from '../content.mjs';
 import { finishEpub } from '../locations.mjs';
 import { books } from '../parts.mjs';
@@ -29,9 +30,12 @@ test('both EPUBs use every original chapter and appendix, without print inputs',
     assert.equal(receipt.chapters, chapters + appendices + 1); // Include the introduction.
     assert.equal(receipt.title, volumes[book].title);
     assert.equal(receipt.edition, volumes[book].edition);
-    const final = finishEpub(null, receipt, input, output);
+    const final = finishEpub(null, receipt, input, output, { date: DATE });
     assert.equal(final.pages, 0);
     assert.equal(final.sha256, createHash('sha256').update(readFileSync(output)).digest('hex'));
+    // The title page has the edition with its month, as the colophon of the PDF does. See dress.test.mjs.
+    const front = execFileSync('python3', ['-I', '-c', 'import sys, zipfile; print(zipfile.ZipFile(sys.argv[1]).read("EPUB/title.xhtml").decode())', output], { encoding: 'utf8' });
+    assert.ok(front.includes(`<p>${volumes[book].edition}، ${DATE}</p>`));
     // A library shows only this picture. It must be the complete cover.
     const embedded = execFileSync('python3', ['-I', '-c', `
 import sys, zipfile
@@ -109,6 +113,7 @@ with zipfile.ZipFile(sys.argv[1], 'w') as z:
     z.writestr('EPUB/book.opf', """<package xmlns="urn:opf" unique-identifier = 'book'><metadata xmlns:dc="urn:dc">
     <dc:identifier id="book">urn:sha256:original</dc:identifier><dc:title>کتاب</dc:title>
     </metadata ><manifest><item  media-type="image/png" href="badge.png" id="badge" /></manifest></package>""")
+    z.writestr('EPUB/title.xhtml', '<html xmlns="urn:test"><body><p>علی</p><p >ویرایش ۱</p ></body></html>')
     z.writestr('EPUB/badge.png', b'badge')
     z.writestr('EPUB/chapter-1.xhtml', """<html xmlns="urn:test" xmlns:epub="urn:epub"><body><section>
     <h1 class="heading"  id = 'start'>فصل</h1>
@@ -118,11 +123,11 @@ with zipfile.ZipFile(sys.argv[1], 'w') as z:
     </section></body></html>""")
 `, raw]);
   const receipt = { sha256: createHash('sha256').update(readFileSync(raw)).digest('hex'),
-    chapters: 1, assets: 1, pages: 0, title: 'کتاب', sourceCommit: '1'.repeat(40) };
+    chapters: 1, assets: 1, pages: 0, title: 'کتاب', edition: 'ویرایش ۱', sourceCommit: '1'.repeat(40) };
   const index = { ...receipt, quality: 'high', pdfSha256: 'b'.repeat(64), chapters: [{ title: 'فصل', page: 96, label: '۹۶' }] };
   const files = epubVariants(volumes.engineering).map(({ name, displayTitle }) => {
     const file = join(dir, name + '.epub');
-    const final = finishEpub(index, receipt, raw, file, displayTitle);
+    const final = finishEpub(index, receipt, raw, file, { date: DATE, displayTitle });
     assert.equal(final.links, 2);
     assert.equal(final.assets, 0);
     return file;

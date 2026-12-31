@@ -10,7 +10,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 export const repository = 'https://github.com/3lf/llm-for-humans';
 export const AUTHOR = 'علی نجفی';
 export const LICENSE = 'متن و شکل‌ها با مجوز CC BY-SA 4.0 و همه کدها با مجوز MIT';
-export const DATE = 'دی ۱۴۰۵';
+export const DATE = 'دی ۱۴۰۵'; // the month of the facts. The colophon of a PDF and the title page of an EPUB show it beside the edition.
 
 /** A release uses its tag. A preview uses the source commit of the build. */
 export function sourceRoot({ RELEASE_VERSION: tag, GITHUB_REPOSITORY: repo, GITHUB_SHA: sha }) {
@@ -45,7 +45,7 @@ export async function defineBook({ book, page, starts, skip, floats, tight, note
   const lost = chapterOnly.filter((name) => !parts.some((part) => part.chapters.some((chapter) => chapter.startsWith(name))));
   if (lost.length && !chapters) throw new Error(`These names in "chapterOnly" are not chapters: ${lost.join(', ')}`);
   // The specialised book has the numbers of its chapters in the titles.
-  await buildLook({ outDir, book, parts, print, cover: { ...cover, author: AUTHOR }, tight, notes, questions, repositoryBlob, sample: Boolean(chapters), first: chapters?.[0] ?? 1 });
+  await buildLook({ outDir, book, parts, print, cover: { ...cover, author: AUTHOR }, edition, date: DATE, tight, notes, questions, repositoryBlob, sample: Boolean(chapters), first: chapters?.[0] ?? 1 });
   await fitDisplayMath({ outDir });
   return {
     source: `${folder}/book.md`,

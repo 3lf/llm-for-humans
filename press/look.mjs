@@ -95,8 +95,8 @@ async function drawArt(folder, book, parts) {
   }));
 }
 
-/** book: basics or engineering. parts: [{ title }]. print: true for white paper. notes: the notes on the code. tight: chapters with a little less space. cover: its words. first: the number of the first chapter, for a sample. */
-export async function buildLook({ outDir, book, parts, print, cover, repositoryBlob, notes = {}, questions = [], tight = [], sample = false, first = 1 }) {
+/** book: basics or engineering. parts: [{ title }]. print: true for white paper. notes: the notes on the code. tight: chapters with a little less space. cover: its words. edition, date: for the colophon. first: the number of the first chapter, for a sample. */
+export async function buildLook({ outDir, book, parts, print, cover, edition, date, repositoryBlob, notes = {}, questions = [], tight = [], sample = false, first = 1 }) {
   const theme = join(outDir, 'theme'), look = BOOKS[book];
   rmSync(theme, { recursive: true, force: true });
   cpSync(resolve(dirname(pressFile), '../themes/lapis-rtl'), theme, { recursive: true });
@@ -117,7 +117,7 @@ export async function buildLook({ outDir, book, parts, print, cover, repositoryB
     .replace(/url\((["']?)fonts\//gu, 'url($1fonts/katex/');
   writeFileSync(join(theme, 'book.css'), [fonts, katex, inMillimetres([read('theme.css'), look.colours, print ? read('print.css') : ''].join('\n'))].join('\n'));
   writeFileSync(join(outDir, 'dress.json'), JSON.stringify({
-    book, print, sample, first, notes, questions, repositoryBlob, tight, icons, cover, chapters: counts.get(book).chapters, volume: look.volume, parts: parts.map(({ title }) => ({ title })),
+    book, print, sample, first, notes, questions, repositoryBlob, tight, icons, cover, edition, date, chapters: counts.get(book).chapters, volume: look.volume, parts: parts.map(({ title }) => ({ title })),
     legend: look.legend.map(([title, keys]) => [title, Object.entries(keys)]), css: `${look.marks}\n${read('pages.css')}\n${print ? PAPER_MARKS : ''}`,
   }));
 }

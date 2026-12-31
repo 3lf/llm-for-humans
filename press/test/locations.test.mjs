@@ -77,7 +77,7 @@ test('a chapter marker links to the printed label and identifies the exact PDF',
   assert.throws(() => finishEpub({ ...index, sourceSha256: sha('changed') }, receipt, raw, out), /same source/);
   assert.throws(() => finishEpub({ ...index, quality: 'print' }, receipt, raw, out), /reading PDF/);
   assert.equal(existsSync(out), false);
-  const published = finishEpub(index, receipt, raw, out);
+  const published = finishEpub(index, receipt, raw, out, { date: 'دی ۱۴۰۵' });
   assert.equal(published.pages, 1);
   assert.equal(published.sha256, sha(readFileSync(out)));
   const code = 'import sys, zipfile; print(zipfile.ZipFile(sys.argv[1]).read(sys.argv[2]).decode())';

@@ -13,11 +13,11 @@ let browser;
 before(async () => { browser = await puppeteer.launch({ args: process.env.CI ? ['--no-sandbox'] : [] }); });
 after(() => browser.close());
 
-const page = (body) => `<html dir="rtl"><head><style></style></head><body><section class="colophon"></section>
+const page = (body) => `<html dir="rtl"><head><style></style></head><body><section class="colophon"><dl class="colophon-grid"><dt>نسخه</dt><dd>${facts.edition}</dd></dl></section>
 <nav class="book-toc" id="rp:contents"><header class="toc-intro"><div class="toc-head">فهرست</div></header></nav>
 <section class="chapter in-part-1"><header class="chapter-opener"><h1 id="one">فصل ۱: نمونه</h1></header><div class="chapter-body">${body}</div></section></body></html>`;
 const facts = {
-  book: 'engineering', print: false, sample: true, first: 1, notes: {}, tight: [], icons: ['tip'], legend: [['کادرها', [['tip', 'نکته']]]],
+  book: 'engineering', edition: 'ویرایش اول', date: 'دی ۱۴۰۵', print: false, sample: true, first: 1, notes: {}, tight: [], icons: ['tip'], legend: [['کادرها', [['tip', 'نکته']]]],
   volume: { n: '۲', name: 'جلد دوم', kind: 'تخصصی' }, cover: { first: 'مهندسی LLM', rest: 'به زبان آدمیزاد', deck: 'از معماری تا اجرا', author: 'علی' }, parts: [{ title: 'بخش' }],
 };
 /** Dresses this text and gives the answer of read, a function in the page. see(selector): the signs of a line from left to right. */
@@ -68,6 +68,10 @@ test('the cover is a picture, and its words are text that nobody sees', async ()
   const seen = await dressed(`<style>${readFileSync(join(import.meta.dirname, '../theme.css'), 'utf8')}</style>`, read);
   assert.deepEqual(seen, ['جلد دوم، تخصصی', 'مهندسی LLM به زبان آدمیزاد', 'از معماری تا اجرا', 'علی'].map((words) => [words, 'rgba(0, 0, 0, 0)']));
   assert.match(await dressed('', () => document.querySelector('.cover').style.backgroundImage), /art\/cover\.jpg/u);
+});
+// epub.test.mjs looks for the same form on the title page of the EPUB.
+test('the colophon shows the month of the facts beside the edition', async () => {
+  assert.equal(await dressed('', () => document.querySelector('.colophon-grid dd').textContent), 'ویرایش اول، دی ۱۴۰۵');
 });
 test('a link to the contents reaches the navigation that README Press creates', async () => {
   const link = `<a href="#rp:contents">فهرست</a>`;

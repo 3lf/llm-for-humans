@@ -3,7 +3,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { runEpub } from 'readme-press';
-import { AUTHOR, LICENSE, repository } from './book.mjs';
+import { AUTHOR, DATE, LICENSE, repository } from './book.mjs';
 import { codeNotes } from './code-notes.mjs';
 import { volumeFiles } from './content.mjs';
 import { bookLocations, finishEpub } from './locations.mjs';
@@ -48,7 +48,7 @@ async function build() {
           configFile: join(import.meta.dirname, book + '.epub.mjs'), cover: coverFile(book),
           out: raw, math, fonts: true, releaseVersion,
         });
-        const final = finishEpub(index, receipt, raw, file, displayTitle);
+        const final = finishEpub(index, receipt, raw, file, { date: DATE, displayTitle });
         rmSync(raw);
         writeFileSync(join(staging, name + '.json'), JSON.stringify(final, null, 2) + '\n');
         console.log(`${final.file}: ${final.chapters} sections, ${final.pages} PDF references.`);

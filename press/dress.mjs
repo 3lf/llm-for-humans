@@ -78,6 +78,9 @@ export function dress(o) {
     source.replaceWith(files, '  ·  ', mobile);
   }
 
+  // The metadata have only the edition. The page also shows its month, because the facts of a technical book get old.
+  all('.colophon-grid dd').find((e) => text(e) === o.edition).append(`، ${o.date}`);
+
   /* ---- the first page of a chapter and of a part ---- */
   // Chrome gives a wrong place to a link target inside a box with a position. So the target stands before the box.
   const target = (box, from) => { const e = make('div', 'target'); e.id = from.id; from.removeAttribute('id'); box.before(e); };
