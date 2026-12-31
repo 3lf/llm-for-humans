@@ -141,12 +141,13 @@ npx --no-install readme-press diff --from ../old/basics/manifest.json --to dist/
 
 ```bash
 node epub.mjs --pages
+npm run numbers -- --epub
 node collection.mjs
 cd dist/collection
 shasum -a 256 -c SHA256SUMS.txt
 ```
 
-این بار فهرست شمارهٔ صفحه توی EPUB به شروع فصل‌ها در PDF مطالعه اشاره می‌کنه. شمارهٔ صفحهٔ وسط یه فصل رو حدس نمی‌زنیم. پوشه‌های `dist/epub` و `dist/collection` باید تازه باشن. برای ساخت دوباره، اول پوشه‌های قبلی رو کنار بذار.
+اینجا `npm run numbers` با گزینهٔ <code dir="ltr">--epub</code> حجم هر هفت فایل رو با صفحه‌های دانلود تطبیق می‌ده. این بار فهرست شمارهٔ صفحه توی EPUB به شروع فصل‌ها در PDF مطالعه اشاره می‌کنه. شمارهٔ صفحهٔ وسط یه فصل رو حدس نمی‌زنیم. پوشه‌های `dist/epub` و `dist/collection` باید تازه باشن. برای ساخت دوباره، اول پوشه‌های قبلی رو کنار بذار.
 
 توی `REPORT.md` لینک فایل‌ها رو می‌بینی. بسته شامل چهار PDF، سه EPUB، یک کپی از PDF اول با اسم قدیمی `llm-for-humans-book-high-quality.pdf`، گزارش، `collection.json` و فهرست هش‌هاست. ابزار کد مثال‌ها رو با کامیت کتاب تطبیق می‌ده. خود فایل‌های کد توی ریپو می‌مونن.
 

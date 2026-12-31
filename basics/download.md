@@ -1,6 +1,6 @@
 <div dir="rtl">
 
-<p align="center"><a href="README.md" title="مطالعهٔ آنلاین جلد اول"><img src="../images/front/download-1-title.webp" width="816" align="top" dir="rtl" alt="دانلود جلد اول، LLM به زبان آدمیزاد"></a></p>
+<p align="center"><a id="download"><img src="../images/front/download-1-title.webp" width="816" align="top" dir="rtl" alt="دانلود جلد اول، LLM به زبان آدمیزاد"></a></p>
 
 <p align="center" dir="rtl">
 <a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book.pdf"><img src="../images/front/download-1-pdf.webp" width="408" align="top" dir="rtl" alt="دانلود PDF برای مطالعه، ۱۱٫۵ مگابایت"></a><!--
@@ -8,7 +8,7 @@
 --><a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book-print.pdf"><img src="../images/front/download-1-print.webp" width="408" align="top" dir="rtl" alt="دانلود PDF برای چاپ، ۹ مگابایت"></a>
 </p>
 
-<p align="center" dir="rtl">اینجا همیشه آخرین نسخه رو می‌گیری.<br>
+<p align="center" dir="rtl">آخرین نسخهٔ جلد اول اینجاست. حجم‌ها تقریبی‌ان.<br>
 <a href="https://github.com/3lf/llm-for-humans/releases/latest">تغییرات این نسخه و دانلود کد</a><br>
 <sub>فایل <code dir="ltr">Source&nbsp;code&nbsp;(zip)</code> کد هر دو جلد رو داره.</sub></p>
 

@@ -1,12 +1,19 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { checkDownloads, designBooks, latest } from '../downloads.mjs';
+import { checkDownloads, checkSize, designBooks, latest } from '../downloads.mjs';
 import { volumes } from '../volumes.mjs';
 
 const read = file => readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
 const front = read('README.md'), designs = designBooks(read('images/front/source/design.html'));
 const pending = 'فایل‌های این ویرایش هنوز منتشر نشدن';
+
+test('Only the books in the design supply sizes. Round to the nearest half MB.', () => {
+  assert.equal(designs.length, Object.keys(volumes).length);
+  checkSize('print.pdf', 9_169_208, '۹ مگابایت');
+  assert.throws(() => checkSize('print.pdf', 9_169_208, '۱۰ مگابایت'), /print\.pdf/u);
+  checkSize('book.epub', 13_250_000, '۱۳٫۵ مگابایت');
+});
 
 for (const spec of Object.values(volumes)) {
   const { book, number, stem } = spec;
@@ -18,6 +25,9 @@ for (const spec of Object.values(volumes)) {
 
   test(`The cover and text open ${path} without a jump.`, () => {
     assert.equal(check(), pdf);
+    assert.doesNotMatch(downloads, /<a [^>]*href="[^"]+"[^>]*><img [^>]*-title\.webp/u);
+    assert.ok(downloads.includes('<a href="README.md">مطالعهٔ آنلاین</a>'));
+    if (spec.imageFormulas) assert.match(downloads, /اگه فرمول‌ها رو درست نمی‌بینی[^<]+<\/sub><\/p>\s*<\/details>/u);
     assert.throws(() => check(front.replace(path, `#pdf-${number}`)), /button/u);
     assert.throws(() => check(front.replace(path, number === 1 ? 'engineering/download.md' : 'basics/download.md')), /button/u);
     assert.throws(() => check(front.replace(`href="${path}">دانلود`, 'href="README.md">دانلود')), /button/u);

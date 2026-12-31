@@ -7,8 +7,15 @@ export const latest = releases + '/download/';
 
 // Each BOOKS entry keeps the facts for the cover and the download buttons on one line.
 export function designBooks(design) {
-  return design.split('\n').filter(line => line.includes("chapters: '")).map(line =>
+  const entries = design.match(/const BOOKS = \[([\s\S]*?)\n\];/u)?.[1];
+  if (!entries) throw new Error('Missing BOOKS in design.html.');
+  return entries.split('\n').filter(line => line.includes("chapters: '")).map(line =>
     Object.fromEntries([...line.matchAll(/(\w+): '([^']+)'/gu)].map(([, key, value]) => [key, value])));
+}
+
+export function checkSize(name, bytes, label) {
+  const mb = String(Math.round(bytes / 500_000) / 2).replace('.', '٫').replace(/\d/gu, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  if (label !== `${mb} مگابایت`) throw new Error(`Check ${name} in design.html. The file size is ${mb} مگابایت.`);
 }
 
 export function checkDownloads(front, page, downloads, spec, sizes) {
