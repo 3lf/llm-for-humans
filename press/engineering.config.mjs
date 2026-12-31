@@ -48,6 +48,5 @@ export default await defineBook({
   skip: ['کجا می‌شکنه؟', 'تمرین', 'خلاصه فصل', 'برای عمیق‌تر شدن'],
   notes: codeNotes,
   figureCode: ['engineering/figures', 'engineering/figures/src'],
-  cover: { first: 'مهندسی LLM', rest: 'به زبان آدمیزاد', deck: 'از معماری و آموزش تا اجرای سریع مدل‌های زبانی' },
   chapterOnly: ['برگه فرمول‌ها'],
 });

@@ -10,8 +10,8 @@ light.js calculates the light, scenes.js has the shapes. The work needs a graphi
 processor: a key takes some seconds, a knob one minute, a cover up to ten minutes.
 The results are in images/art and images/front/source. They are in the repository, so
 you need this only for a new shape, a new chapter or a new part. The books of the front
-page (panel-1, panel-2, stand-1, stand-2) take their cover from the PDFs, so build the
-PDFs first.
+page (panel-1, panel-2, stand-1, stand-2) and the covers of the EPUBs (epub-cover-1,
+epub-cover-2) take the words from the PDFs, so build the PDFs first.
 """
 
 from __future__ import annotations
@@ -19,6 +19,7 @@ from __future__ import annotations
 import base64
 import io
 import math
+import shutil
 import sys
 from pathlib import Path
 
@@ -276,19 +277,43 @@ def spine(studio: Studio, book: int) -> bytes:
     return studio.print_of(html, 1200, high)
 
 
-def front(book: int) -> bytes:
-    """The cover of the PDF, and at the right the strip that lies on the hinge."""
+def flat(book: int) -> Image.Image:
+    """The cover of the PDF: its words on the picture of images/art."""
     import pypdfium2
 
     if not PDF[book].exists():
         sys.exit(f"Build this file first: {PDF[book]}")
+    art = Image.open(ART / f"cover-{book}.webp").convert("RGB").crop((0, 0, 1912, 2700))
+    page = pypdfium2.PdfDocument(PDF[book])[0]
+    # The PDF has the picture with less quality. Remove it and all that lies below it.
+    objects = list(page.get_objects(max_depth=1))
+    image = pypdfium2.raw.FPDF_PAGEOBJ_IMAGE
+    last = max(i for i, item in enumerate(objects) if item.type == image)
+    for item in objects[: last + 1]:
+        page.remove_obj(item)
+    scale = art.width / page.get_width()
+    words = page.render(scale=scale, fill_color=(0, 0, 0, 0)).to_pil()
+    art.paste(words, (0, 0), words)
+    return art
+
+
+def epub_cover(book: int) -> Image.Image:
+    """The stamp comes from the build of the PDF. press/numbers.mjs compares it."""
+    picture = flat(book)
+    stamp = PRESS.parent / ".build" / PDF[book].parent.name / "cover.sha256"
+    if stamp.stat().st_mtime > PDF[book].stat().st_mtime:
+        sys.exit(f"The last build did not finish. Build this file again: {PDF[book]}")
+    shutil.copyfile(stamp, ART / f"epub-cover-{book}.sha256")
+    return picture
+
+
+def front(book: int) -> bytes:
+    """The cover of the PDF, and at the right the strip that lies on the hinge."""
     high, wide = 1692, 1278
     art = Image.open(ART / f"cover-{book}.webp").convert("RGB")
     cover_ = art.resize((wide, high), Image.LANCZOS)
-    page = pypdfium2.PdfDocument(PDF[book])[0]
-    shot = page.render(scale=2 * high / page.get_size()[1]).to_pil().convert("RGB")
     part = round(wide * 510 / 544)
-    cover_.paste(shot.resize((part, high), Image.LANCZOS), (0, 0))
+    cover_.paste(flat(book).resize((part, high), Image.LANCZOS), (0, 0))
     out = io.BytesIO()
     cover_.save(out, "png")
     return out.getvalue()
@@ -325,6 +350,7 @@ def jobs() -> dict[str, tuple]:
             out[f"layer-{p}{end}"] = FRONT, 88, lambda s, p=p, f=phone: layer(s, p, f)
     for b in (1, 2):
         out[f"cover-{b}"] = ART, 90, lambda s, b=b: cover(s, b)
+        out[f"epub-cover-{b}"] = ART, 95, lambda s, b=b: epub_cover(b)
         out[f"panel-{b}"] = FRONT, 90, lambda s, b=b: standing(s, b, wide=True)
         out[f"stand-{b}"] = FRONT, 90, lambda s, b=b: standing(s, b, wide=False)
     return out
