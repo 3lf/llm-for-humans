@@ -20,7 +20,7 @@
 
 <table><tr><td width="1100"><a id="ico1"><img align="right" src="../images/ui/can.svg" width="36" height="36" alt=""></a>
 
-آخر فصل می‌تونی برای سرویس خودت تست سرعت بنویسی و با یه حساب سرانگشتی تناقض بین عددهای گزارش رو پیدا کنی.
+**آخر فصل می‌تونی** برای سرویس خودت تست سرعت بنویسی و با یه حساب سرانگشتی تناقض بین عددهای گزارش رو پیدا کنی.
 
 </td></tr><tr><td width="1100"><a id="ico2"><img align="right" src="../images/ui/code.svg" width="36" height="36" alt=""></a>
 
@@ -587,7 +587,7 @@ means of two cards, checked against each other
 
 <table><tr><td width="1100"><a id="ico12"><img align="right" src="../images/ui/can.svg" width="36" height="36" alt=""></a>
 
-آخر فصل می‌تونی بگی نسخه تازه رو کِی امتحان کنیم، کِی هنوز تیکت کم داریم و با دیدن چه اتفاقی باید برگردیم به نسخه قبلی.
+**آخر فصل می‌تونی** بگی نسخه تازه رو کِی امتحان کنیم، کِی هنوز تیکت کم داریم و با دیدن چه اتفاقی باید برگردیم به نسخه قبلی.
 
 </td></tr><tr><td width="1100"><a id="ico13"><img align="right" src="../images/ui/code.svg" width="36" height="36" alt=""></a>
 
