@@ -113,9 +113,11 @@ jobs:
       - name: Prepare the release notes
         working-directory: release
         run: |
+          set -euo pipefail
           repo="https://github.com/$GITHUB_REPOSITORY"
           download="$repo/releases/download/$VERSION"
-          size() { echo "$(( ($(stat -c %s "$1") + 500000) / 1000000 )) MB"; }
+          while read -r name; do test -s "$name"; done <<< "$BOOK_FILES"
+          size() { stat -c %s "$1" | awk '{print int(($1 + 250000) / 500000) / 2, "MB"}'; }
           cat > "$RUNNER_TEMP/notes.md" <<EOF
           | کتاب | گوشی و کتاب‌خوان | نمایشگر | چاپ |
           |---|---|---|---|

@@ -1,5 +1,5 @@
-/* What dress.mjs adds to the finished pages: the running head, the mark of the part and the page number. This file
-   goes to the page of the browser, not through Vivliostyle, so --u is the unit of theme.css: a third of a millimetre. */
+/* dress.mjs adds the running head and page number directly in the browser.
+   The unit --u is one third of a millimetre, as in theme.css. */
 @font-face { font-family: Marks; font-weight: 650; src: url(/document/fonts/static/Estedad-650.ttf); }
 @font-face { font-family: Marks; font-weight: 850; src: url(/document/fonts/static/Estedad-850.ttf); }
 @font-face { font-family: MarksText; src: url(/document/fonts/static/Vazirmatn-400.ttf); }
@@ -16,6 +16,3 @@
 .on-head.left { flex-direction: row-reverse; }
 .on-head b { font-family: Marks; font-weight: 850; color: var(--mark-accent); }
 .on-head i { width: calc(1 * var(--u)); height: calc(9 * var(--u)); background: var(--mark-soft); opacity: 0.45; }
-.on-tab { width: calc(23 * var(--u)); height: calc(44 * var(--u)); display: flex; align-items: center; justify-content: center; background: var(--mark-key); color: var(--mark-ink); box-shadow: inset 0 calc(-3 * var(--u)) 0 var(--mark-side); font-size: calc(11.5 * var(--u)); font-weight: 850; }
-.on-tab.right { right: 0; border-radius: calc(5 * var(--u)) 0 0 calc(5 * var(--u)); }
-.on-tab.left { left: 0; border-radius: 0 calc(5 * var(--u)) calc(5 * var(--u)) 0; }

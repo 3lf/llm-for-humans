@@ -1,7 +1,7 @@
 /* The look of both volumes in print: 170 x 240 mm. Volume 1 is orange, volume 2 is black and white, and the numbers,
    the speakers and the notes stand on keys. 1u is a third of a millimetre: look.mjs changes it to mm. Before this file
    come the fonts and the formulas, after it the colours of one volume. dress.mjs makes the HTML, and it also adds the
-   running heads, the marks at the edge and the page numbers, see pages.css. */
+   running heads and page numbers. See pages.css. */
 
 :root {
   --orange: #ff6426; --orange-side: #d84a12; --black: #1b1c20; --graphite: #2b2d33;
