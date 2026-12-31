@@ -8,9 +8,11 @@ on:
       - README.md
       - basics/examples/**
       - basics/README.md
+      - basics/download.md
       - basics/part-*.md
       - basics/figures/**
       - engineering/README.md
+      - engineering/download.md
       - engineering/part-*.md
       - engineering/figures/**
       - engineering/code/**
@@ -95,9 +97,6 @@ jobs:
             exit 1
           fi
 
-      - name: Check the menus against the four PDFs
-        run: npm run numbers --prefix press
-
       - name: Check the PDFs
         run: |
           uv run press/check_pdf.py basics --version "$RELEASE_VERSION"
@@ -109,6 +108,9 @@ jobs:
           SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
           export SOURCE_DATE_EPOCH
           node epub.mjs --pages
+
+      - name: Check the download pages against all seven files
+        run: npm run numbers --prefix press -- --epub
 
       - name: Check the books against the source commit
         run: |

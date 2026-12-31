@@ -1,14 +1,14 @@
 // Checks the facts that stand in more than one file: pages, sizes, chapters, names of parts and download links.
 // The first place is BOOKS in images/front/source/design.html, and PARTS in images/ui/build.py for the names of the parts.
-// With finished PDFs in dist it also compares the facts with the PDFs. Usage: node numbers.mjs
+// Check available PDFs with node numbers.mjs. Add --epub after you build all seven files.
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { volumeFiles } from './content.mjs';
-import { volumes } from './volumes.mjs';
-import { checkMenu, latest } from './downloads.mjs';
+import { epubVariants, volumes } from './volumes.mjs';
+import { checkDownloads, checkSize, designBooks, latest } from './downloads.mjs';
 
 const root = resolve(fileURLToPath(import.meta.url), '../..'), read = (file) => readFileSync(join(root, file), 'utf8');
 const persian = (n) => String(n).replace(/\d/gu, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -23,10 +23,10 @@ function checkDownload(file, text) {
   }
 }
 checkDownload('README.md', front);
-const books = [...design.matchAll(/chapters: '([^']*)', pages: '([^']*)', size: '([^']*)'/gu)];
+const books = designBooks(design), all = process.argv.includes('--epub');
 for (const { book, number, stem: pdf } of Object.values(volumes)) {
   const i = number - 1;
-  const [, chapters, pages, size] = books[i];
+  const { chapters, pages, size, printSize, epubSize, imageSize } = books[i];
   const facts = `${chapters} فصل، ${pages} صفحه`;
   const files = volumeFiles(book);
   const texts = files.map(read), page = texts[0];
@@ -45,11 +45,12 @@ for (const { book, number, stem: pdf } of Object.values(volumes)) {
   for (const [file, text, mark] of [['README.md', front, `${card}-overview.webp`], [index, page, `home-${i + 1}.webp`]]) {
     for (const line of lines(text, mark)) need(line.includes(facts), `${file}: the alt text of ${mark} must have «${facts}»`);
   }
-  const target = checkMenu(front, page, number);
+  const downloads = read(`${book}/download.md`);
+  checkDownload(`${book}/download.md`, downloads);
+  const target = checkDownloads(front, page, downloads, volumes[book], books[i]);
   need(design.includes("PDF = 'دانلود PDF'") && design.includes('دانلود کتاب</span>'), 'Check both button labels in design.html.');
   const volume = `جلد ${i === 0 ? 'اول' : 'دوم'}`;
   for (const line of lines(front, `${card}-download.webp`)) {
-    need(line.includes(`href="#pdf-${i + 1}"`), `${card}-download.webp must open the download menu for ${volume}.`);
     need(line.includes(`alt="دانلود کتاب، ${volume}، PDF و EPUB"`), `${card}-download.webp needs an alternative for ${volume}.`);
   }
   for (const line of lines(page, `home-${i + 1}-pdf.webp`)) {
@@ -58,12 +59,20 @@ for (const { book, number, stem: pdf } of Object.values(volumes)) {
   }
   for (const [kind, name] of [['screen', pdf], ['print', `${pdf}-print`]]) {
     const file = join(root, 'press/dist', kind === 'print' ? `${book}-print` : book, `${name}.pdf`);
-    if (!existsSync(file)) { console.log(`info: no ${name}.pdf in dist, its numbers are not checked`); continue; }
-    const real = `${persian(Math.round(statSync(file).size / 500_000) / 2).replace('.', '٫')} مگابایت`;
-    if (kind === 'print') { need(lines(page, `${name}.pdf`).every((line) => line.includes(`(${real})`)), `${book}/README.md: the print edition has ${real}`); continue; }
+    if (!all && !existsSync(file)) { console.log(`info: no ${name}.pdf in dist, its numbers are not checked`); continue; }
+    checkSize(name + '.pdf', statSync(file).size, kind === 'print' ? printSize : size);
+    if (kind === 'print') {
+      need(lines(page, `${name}.pdf`).every(line => line.includes(`(${printSize})`)), `${index}: the print edition has ${printSize}`);
+      continue;
+    }
     const count = (await PDFDocument.load(readFileSync(file), { updateMetadata: false })).getPageCount();
-    need(size === real, `design.html: the PDF of ${book} has ${real}, not ${size}`);
     need(pages === persian(count), `design.html: the PDF of ${book} has ${count} pages. Set pages to ${persian(count)}.`);
+  }
+  if (all) {
+    for (const { name, math } of epubVariants(volumes[book])) {
+      const file = join(root, 'press/dist/epub', name + '.epub');
+      checkSize(name + '.epub', statSync(file).size, math === 'image' ? imageSize : epubSize);
+    }
   }
   const parts = [...names.split(`"${book}": [`)[1].split('],')[0].matchAll(/\("([^"]+)", "([^"]+)"\)/gu)];
   const titles = volumes[book].starts.map((part) => part.title);
