@@ -97,6 +97,7 @@ h1, h2, h3, h4, .part-transition strong, .colophon-kicker { --display: var(--tex
 .toc-chapter { margin-top: 5u; }
 .toc-sections { padding-inline-start: 26u; }
 .toc-section { break-inside: avoid; }
+.toc-section:last-child:not(:first-child) { break-before: avoid; }
 .toc-section .section-mark { display: none; }
 .toc-section a { font: 400 9.9u/1.86 var(--text); color: var(--soft); }
 .toc-section .dots { background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAMCAYAAAB4MH11AAAACXBIWXMAAITgAACE4AE4OoN3AAAAXUlEQVQ4y2NgQABGIOYFYgkgloViCagYIwOFgBlqmBwOLAFVQxZgJGA4siVk+YSXCMNhmJccCyRIsECcHAtkSbBAltYWyAzKIKJ5JNM8mdI8o6EXFeJIRYU4pUUFACx2DTB0zi78AAAAAElFTkSuQmCC"); }
@@ -121,7 +122,7 @@ h1, h2, h3, h4, .part-transition strong, .colophon-kicker { --display: var(--tex
 .colophon-qr span { display: block; margin-top: 4u; font: 650 8u var(--display); color: var(--soft); }
 .colophon-note { margin-top: 14u; font-size: 10.6u; line-height: 1.9; color: var(--soft); }
 .legend h3 { margin-top: 14u; font: 800 13.5u/1.7 var(--display); color: var(--black); }
-.keys { display: grid; grid-template-columns: repeat(7, 1fr); gap: 11u 0; margin: 8u -4u 0; }
+.keys { display: grid; grid-template-columns: repeat(7, 1fr); gap: 11u 0; margin: 8u 0 0; }
 .keys div { display: grid; align-content: start; justify-items: center; gap: 4u; font: 650 9.3u/1.4 var(--display); text-align: center; }
 .keys .icon { width: 36u; height: 36u; }
 .signs { display: flex; gap: 34u; margin-top: 9u; }
@@ -150,14 +151,18 @@ h1, h2, h3, h4, .part-transition strong, .colophon-kicker { --display: var(--tex
 .label { break-after: avoid; margin-block-start: 15u; }
 .label + * { margin-block-start: 6u; }
 .chapter-body strong { font-weight: 700; color: var(--strong); }
-.chapter-body > p strong > .latin-isolate:only-child { display: inline-block; max-width: 100%; }
+/* A Latin name stays whole. A box of its own (inline-block) would let the line break between the name and its brackets. */
+.chapter-body > p strong > .latin-isolate:only-child { white-space: nowrap; }
 .chapter-body .label strong { font: 800 12.2u/1.75 var(--display); color: var(--accent); }
 .chapter-body em { color: var(--soft); font-style: normal; }
 .chapter-body a:not(.plain) { color: var(--link); border-bottom: 1u solid rgba(255, 100, 38, 0.6); }
 .chapter-body :is(h2, h3, h4) { break-after: avoid; break-inside: avoid; }
 .chapter-body * + h2, .chapter-body * + .heading-table-group > h2 { margin-block-start: 24u; }
 .chapter-body h2 .title { flex: 1; text-wrap: balance; }
-.chapter-body h2 .latin { margin-inline-start: 4u; font: 550 11u/1 var(--text); color: var(--soft); letter-spacing: 0; }
+/* The title and its Latin name are two units. If one line is too short for both, the name goes below the title. */
+.chapter-body h2 :is(.name:has(+ .latin), .latin) { display: inline-block; }
+.chapter-body h2 .name:has(+ .latin) { margin-inline-end: 4u; }
+.chapter-body h2 .latin { font: 550 11u/1 var(--text); color: var(--soft); letter-spacing: 0; }
 .chapter-body h2 small { display: block; margin-top: -1u; font: 650 12.5u/1.7 var(--display); color: var(--soft); letter-spacing: 0; }
 .chapter-body h2 .key { margin-top: 1u; }
 .chapter-body h2 .icon { width: 30u; height: 30u; }
@@ -168,7 +173,7 @@ h1, h2, h3, h4, .part-transition strong, .colophon-kicker { --display: var(--tex
 .chapter-body h3 .nth { margin-inline-end: 6u; }
 .chapter-body h3 .latin { font: 550 9.6u/1 var(--text); color: var(--soft); }
 /* A box of its own, because a quote sign after a Latin name has the Latin shape. */
-.chapter-body h3 small { display: inline-block; margin-inline-start: 6u; font: 650 11u/1.7 var(--display); color: var(--soft); }
+.chapter-body h3 small { display: inline-block; font: 550 9.6u/1.7 var(--text); color: var(--soft); }
 .chapter-body h4 { margin-block-start: 15u; font: 800 12.2u/1.75 var(--display); color: var(--accent); }
 .chapter-body h4 + * { margin-block-start: 5u; }
 .chapter-body .address { margin-block-start: 1u; font: 400 8.6u/1.6 var(--mono); break-after: avoid; }
@@ -179,6 +184,8 @@ h1, h2, h3, h4, .part-transition strong, .colophon-kicker { --display: var(--tex
 .chapter-body li { position: relative; padding-inline-start: 17u; line-height: var(--list); break-inside: avoid; }
 .chapter-body li:is(.long, :has(> :is(ul, ol))) { break-inside: auto; orphans: 2; widows: 2; }
 .chapter-body li > :is(ul, ol) { break-before: avoid; }
+.chapter-body li.short:first-child:not(:last-child) { break-after: avoid; }
+.chapter-body li.short:last-child:not(:first-child) { break-before: avoid; }
 .chapter-body li + li { margin-block-start: 5u; }
 .chapter-body li > * + * { margin-block-start: 5u; }
 .chapter-body ul > li::before { content: ''; position: absolute; inset-inline-start: 1u; top: 9u; width: 6u; height: 6.5u; border-radius: 2u; background: var(--key); }
@@ -186,9 +193,9 @@ h1, h2, h3, h4, .part-transition strong, .colophon-kicker { --display: var(--tex
 .chapter-body ol > li { padding-inline-start: 21u; counter-increment: item; }
 .chapter-body ol > li::before { content: counter(item, persian); position: absolute; inset-inline-start: 0; top: 0; min-width: 13u; font: 850 11.7u/1.95 var(--display); color: var(--accent); }
 
-.chapter-body code { direction: ltr; padding: 1u 4u; border-radius: 3u; background: var(--box); font-family: var(--mono); font-size: 0.8em; font-variant-ligatures: none; unicode-bidi: isolate; }
+.chapter-body code { direction: ltr; padding: 1u 4u; border-radius: 3u; background: var(--box); font-family: var(--mono); font-size: 0.8em; font-variant-ligatures: none; unicode-bidi: isolate; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .keep > code { display: inline-block; line-height: 1.45; }
-.chapter-body code.persian { direction: rtl; padding: 2u 6u; font-family: var(--text); font-size: 0.94em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.chapter-body code.persian { direction: rtl; padding: 2u 6u; font-family: var(--text); font-size: 0.94em; }
 :is(.turn, .note-warn, .note-plain, .answer-details) code { background: rgba(255, 255, 255, 0.72); }
 
 /* ------------------------------------------------------------------ code */
@@ -200,7 +207,7 @@ h1, h2, h3, h4, .part-transition strong, .colophon-kicker { --display: var(--tex
 .codeblock code { display: block; padding: 0; background: none; font-size: inherit; color: #e9eaee; }
 .codeblock .line { display: block; min-height: min(1.82em, 13.832u); padding-inline: 12u; }
 .codeblock.whole { break-inside: avoid; }
-:is(.codeblock, pre.example) .hold, .codeblock .say:nth-last-child(-n+4) { break-after: avoid; }
+:is(.codeblock, pre.example) .hold { break-after: avoid; }
 /* Shiki writes the colours of github-dark into the HTML. These are ours. */
 .codeblock span[style*='#E1E4E8'] { color: #e9eaee !important; }
 .codeblock span[style*='#F97583'] { color: #ff9466 !important; }
@@ -263,8 +270,6 @@ h2 + p + .talk + .label:has(+ .talk > .turn-model) { break-before: avoid; }
 .note.long { display: block; position: relative; padding-inline-start: 55u; break-inside: auto; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .note.long > :first-child > .icon { width: 30u; height: 30u; position: absolute; inset-inline-start: 13u; top: 11u; }
 .note.long > * + * { margin-block-start: 5u; padding-inline-start: 0; }
-/* Keep the last summary points with the link for further study. */
-.note-plain + h2.fixed { break-before: avoid; }
 .note.long li:last-child { break-before: avoid; } /* the last point does not stand alone on a page */
 .note-plain.long { padding-inline-start: 14u; }
 .note + .note { margin-block-start: 6u; }
@@ -300,7 +305,7 @@ tbody td { padding: 7u 11u 8u; border-bottom: 1u solid var(--line); vertical-ali
 tbody tr:nth-child(even) td { background: var(--zebra); }
 tbody td:first-child { font-weight: 550; color: var(--strong); }
 tbody tr { break-inside: avoid; }
-tbody tr:nth-child(2), tbody tr:last-child { break-before: avoid; }
+table:not(.tall) tbody tr:nth-child(2), tbody tr:last-child { break-before: avoid; }
 .dense :is(th, td) { padding-inline: 5u; font-size: 9.5u; line-height: 1.75; }
 .dense :is(th, td):first-child { padding-inline-start: 11u; }
 .bar, .bar-2 { display: block; height: 6u; margin-block: 3u 1u; border-radius: 1.5u; background: var(--orange); }
@@ -319,8 +324,8 @@ figure.diagram figcaption { max-width: 330u; margin: 8u auto 0; font-size: 9.7u;
 .katex .mord.text, .katex .text { font-family: KaTeX_Main, 'Vazirmatn', serif; }
 .math-inline { direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
 .math-long { white-space: normal; }
-/* The paragraph after a formula explains its letters, so it stays with it. */
-figure.math-block { display: block; direction: ltr; text-align: center; break-inside: avoid; break-after: avoid; margin-block: 13u; font-size: 1.04em; line-height: 1.3; }
+/* The sentence before a formula introduces it, so at least its last two lines stay with it. The explanation after it may go to the next page. */
+figure.math-block { display: block; direction: ltr; text-align: center; break-inside: avoid; break-before: avoid; margin-block: 13u; font-size: 1.04em; line-height: 1.3; }
 figure.math-block > bdi { display: block; }
 figure.math-block .katex-display { margin: 0; }
 section[dir='ltr'] { direction: ltr; text-align: left; }

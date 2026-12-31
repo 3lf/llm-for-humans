@@ -10,6 +10,7 @@ const floats = [
   'ch01-sampling',
   'ch02-overfitting',
   'ch02-step-memory',
+  'ch03-distances',
   'ch04-roofline',
   'ch04-batch-limit',
   'ch05-frontier',
@@ -18,18 +19,15 @@ const floats = [
   'ch06-lifetime',
   'ch07-mask-cache',
   'ch07-block',
-  'ch07-gradient',
   'ch08-sharing',
   'ch08-quality',
   'ch09-effective',
   'ch10-facts',
-  'ch11-state',
   'ch11-capacity',
   'ch12-minhash',
   'ch14-who-holds-what',
   'ch18-soft-targets',
   'ch18-kl-directions',
-  'ch19-real-size',
   'ch19-formats',
   'ch20-batching',
   'ch20-paged-kv',
@@ -37,10 +35,10 @@ const floats = [
   'ch21-cycle',
   'ch21-speedup',
   'ch22-devices',
-  'ch22-offload',
+  'ch22-buy-rent',
 ];
 // Chapters with a little less space, so that their last page does not hold only some lines. The build tells this, too.
-const tight = [1, 2, 8, 9, 11, 12, 13, 14, 16, 17, 18, 22, 24, 'appendix-2'];
+const tight = [1, 2, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 22, 24, 'appendix-2'];
 
 export default await defineBook({
   ...volumes.engineering,

@@ -36,7 +36,7 @@ export function layoutHooks(book, folder) {
       await page.evaluateOnNewDocument(rememberPageStarts);
     },
     async afterLayout({ page, quality }) {
-      for (const line of await page.evaluate(layoutAdvice)) console.log(line);
+      for (const line of [...await page.evaluate(layoutAdvice), ...await page.evaluate(loneBrackets)]) console.log(line);
       const { volume, css } = facts;
       console.log(`${await page.evaluate(furnish, { volume, css })} pages`);
       const blocks = media.get(quality);
@@ -91,6 +91,30 @@ export function printedBoxes() {
     }
   }
   return boxes;
+}
+
+// A bracket or a quote mark stays on the line of its word. Find each one that a line break or a page break cut off.
+export function loneBrackets() {
+  const OPEN = /[([{«]/u, CLOSE = /[)\]}»]/u, BLOCK = 'p, li, td, th, h2, h3, h4, h6, figcaption';
+  const range = document.createRange(), found = [];
+  const place = ({ node, at }) => { range.setStart(node, at); range.setEnd(node, at + 1); return range.getBoundingClientRect(); };
+  const below = (before, after) => { const { top, bottom } = place(after); return (top + bottom) / 2 > place(before).bottom; };
+  for (const [i, page] of [...document.querySelectorAll('[data-vivliostyle-page-container]')].entries()) {
+    const walk = document.createTreeWalker(page, NodeFilter.SHOW_TEXT);
+    let before = null;
+    while (walk.nextNode()) {
+      const node = walk.currentNode, block = node.parentElement.closest('.chapter-body') && !node.parentElement.closest('pre, .katex') && node.parentElement.closest(BLOCK);
+      if (!block) continue;
+      for (const { 0: sign, index: at } of node.data.matchAll(/[^\s\u200b-\u200f]/gu)) {
+        const next = { node, at, sign, block };
+        const lone = OPEN.test(before?.sign ?? '') ? before : CLOSE.test(sign) ? next : null;
+        if (lone && (before?.block !== block || below(before, next))) found.push(`page ${i + 1}: [LONE_BRACKET] a break cuts ${lone.sign} from its word: ${lone.node.data.trim().slice(-40)}`);
+        before = next;
+      }
+    }
+    if (OPEN.test(before?.sign ?? '')) found.push(`page ${i + 1}: [LONE_BRACKET] the page ends with ${before.sign}`);
+  }
+  return found;
 }
 
 // Vivliostyle resolves the same targets each time a chapter page number changes.
