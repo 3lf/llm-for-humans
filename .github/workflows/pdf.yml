@@ -109,6 +109,11 @@ jobs:
           export SOURCE_DATE_EPOCH
           node epub.mjs --pages
 
+      - name: Check the EPUBs
+        run: |
+          uv run press/check_epub.py basics
+          uv run press/check_epub.py engineering
+
       - name: Check the download pages against all seven files
         run: npm run numbers --prefix press -- --epub
 
