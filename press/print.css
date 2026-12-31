@@ -25,7 +25,8 @@
 .dial b.on { font-weight: 900; font-size: 34u; color: #000000; }
 .chapter-opener { border-bottom: 1.5u solid #000000; }
 .chapter-opener .face { position: absolute; left: 66u; top: 57u; width: 122u; height: 126u; border: 2u solid #000000; border-radius: 24u; box-shadow: inset 0 -13u 0 #e4e5e8; font: 900 58u/106u var(--display); text-align: center; }
-.chapter-opener .face .icon { width: 74u; height: 74u; margin: 18u auto 0; }
+/* The picture of an icon has a small key around its sign. Here the large key is enough. */
+.chapter-opener .face .icon { width: 116u; height: 116u; margin: 1u auto 0; clip-path: inset(9% 11% 21%); }
 
 .toc-part-head { box-shadow: inset 0 0 0 1u #000000; }
 .colophon-update, .note, .turn, pre.example, .promptblock, .answer-details, .chapter-body blockquote { background: none; box-shadow: inset 0 0 0 1u var(--line); }

@@ -122,7 +122,7 @@ h1, h2, h3, h4, .part-transition strong, .colophon-kicker { --display: var(--tex
 .colophon-qr span { display: block; margin-top: 4u; font: 650 8u var(--display); color: var(--soft); }
 .colophon-note { margin-top: 14u; font-size: 10.6u; line-height: 1.9; color: var(--soft); }
 .legend h3 { margin-top: 14u; font: 800 13.5u/1.7 var(--display); color: var(--black); }
-.keys { display: grid; grid-template-columns: repeat(7, 1fr); gap: 11u 0; margin: 8u -4u 0; }
+.keys { display: grid; grid-template-columns: repeat(7, 1fr); gap: 11u 0; margin: 8u 0 0; }
 .keys div { display: grid; align-content: start; justify-items: center; gap: 4u; font: 650 9.3u/1.4 var(--display); text-align: center; }
 .keys .icon { width: 36u; height: 36u; }
 .signs { display: flex; gap: 34u; margin-top: 9u; }
@@ -173,7 +173,7 @@ h1, h2, h3, h4, .part-transition strong, .colophon-kicker { --display: var(--tex
 .chapter-body h3 .nth { margin-inline-end: 6u; }
 .chapter-body h3 .latin { font: 550 9.6u/1 var(--text); color: var(--soft); }
 /* A box of its own, because a quote sign after a Latin name has the Latin shape. */
-.chapter-body h3 small { display: inline-block; margin-inline-start: 6u; font: 650 11u/1.7 var(--display); color: var(--soft); }
+.chapter-body h3 small { display: inline-block; font: 550 9.6u/1.7 var(--text); color: var(--soft); }
 .chapter-body h4 { margin-block-start: 15u; font: 800 12.2u/1.75 var(--display); color: var(--accent); }
 .chapter-body h4 + * { margin-block-start: 5u; }
 .chapter-body .address { margin-block-start: 1u; font: 400 8.6u/1.6 var(--mono); break-after: avoid; }

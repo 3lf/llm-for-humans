@@ -245,7 +245,10 @@ export function dress(o) {
     for (const node of found) { const e = make('span', '', escape(node.data).replace(PERSIAN, (part) => `<bdi dir="rtl">${runs(part)}</bdi>`)); node.replaceWith(...e.childNodes); }
     for (const node of [...block.querySelector('code').childNodes]) if (node.nodeType === 3) node.remove(); // each line is a block
     const lines = all('.line', block), longest = Math.max(...lines.map(inLetters));
-    block.style.setProperty('--chars', Math.max(70, Math.min(Math.ceil(longest), 88))); // use the spare width of a short line
+    // Use the spare width of a short line. Two boxes one below the other have letters of one size.
+    const near = block.previousElementSibling?.matches('.codeblock') ? block.previousElementSibling : null;
+    const chars = Math.max(70, Math.min(Math.ceil(longest), 88), near?.style.getPropertyValue('--chars') ?? 0);
+    for (const box of [near, block]) box?.style.setProperty('--chars', chars);
     if (file) {
       const bar = make(source ? 'a' : 'div', 'file plain', escape(file));
       if (source) {
@@ -371,12 +374,17 @@ export function dress(o) {
     const small = rows.length < 6 && (rows.length < 4 || text(table).length < 450);
     if (small) table.closest('.table-wrap').classList.add('whole');
     const dense = heads.length > 4 || (heads.length > 3 && rows.length > 40); // smaller letters: many columns, or a glossary
-    const widths = !table.querySelector('.bar, .bar-2') && heads.length > 1 && columnWidths([table.querySelector('thead tr'), ...rows], heads, dense);
-    if (widths) { table.style.tableLayout = 'fixed'; heads.forEach((th, i) => { th.style.width = `${((100 * widths[i]) / 402).toFixed(2)}%`; }); }
     if (dense) table.classList.add('dense');
+    // Vivliostyle rounds each column up when a table goes over the end of a page. Whole pixels keep the table inside the text: 506 of its 506.46 px.
+    table.style.width = '506px';
+    const bars = table.querySelector('.bar, .bar-2'), measured = () => heads.map((th) => (th.getBoundingClientRect().width * 402) / 506);
+    const widths = (!bars && heads.length > 1 && columnWidths([table.querySelector('thead tr'), ...rows], heads, dense)) || measured();
+    const edge = (n) => Math.round((widths.slice(0, n).reduce((a, b) => a + b, 0) / 402) * 506);
+    table.style.tableLayout = 'fixed';
+    heads.forEach((th, i) => { th.style.width = `${edge(i + 1) - edge(i)}px`; });
     if (rows.length > 4 || !small) table.closest('.heading-table-group')?.classList.add('long');
     // The first row stays with the second one, but a row of three lines or more can stand alone below its head.
-    if (widths && [...rows[0].children].some((cell, i) => wide(text(cell)) > 2 * (widths[i] - 22))) table.classList.add('tall');
+    if ([...rows[0].children].some((cell, i) => wide(text(cell)) > 2 * (widths[i] - 22))) table.classList.add('tall');
   }
 
   /* ---- the page that explains the keys ---- */

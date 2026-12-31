@@ -164,6 +164,14 @@ test('a code box holds its pieces together, but not the block after it', async (
   assert.equal(held[lines.indexOf('def two():')], true);
   assert.ok(held.slice(8, 10).includes(false)); // a page break may stand in the middle
 });
+test('the columns of a table are whole pixels inside the text, with and without bars', async () => {
+  const table = (cell) => `<div class="table-wrap"><table><thead><tr><th>نشونه</th><th>علت</th><th>تست</th></tr></thead><tbody><tr><td>الف</td><td>${cell}</td><td>ب</td></tr></tbody></table></div>`;
+  const all = await dressed(styles('theme.css') + table('متن بلندتر') + table('<i class="bar"></i>'), () => [...document.querySelectorAll('table')].map((t) => [...t.querySelectorAll('th')].map((th) => th.style.width)));
+  for (const widths of all) {
+    assert.ok(widths.every((width) => /^\d+px$/u.test(width)), widths.join());
+    assert.equal(widths.reduce((sum, width) => sum + parseInt(width, 10), 0), 506);
+  }
+});
 test('8B stays 8B in a heading', async () => {
   assert.match(await dressed('<h2 id="a">نقشه حافظه مدل 8B</h2>', () => globalThis.see('.chapter-body h2 .name')), /^8B /u);
 });
