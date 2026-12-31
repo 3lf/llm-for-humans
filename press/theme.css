@@ -321,8 +321,8 @@ figure.diagram figcaption { max-width: 330u; margin: 8u auto 0; font-size: 9.7u;
 .katex .mord.text, .katex .text { font-family: KaTeX_Main, 'Vazirmatn', serif; }
 .math-inline { direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
 .math-long { white-space: normal; }
-/* The paragraph after a formula explains its letters, so it stays with it. */
-figure.math-block { display: block; direction: ltr; text-align: center; break-inside: avoid; break-after: avoid; margin-block: 13u; font-size: 1.04em; line-height: 1.3; }
+/* The sentence before a formula introduces it, so at least its last two lines stay with it. The explanation after it may go to the next page. */
+figure.math-block { display: block; direction: ltr; text-align: center; break-inside: avoid; break-before: avoid; margin-block: 13u; font-size: 1.04em; line-height: 1.3; }
 figure.math-block > bdi { display: block; }
 figure.math-block .katex-display { margin: 0; }
 section[dir='ltr'] { direction: ltr; text-align: left; }
