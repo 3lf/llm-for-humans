@@ -95,7 +95,9 @@ async function drawArt(folder, book, parts) {
   const names = [...Array.from({ length: chapters }, (_, i) => i + 1), 'intro', ...Array.from({ length: appendices }, (_, i) => `appendix-${i + 1}`)];
   await Promise.all(names.map(async (name, i) => {
     const { left, top, width, height, inRow, edge } = FACE;
-    const face = await sharp(sheet).extract({ left: (i % inRow) * width + edge, top: Math.floor(i / inRow) * height + edge, width: width - 2 * edge, height: height - 2 * edge }).png().toBuffer();
+    // The last page of volume 2 is not on the sheet. It gets the key of the introduction.
+    const at = name === 'appendix-6' ? names.indexOf('intro') : i;
+    const face = await sharp(sheet).extract({ left: (at % inRow) * width + edge, top: Math.floor(at / inRow) * height + edge, width: width - 2 * edge, height: height - 2 * edge }).png().toBuffer();
     await save(sharp(blank).composite([{ input: face, left: left + edge, top: top + edge }]), `key-${name}`, 72);
   }));
 }

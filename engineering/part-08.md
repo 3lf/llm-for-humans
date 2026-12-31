@@ -8,7 +8,7 @@
 
 <p align="center"><a href="README.md#فهرست-مطالب"><img src="../images/ui/engineering-8.svg" alt="بخش ۸ از ۸: پیوست‌ها" width="1012" height="182"></a></p>
 
-<p align="center"><sub>پیوست ۱ از ۵ | <a href="README.md#فهرست-مطالب">فهرست</a> | <a href="#نمایه-نشانه‌ها">پیوست بعد: نمایه نشانه‌ها</a></sub></p>
+<p align="center"><sub>پیوست ۱ از ۶ | <a href="README.md#فهرست-مطالب">فهرست</a> | <a href="#نمایه-نشانه‌ها">پیوست بعد: نمایه نشانه‌ها</a></sub></p>
 
 # قراردادهای کتاب
 
@@ -89,7 +89,7 @@
 
 <p align="center"><a href="README.md#فهرست-مطالب"><img src="../images/ui/number-b2.svg" alt="پیوست ۲" width="64" height="64"></a></p>
 
-<p align="center"><sub>پیوست ۲ از ۵ | <a href="README.md#فهرست-مطالب">فهرست</a> | <a href="#قراردادهای-کتاب">پیوست قبل: قراردادهای کتاب</a> | <a href="#واژه‌نامه">پیوست بعد: واژه‌نامه</a></sub></p>
+<p align="center"><sub>پیوست ۲ از ۶ | <a href="README.md#فهرست-مطالب">فهرست</a> | <a href="#قراردادهای-کتاب">پیوست قبل: قراردادهای کتاب</a> | <a href="#واژه‌نامه">پیوست بعد: واژه‌نامه</a></sub></p>
 
 # نمایه نشانه‌ها
 
@@ -215,7 +215,7 @@
 
 <p align="center"><a href="README.md#فهرست-مطالب"><img src="../images/ui/number-b3.svg" alt="پیوست ۳" width="64" height="64"></a></p>
 
-<p align="center"><sub>پیوست ۳ از ۵ | <a href="README.md#فهرست-مطالب">فهرست</a> | <a href="#نمایه-نشانه‌ها">پیوست قبل: نمایه نشانه‌ها</a> | <a href="#برگه-فرمول‌ها">پیوست بعد: برگه فرمول‌ها</a></sub></p>
+<p align="center"><sub>پیوست ۳ از ۶ | <a href="README.md#فهرست-مطالب">فهرست</a> | <a href="#نمایه-نشانه‌ها">پیوست قبل: نمایه نشانه‌ها</a> | <a href="#برگه-فرمول‌ها">پیوست بعد: برگه فرمول‌ها</a></sub></p>
 
 # واژه‌نامه
 
@@ -475,7 +475,7 @@
 
 <p align="center"><a href="README.md#فهرست-مطالب"><img src="../images/ui/number-b4.svg" alt="پیوست ۴" width="64" height="64"></a></p>
 
-<p align="center"><sub>پیوست ۴ از ۵ | <a href="README.md#فهرست-مطالب">فهرست</a> | <a href="#واژه‌نامه">پیوست قبل: واژه‌نامه</a> | <a href="#مشخصات-سخت‌افزار">پیوست بعد: مشخصات سخت‌افزار</a></sub></p>
+<p align="center"><sub>پیوست ۴ از ۶ | <a href="README.md#فهرست-مطالب">فهرست</a> | <a href="#واژه‌نامه">پیوست قبل: واژه‌نامه</a> | <a href="#مشخصات-سخت‌افزار">پیوست بعد: مشخصات سخت‌افزار</a></sub></p>
 
 # برگه فرمول‌ها
 
@@ -1478,7 +1478,7 @@ q = 1 - 0.05^{1/n}
 
 <p align="center"><a href="README.md#فهرست-مطالب"><img src="../images/ui/number-b5.svg" alt="پیوست ۵" width="64" height="64"></a></p>
 
-<p align="center"><sub>پیوست ۵ از ۵ | <a href="README.md#فهرست-مطالب">فهرست</a> | <a href="#برگه-فرمول‌ها">پیوست قبل: برگه فرمول‌ها</a></sub></p>
+<p align="center"><sub>پیوست ۵ از ۶ | <a href="README.md#فهرست-مطالب">فهرست</a> | <a href="#برگه-فرمول‌ها">پیوست قبل: برگه فرمول‌ها</a> | <a href="#کمک-کردن-به-این-پروژه">پیوست بعد: کمک کردن به این پروژه</a></sub></p>
 
 # مشخصات سخت‌افزار
 
@@ -1569,28 +1569,40 @@ q = 1 - 0.05^{1/n}
 - **پرداخت به ازای توکن.** توی `API` نرخ‌ها به ازای یه میلیون توکن هستن. اول ورودی، بعد خروجی. برای مدل هشت میلیاردی [Llama 3.1](https://openrouter.ai/meta-llama/llama-3.1-8b-instruct) نرخ همون روز رو از OpenRouter گرفتیم. هزار تیکت استاندارد می‌شه یه میلیون توکن ورودی و ۲۰۰ هزار توکن خروجی. پس نرخ ورودی رو با یک‌پنجم نرخ خروجی جمع کن.
 - **خرید.** توی `PURCHASES` برای کامپیوتر شخصی از برآورد [قیمت کارت RTX 5090](https://originalpricing.com/gpu-prices/) در ۱۵ دسامبر ۲۰۲۶ استفاده کردیم و خرج بقیه قطعه‌ها رو جدا گذاشتیم. برای سرور، یک‌هشتم [قیمت تخمینی HGX با هشت کارت H100](https://www.together.ai/blog/nvidia-h100-price) در اکتبر ۲۰۲۶ رو حساب کردیم. برای تخمین برق از سقف مصرف DGX کمک گرفتیم. عمر دستگاه و قیمت فروش دست‌دوم رو هم برای این مثال فرض کردیم.
 
-## اشتباه دیدی؟
+<br>
 
-توی [صفحه ریپو](https://github.com/3lf/llm-for-humans) راه گزارش اشتباه رو گذاشتم. شماره فصل و همون جمله یا عددی رو که بهش شک داری برام بنویس. اگه خودت هم امتحانش کردی، بنویس چی به دست آوردی. برای اصلاح مستقیم، [راهنمای مشارکت](CONTRIBUTING.md) رو ببین.
+<p align="center"><a href="README.md#فهرست-مطالب"><img src="../images/ui/number-b6.svg" alt="پیوست ۶" width="64" height="64"></a></p>
 
-اگه کتاب به دردت خورد، با یه [استار توی گیت‌هاب](https://github.com/3lf/llm-for-humans) کمک کن بقیه هم پیداش کنن.
+<p align="center"><sub>پیوست ۶ از ۶ | <a href="README.md#فهرست-مطالب">فهرست</a> | <a href="#مشخصات-سخت‌افزار">پیوست قبل: مشخصات سخت‌افزار</a></sub></p>
 
-## مجوز
+<a id="اشتباه-دیدی"></a><a id="مجوز"></a>
 
-متن و شکل‌ها با مجوز [CC BY-SA 4.0](../LICENSE) منتشر می‌شن و همه کدها، چه داخل متن و چه توی فایل‌ها، با مجوز [MIT](code/LICENSE). فونت‌های وزیرمتن، استعداد و JetBrains Mono مجوز OFL خودشون رو دارن. فهرست کامل کارهای دیگران و مجوزشون توی [NOTICE.md](../NOTICE.md) هست.
+# کمک کردن به این پروژه!
 
-برای ذکر منبع می‌تونی بنویسی «مهندسی LLM به زبان آدمیزاد، علی نجفی، github.com/3lf/llm-for-humans».
+دفعه بعد که گفتن یه مدل تازه بهتر و سریع‌تره، ببین کجاش رو می‌تونی خودت چک کنی. گاهی یه ضرب و تقسیم کافیه. گاهی هم باید همون تیکت‌ها رو به هر دو نسخه بدی.
 
-<div dir="ltr">
+اگه جایی اشتباه کردم یا بد توضیح دادم، [توی گیت‌هاب بهم بگو](https://github.com/3lf/llm-for-humans/issues/new/choose) کدوم صفحه و کدوم جمله یا عدد بود. [راهنمای مشارکت](CONTRIBUTING.md) هم می‌گه چطور خودت درستش کنی.
 
-**LLM Engineering in Plain Persian** is a free book for engineers. Use the PyTorch examples to train, run and test a small language model.
+توی [جلد اول](../basics/README.md) به‌جای ساختن مدل ازش کار می‌کشیم، از پرامپت و API تا RAG و ایجنت.
 
-</div>
+اگه کتاب به کارت اومد، با یه [استار توی گیت‌هاب](https://github.com/3lf/llm-for-humans) کمک کن بقیه هم پیداش کنن.
+
+<table><tr><td width="1100">
+
+**برای بازنشر یا ترجمه**
+
+لینک کتاب، اسم نویسنده و [مجوز متن و شکل‌ها](../LICENSE) رو بذار. بگو چی رو تغییر دادی و نسخه تازه رو با همین مجوز منتشر کن. مثلاً «ترجمه [مهندسی LLM به زبان آدمیزاد](https://github.com/3lf/llm-for-humans)، © علی نجفی، با مجوز [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)».
+
+اگه کدها یا بخش قابل‌توجهی ازشون رو کپی کردی، متن [مجوز MIT](code/LICENSE) رو همراه سطر حق نشر توی نسخه‌ت نگه دار.
+
+فونت‌های وزیرمتن، استعداد و JetBrains Mono مجوز OFL خودشون رو دارن. فهرست کامل کارهای دیگران توی [NOTICE.md](../NOTICE.md) هست.
+
+</td></tr></table>
 
 <!-- web-only:start -->
 <p align="center" dir="rtl"><!--
 --><a href="../basics/README.md"><img src="../images/front/other-1.webp" width="99.9%" align="top" alt="جلد قبلی: جلد اول، کاربردی. LLM به زبان آدمیزاد. برو به جلد اول."></a><!--
---><br><sub><a href="../basics/README.md">جلد اول</a></sub></p>
+--></p>
 <!-- web-only:end -->
 
 <!-- web-only:start -->

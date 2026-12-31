@@ -12,7 +12,7 @@ import { contentsRows } from './github-page.mjs';
 const parser = unified().use(remarkParse).use(remarkGfm);
 export const books = new Map([
   ['basics', { parts: 9, chapters: 30, appendices: 0 }],
-  ['engineering', { parts: 8, chapters: 24, appendices: 5 }],
+  ['engineering', { parts: 8, chapters: 24, appendices: 6 }],
 ]);
 
 export function sourceFiles(readme) {
