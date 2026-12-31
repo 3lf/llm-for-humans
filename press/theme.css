@@ -190,9 +190,9 @@ h1, h2, h3, h4, .part-transition strong, .colophon-kicker { --display: var(--tex
 .chapter-body ol > li { padding-inline-start: 21u; counter-increment: item; }
 .chapter-body ol > li::before { content: counter(item, persian); position: absolute; inset-inline-start: 0; top: 0; min-width: 13u; font: 850 11.7u/1.95 var(--display); color: var(--accent); }
 
-.chapter-body code { direction: ltr; padding: 1u 4u; border-radius: 3u; background: var(--box); font-family: var(--mono); font-size: 0.8em; font-variant-ligatures: none; unicode-bidi: isolate; }
+.chapter-body code { direction: ltr; padding: 1u 4u; border-radius: 3u; background: var(--box); font-family: var(--mono); font-size: 0.8em; font-variant-ligatures: none; unicode-bidi: isolate; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .keep > code { display: inline-block; line-height: 1.45; }
-.chapter-body code.persian { direction: rtl; padding: 2u 6u; font-family: var(--text); font-size: 0.94em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.chapter-body code.persian { direction: rtl; padding: 2u 6u; font-family: var(--text); font-size: 0.94em; }
 :is(.turn, .note-warn, .note-plain, .answer-details) code { background: rgba(255, 255, 255, 0.72); }
 
 /* ------------------------------------------------------------------ code */

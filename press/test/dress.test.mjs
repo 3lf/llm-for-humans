@@ -129,6 +129,14 @@ test('no width of the page cuts a bracket or a quote mark from its word', async 
   await tab.addStyleTag({ content: '.chapter-body p strong bdi { display: inline-block !important; }' }); // the build must see this fault
   assert.match((await lone())[0], /^page 1: \[LONE_BRACKET\]/u);
 });
+test('inline code on paper has a visible box around its padding', async (t) => {
+  const tab = await browser.newPage();
+  t.after(() => tab.close());
+  await tab.setContent(`${styles('theme.css', 'print.css')}<div class="chapter-body"><p><code>role</code></p><pre><code>role</code></pre></div>`);
+  const [inline, block] = await tab.$$eval('code', (all) => all.map((e) => { const { paddingLeft, outlineStyle, boxShadow } = getComputedStyle(e); return { padding: parseFloat(paddingLeft), box: outlineStyle !== 'none' || boxShadow !== 'none' }; }));
+  assert.ok(inline.padding > 0 && inline.box);
+  assert.ok(!block.box);
+});
 test('a code box holds its pieces together, but not the block after it', async () => {
   const lines = ['def one():', '    a = 1', '    b = 2', '    return a + b', '', '', ...Array.from({ length: 12 }, (_, i) => `x${i} = ${i}`), '', 'def two():', '    return 2'];
   const box = `<div class="codeblock" dir="ltr" data-lang="python"><pre><code dir="ltr">${lines.map((line) => `<span class="line">${line}</span>`).join('')}</code></pre></div>`;
