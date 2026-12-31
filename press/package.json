@@ -23,7 +23,7 @@
     "katex": "0.19.1",
     "mdast-util-to-string": "^4.0.0",
     "puppeteer": "25.9.0",
-    "readme-press": "https://codeload.github.com/3lf/readme-press/tar.gz/c71f013ec1dffd873321980ef0116d716f177cc1",
+    "readme-press": "https://codeload.github.com/3lf/readme-press/tar.gz/119d9587b325134e7ba566f130e053f73fb7c7b6",
     "remark-gfm": "^4.0.1",
     "remark-parse": "^11.0.0",
     "unified": "^11.0.5",

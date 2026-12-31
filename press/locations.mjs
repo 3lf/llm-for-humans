@@ -184,14 +184,14 @@ export async function bookLocations(book, { quality = 'high', manifestPath } = {
   };
 }
 
-export function finishEpub(index, receipt, rawPath, finalPath, outputs = [], displayTitle) {
+export function finishEpub(index, receipt, rawPath, finalPath, displayTitle) {
   if (index && (index.quality !== 'high' || !index.sourceCommit || !/^[a-f0-9]{64}$/u.test(index.pdfSha256) ||
       receipt.pages !== 0 || receipt.chapters !== index.chapters.length ||
       ['repository', 'sourceCommit', 'releaseVersion', 'title', 'edition', 'sourceSha256'].some(k => receipt[k] !== index[k]))) {
     throw new Error('The EPUB and the reading PDF need the same source and edition.');
   }
   const { links, removed } = JSON.parse(execFileSync('python3', ['-I', join(here, 'page-list.py'), rawPath, finalPath], {
-    input: JSON.stringify({ sha256: receipt.sha256, pdf: index?.pdfSha256, chapters: index?.chapters ?? null, outputs, displayTitle }),
+    input: JSON.stringify({ sha256: receipt.sha256, pdf: index?.pdfSha256, chapters: index?.chapters ?? null, displayTitle }),
   }));
   const data = readFileSync(finalPath);
   return { ...receipt, file: basename(finalPath), pages: index?.chapters.length ?? 0, links,

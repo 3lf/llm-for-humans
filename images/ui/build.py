@@ -297,12 +297,10 @@ def small() -> dict[str, str]:
         for n, (title, chapters) in enumerate(PARTS[book], 1):
             out[f"{book}-part-{n}"] = part(number(n, tone), title, chapters)
     out["engineering-code"] = part(icon_key("code", "orange"), *CODE)
-    # A black bar needs a light version on a dark page.
-    dark = "<style>@media (prefers-color-scheme:dark){rect{fill:#aeb3bd}}</style>"
+    # The apps for EPUBs ignore a dark style inside a picture, so this grey shows on
+    # white and on dark pages.
     out["bar"] = svg('<rect width="8" height="8" fill="#ff6426"/>', 8, stretch=True)
-    out["bar-2"] = svg(
-        f'{dark}<rect width="8" height="8" fill="#2b2d33"/>', 8, stretch=True
-    )
+    out["bar-2"] = svg('<rect width="8" height="8" fill="#7a7f8b"/>', 8, stretch=True)
     return out | {"dot": little("orange", 0.15), "dot-off": little("white", 0.3)}
 
 

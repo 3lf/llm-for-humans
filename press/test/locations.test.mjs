@@ -83,7 +83,10 @@ test('a chapter marker links to the printed label and identifies the exact PDF',
   const code = 'import sys, zipfile; print(zipfile.ZipFile(sys.argv[1]).read(sys.argv[2]).decode())';
   const entry = file => execFileSync('python3', ['-I', '-c', code, out, 'EPUB/' + file], { encoding: 'utf8' });
   assert.ok(entry('book.opf').includes(index.pdfSha256));
-  assert.match(entry('nav.xhtml'), /chapter-1\.xhtml#page-10">۱۰</u);
+  const nav = entry('nav.xhtml'), tag = type => nav.match(new RegExp(`<nav epub:type="${type}"[^>]*>`))[0];
+  assert.match(nav, /chapter-1\.xhtml#page-10">۱۰</u);
+  assert.match(tag('page-list'), / hidden="hidden"/);
+  assert.doesNotMatch(tag('toc'), / hidden/);
   assert.match(entry('chapter-1.xhtml'), /id="page-10" aria-label="۱۰"/u);
 });
 

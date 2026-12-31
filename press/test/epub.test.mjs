@@ -2,17 +2,19 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { runEpub } from 'readme-press';
 import { volumeFiles } from '../content.mjs';
-import { ltrOutputs } from '../epub.mjs';
+import { epubCover } from '../epub.mjs';
 import { finishEpub } from '../locations.mjs';
 import { books } from '../parts.mjs';
 import { epubVariants, volumes } from '../volumes.mjs';
 
 const here = resolve(import.meta.dirname, '..');
+const sharp = createRequire(import.meta.resolve('readme-press'))('sharp');
 
 test('both EPUBs use every original chapter and appendix, without print inputs', async (t) => {
   const folder = mkdtempSync(join(tmpdir(), 'epub-'));
@@ -22,20 +24,34 @@ test('both EPUBs use every original chapter and appendix, without print inputs',
     const raw = files.map((file) => readFileSync(resolve(here, '..', file), 'utf8')).join('\n\n');
     const input = join(folder, book + '.epub'), output = join(folder, book + '-reader.epub');
     const receipt = await runEpub({
-      configFile: join(here, book + '.epub.mjs'), out: input, sourceCommit: '1'.repeat(40),
+      configFile: join(here, book + '.epub.mjs'), cover: epubCover(book), out: input, sourceCommit: '1'.repeat(40),
     });
     assert.equal(receipt.sourceSha256, createHash('sha256').update(raw).digest('hex'));
     assert.equal(receipt.chapters, chapters + appendices + 1); // Include the introduction.
     assert.equal(receipt.title, volumes[book].title);
     assert.equal(receipt.edition, volumes[book].edition);
-    const hints = ltrOutputs(book);
-    assert.ok(hints.every(text => /\p{Script=Arabic}/u.test(text)));
-    const final = finishEpub(null, receipt, input, output, hints);
+    const final = finishEpub(null, receipt, input, output);
     assert.equal(final.pages, 0);
     assert.equal(final.sha256, createHash('sha256').update(readFileSync(output)).digest('hex'));
+    // A library shows only this picture. It must be the finished cover, not the picture without words.
+    const embedded = execFileSync('python3', ['-I', '-c', `
+import sys, zipfile
+from xml.etree.ElementTree import fromstring
+with zipfile.ZipFile(sys.argv[1]) as z:
+    cover, = fromstring(z.read('EPUB/book.opf')).findall('.//{*}item[@properties="cover-image"]')
+    sys.stdout.buffer.write(z.read('EPUB/' + cover.get('href')))
+`, output], { maxBuffer: 10_000_000 });
+    const { width, height } = await sharp(embedded).metadata();
+    assert.deepEqual([width, height], [1912, 2700]);
+    const finished = resolve(here, `../images/art/epub-cover-${volumes[book].number}.webp`);
+    const difference = await sharp(embedded).composite([{ input: finished, blend: 'difference' }]).removeAlpha().png().toBuffer();
+    const { channels } = await sharp(difference).stats();
+    assert.ok(channels.every(({ max }) => max < 50), 'The EPUB has another cover.'); // JPEG changes a colour by about 15 of 255.
+    // The width of a bar is its value. So each bar and each dot of a table keeps its size from Markdown, in em.
+    const marks = [...raw.matchAll(/<img [^>]*width="(\d+)" height="(\d+)"/gu)].map(([, wide, high]) => [wide / 16, high / 16]).filter(([, high]) => high <= 1);
     // Check the actual XHTML in each chapter, including the examples with Persian text.
     execFileSync('python3', ['-I', '-c', `
-import sys, zipfile, re
+import json, re, sys, zipfile
 from xml.etree.ElementTree import fromstring, tostring
 def sections(path):
     with zipfile.ZipFile(path) as archive:
@@ -48,6 +64,8 @@ assert not any(x.findall('.//{*}sub/{*}a[@href="nav.xhtml#toc"]') for x in after
 assert sum(len(x.findall('.//{*}a[@href]')) for x in after) == int(sys.argv[3])
 original, result = examples(before), examples(after)
 assert [s for s, _ in original] == [s for s, _ in result]
+styles = [re.fullmatch('width:(.+)em;height:(.+)em', i.get('style', '')) for x in after for i in x.findall('.//{*}img')]
+assert [[float(n) for n in style.groups()] for style in styles if style] == json.loads(sys.argv[5])
 def tables(chapters):
     return [table for x in chapters for table in x.findall('.//{*}table')]
 reader = tables(after)
@@ -70,7 +88,7 @@ else:
     assert ' '.join(ids) == '۱ ۲ ۳ ۴ ۵ ۶ ۷ ۸ ۹ ۱۰'
     assert ' '.join(delays) == '۰٫۳ ۰٫۴ ۰٫۶ ۰٫۹ ۱٫۴ ۲٫۲ ۰٫۵ ۰٫۷ ۳٫۱ ۰٫۸'
     assert ' '.join(gaps) == '۲۸ ۳۵ ۳۱ ۳۸ ۳۰ ۲۹ ۴۴ ۳۹ ۳۳ ۵۲'
-`, input, output, String(final.links), book]);
+`, input, output, String(final.links), book, JSON.stringify(marks)]);
   }
 });
 
@@ -96,7 +114,6 @@ with zipfile.ZipFile(sys.argv[1], 'w') as z:
     z.writestr('EPUB/chapter-1.xhtml', """<html xmlns="urn:test" xmlns:epub="urn:epub"><body><section>
     <h1 class="heading"  id = 'start'>فصل</h1>
     <p class="keep"><a href="nav.xhtml#toc">فهرست</a> <a href="https://example.org/">برو</a></p>
-    <pre class="out" dir = 'rtl'><code  dir='rtl'>۱</code></pre>
     <p class="badge"><a href="nav.xhtml#toc"><img src="badge.png" alt="فصل ۲" class="small" /></a></p>
     <p  dir="rtl"><sub>فصل ۲ از ۳ | <a href="nav.xhtml#toc">فهرست</a></sub></p>
     </section></body></html>""")
@@ -106,7 +123,7 @@ with zipfile.ZipFile(sys.argv[1], 'w') as z:
   const index = { ...receipt, quality: 'high', pdfSha256: 'b'.repeat(64), chapters: [{ title: 'فصل', page: 96, label: '۹۶' }] };
   const files = epubVariants(volumes.engineering).map(({ name, displayTitle }) => {
     const file = join(dir, name + '.epub');
-    const final = finishEpub(index, receipt, raw, file, ['۱'], displayTitle);
+    const final = finishEpub(index, receipt, raw, file, displayTitle);
     assert.equal(final.links, 2);
     assert.equal(final.assets, 0);
     return file;
@@ -120,7 +137,6 @@ for path in sys.argv[1:]:
         assert 'EPUB/badge.png' not in z.namelist()
         doc = fromstring(z.read('EPUB/chapter-1.xhtml'))
         assert doc.find('.//{*}h1/{*}span').get('id') == 'page-96'
-        assert doc.find('.//{*}pre[@dir="ltr"]/{*}code[@dir="ltr"]').text == '۱'
         assert [a.get('href') for a in doc.findall('.//{*}a')] == ['nav.xhtml#toc', 'https://example.org/']
         opf = fromstring(z.read('EPUB/book.opf'))
         assert not opf.findall('.//{*}item')

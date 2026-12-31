@@ -114,24 +114,6 @@ def omit_controls(xml, section, badges):
     del section[-2:]
 
 
-def direct_outputs(xml, section, outputs):
-    for pre in section.findall('.//{*}pre[@dir="rtl"]'):
-        code = pre.find('{*}code[@dir="rtl"]')
-        if code is None or len(code) or code.text not in outputs:
-            continue
-        for element in (pre, code):
-            xml.attribute(element, b"dir", b"ltr")
-        # Separate Persian JSON keys from their values for bidi layout.
-        if code.text.startswith("{"):
-            rendered = re.sub(
-                r'"(?:[^"\\]|\\.)*"',
-                r'<bdi dir="ltr">\g<0></bdi>',
-                html.escape(code.text, quote=False),
-            )
-            _, opened, close, _ = xml.spans[code]
-            xml.edits.append((opened, close, rendered.encode()))
-
-
 def image_id(canonical):
     return "urn:sha256:" + hashlib.sha256((canonical + ":image").encode()).hexdigest()
 
@@ -193,7 +175,6 @@ def paginate(source, index):
         links = []
         badges, images = set(), set()
         link_count = 0
-        outputs = set(index["outputs"])
         chapters = index["chapters"]
         if chapters is None:
             chapters = [None] * len(entries)
@@ -205,7 +186,6 @@ def paginate(source, index):
             if section is None or name in changes:
                 raise ValueError(f"Check the chapter in {path}")
             omit_controls(xml, section, badges)
-            direct_outputs(xml, section, outputs)
             images.update(img.attrib["src"] for img in section.iterfind(".//{*}img"))
             link_count += len(section.findall(".//{*}a[@href]"))
             if chapter is not None:
@@ -233,7 +213,8 @@ def paginate(source, index):
 
         opf = XML(book.read("EPUB/book.opf"))
         if links:
-            pages = '<nav epub:type="page-list" role="doc-pagelist">'
+            # Readers use this list to go to a page. It is not part of the text.
+            pages = '<nav epub:type="page-list" role="doc-pagelist" hidden="hidden">'
             pages += "<h2>صفحهٔ شروع فصل‌ها در PDF</h2>"
             nav.append(
                 nav.root.find("{*}body"),

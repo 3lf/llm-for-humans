@@ -7,8 +7,11 @@ import { AUTHOR, LICENSE, repository } from './book.mjs';
 import { codeNotes } from './code-notes.mjs';
 import { volumeFiles } from './content.mjs';
 import { bookLocations, finishEpub } from './locations.mjs';
-import { books, readBook } from './parts.mjs';
+import { books } from './parts.mjs';
 import { epubVariants, volumes } from './volumes.mjs';
+
+/** The finished cover has the title and the author. The exporter embeds only this picture. */
+export const epubCover = (book) => `../images/art/epub-cover-${volumes[book].number}.webp`;
 
 export function epubConfig(book) {
   const { page, starts, title, subtitle, edition, subject } = volumes[book];
@@ -30,22 +33,6 @@ export function epubConfig(book) {
   };
 }
 
-// Press can infer RTL from the Persian cells in an LTR output table.
-// Keep explicit LTR wrappers for examples, with or without a recording ID.
-export function ltrOutputs(book) {
-  const outputs = [];
-  for (const { tree } of readBook(join(import.meta.dirname, '..', book, 'README.md'))) {
-    const nodes = tree.children;
-    nodes.forEach((node, i) => {
-      if (node.type !== 'code' || nodes[i + 1]?.value !== '</div>' || !/\p{Script=Arabic}/u.test(node.value)) return;
-      const recorded = nodes[i - 1]?.type === 'html' && nodes[i - 1].value.startsWith('<!-- out:');
-      const start = nodes[i - (recorded ? 2 : 1)];
-      if (start?.type === 'html' && start.value === '<div dir="ltr">') outputs.push(node.value);
-    });
-  }
-  return outputs;
-}
-
 async function build() {
   const { values: { out, pages } } = parseArgs({ options: { out: { type: 'string' }, pages: { type: 'boolean' } } });
   const target = resolve(out ?? join(import.meta.dirname, 'dist/epub'));
@@ -55,17 +42,16 @@ async function build() {
   const staging = mkdtempSync(join(dirname(target), '.epub-'));
   try {
     for (const volume of Object.values(volumes)) {
-      const { book, number } = volume;
+      const { book } = volume;
       const index = pages ? await bookLocations(book) : null;
-      const outputs = ltrOutputs(book);
       for (const { math, name, displayTitle } of epubVariants(volume)) {
         const file = join(staging, name + '.epub');
         const raw = join(staging, name + '-raw.epub');
         const receipt = await runEpub({
-          configFile: join(import.meta.dirname, book + '.epub.mjs'), cover: `../images/art/cover-${number}.webp`,
+          configFile: join(import.meta.dirname, book + '.epub.mjs'), cover: epubCover(book),
           out: raw, math, fonts: true, releaseVersion,
         });
-        const final = finishEpub(index, receipt, raw, file, outputs, displayTitle);
+        const final = finishEpub(index, receipt, raw, file, displayTitle);
         rmSync(raw);
         writeFileSync(join(staging, name + '.json'), JSON.stringify(final, null, 2) + '\n');
         console.log(`${final.file}: ${final.chapters} sections, ${final.pages} PDF references.`);
