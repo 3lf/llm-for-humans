@@ -8,7 +8,7 @@ import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { runEpub } from 'readme-press';
 import { volumeFiles } from '../content.mjs';
-import { epubCover, ltrOutputs } from '../epub.mjs';
+import { epubCover } from '../epub.mjs';
 import { finishEpub } from '../locations.mjs';
 import { books } from '../parts.mjs';
 import { epubVariants, volumes } from '../volumes.mjs';
@@ -30,9 +30,7 @@ test('both EPUBs use every original chapter and appendix, without print inputs',
     assert.equal(receipt.chapters, chapters + appendices + 1); // Include the introduction.
     assert.equal(receipt.title, volumes[book].title);
     assert.equal(receipt.edition, volumes[book].edition);
-    const hints = ltrOutputs(book);
-    assert.ok(hints.every(text => /\p{Script=Arabic}/u.test(text)));
-    const final = finishEpub(null, receipt, input, output, hints);
+    const final = finishEpub(null, receipt, input, output);
     assert.equal(final.pages, 0);
     assert.equal(final.sha256, createHash('sha256').update(readFileSync(output)).digest('hex'));
     // A library shows only this picture. It must be the finished cover, not the picture without words.
@@ -116,7 +114,6 @@ with zipfile.ZipFile(sys.argv[1], 'w') as z:
     z.writestr('EPUB/chapter-1.xhtml', """<html xmlns="urn:test" xmlns:epub="urn:epub"><body><section>
     <h1 class="heading"  id = 'start'>فصل</h1>
     <p class="keep"><a href="nav.xhtml#toc">فهرست</a> <a href="https://example.org/">برو</a></p>
-    <pre class="out" dir = 'rtl'><code  dir='rtl'>۱</code></pre>
     <p class="badge"><a href="nav.xhtml#toc"><img src="badge.png" alt="فصل ۲" class="small" /></a></p>
     <p  dir="rtl"><sub>فصل ۲ از ۳ | <a href="nav.xhtml#toc">فهرست</a></sub></p>
     </section></body></html>""")
@@ -126,7 +123,7 @@ with zipfile.ZipFile(sys.argv[1], 'w') as z:
   const index = { ...receipt, quality: 'high', pdfSha256: 'b'.repeat(64), chapters: [{ title: 'فصل', page: 96, label: '۹۶' }] };
   const files = epubVariants(volumes.engineering).map(({ name, displayTitle }) => {
     const file = join(dir, name + '.epub');
-    const final = finishEpub(index, receipt, raw, file, ['۱'], displayTitle);
+    const final = finishEpub(index, receipt, raw, file, displayTitle);
     assert.equal(final.links, 2);
     assert.equal(final.assets, 0);
     return file;
@@ -140,7 +137,6 @@ for path in sys.argv[1:]:
         assert 'EPUB/badge.png' not in z.namelist()
         doc = fromstring(z.read('EPUB/chapter-1.xhtml'))
         assert doc.find('.//{*}h1/{*}span').get('id') == 'page-96'
-        assert doc.find('.//{*}pre[@dir="ltr"]/{*}code[@dir="ltr"]').text == '۱'
         assert [a.get('href') for a in doc.findall('.//{*}a')] == ['nav.xhtml#toc', 'https://example.org/']
         opf = fromstring(z.read('EPUB/book.opf'))
         assert not opf.findall('.//{*}item')

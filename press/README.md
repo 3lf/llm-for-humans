@@ -200,7 +200,7 @@ uv run --group pictures python ../../images/front/source/build.py
 | [`layout.mjs`](layout.mjs) | تنظیم صفحه‌آرایی، سرصفحه و لینک‌ها هنگام ساخت PDF |
 | [`content.mjs`](content.mjs) | بررسی لینک‌ها، فهرست تمرین و نمایه |
 | [`locations.mjs`](locations.mjs) | پیدا کردن صفحه و خط متن و تطبیق شروع فصل‌ها با PDF |
-| [`page-list.py`](page-list.py) | دکمه‌های مخصوص گیت‌هاب رو از EPUB برمی‌داره، جهت نمایش خروجی مثال‌ها رو تنظیم می‌کنه و با گزینهٔ <code dir="ltr">--pages</code> شمارهٔ شروع فصل‌ها رو هم اضافه می‌کنه |
+| [`page-list.py`](page-list.py) | دکمه‌های مخصوص گیت‌هاب رو از EPUB برمی‌داره و با گزینهٔ <code dir="ltr">--pages</code> شمارهٔ شروع فصل‌ها رو هم اضافه می‌کنه |
 | [`epub.mjs`](epub.mjs) | ساخت فایل‌های کتاب‌خوان |
 | [`collection.mjs`](collection.mjs) | تطبیق فایل‌های هر دو جلد با نسخهٔ متن و ساخت بسته |
 | [`parts.mjs`](parts.mjs) | فایل‌های هر جلد رو به ترتیب می‌خونه و فصل‌ها رو با فهرست تطبیق می‌ده |
