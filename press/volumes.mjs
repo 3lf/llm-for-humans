@@ -21,7 +21,7 @@ export const volumes = {
   },
   engineering: {
     book: 'engineering', number: 2, stem: 'llm-engineering-for-humans-book', imageFormulas: true,
-    page: { first: 'مهندسی LLM به زبان آدمیزاد', contents: 'فهرست مطالب' },
+    page: { first: 'مقدمه', contents: 'فهرست مطالب' },
     title: 'مهندسی LLM به زبان آدمیزاد',
     subtitle: 'از معماری و آموزش تا اجرای سریع مدل‌های زبانی',
     edition: 'ویرایش اول',

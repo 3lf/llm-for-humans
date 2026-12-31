@@ -1,7 +1,7 @@
 <div dir="rtl">
 
 <!-- web-only:start -->
-<p align="center" dir="rtl"><a href="part-07.md">بخش قبلی</a> · <a href="README.md#فهرست-مطالب">فهرست جلد دوم</a> · <a href="README.md#مهندسی-llm-به-زبان-آدمیزاد">اول کتاب</a></p>
+<p align="center" dir="rtl"><a href="part-07.md">بخش قبلی</a> · <a href="README.md#فهرست-مطالب">فهرست جلد دوم</a> · <a href="README.md#مقدمه">اول کتاب</a></p>
 <!-- web-only:end -->
 
 <br>
@@ -1594,7 +1594,7 @@ q = 1 - 0.05^{1/n}
 <!-- web-only:end -->
 
 <!-- web-only:start -->
-<p align="center" dir="rtl"><a href="part-07.md">بخش قبلی</a> · <a href="README.md#فهرست-مطالب">فهرست جلد دوم</a> · <a href="README.md#مهندسی-llm-به-زبان-آدمیزاد">اول کتاب</a></p>
+<p align="center" dir="rtl"><a href="part-07.md">بخش قبلی</a> · <a href="README.md#فهرست-مطالب">فهرست جلد دوم</a> · <a href="README.md#مقدمه">اول کتاب</a></p>
 <!-- web-only:end -->
 
 </div>

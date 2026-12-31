@@ -10,6 +10,7 @@ import { lint } from '../lint.mjs';
 import { buildSource, joinParts } from '../prepare.mjs';
 import { readBook, sourceFiles } from '../parts.mjs';
 import { sourceRoot } from '../book.mjs';
+import { volumes } from '../volumes.mjs';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const root = mkdtempSync(join(tmpdir(), 'press-'));
@@ -276,11 +277,11 @@ test('each part has links to its neighbours and the contents at both ends', () =
 
 test('the PDF merge keeps code lines, part links and all chapter questions', () => {
   const blob = 'https://example.org/blob/v1';
-  for (const [book, first, count] of [['basics', 'مقدمه', 30], ['engineering', 'مهندسی LLM به زبان آدمیزاد', 29]]) {
+  for (const [book, count] of [['basics', 30], ['engineering', 29]]) {
     const merged = joinParts(repo, `${book}/README.md`, blob);
     assert.doesNotMatch(merged, /<a id="ico[0-9]+"/u);
     const questions = [];
-    const result = onePage(merged, { first, contents: 'فهرست مطالب' }, questions);
+    const result = onePage(merged, volumes[book].page, questions);
     assert.equal(questions.length, count);
     assert.doesNotMatch(result, /\]\(part-\d+\.md#|web-only:/u);
     assert.match(result, /\]\(\.\.\/(basics|engineering)\/part-\d+\.md#/u);

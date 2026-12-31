@@ -1,7 +1,7 @@
 <div dir="rtl">
 
 <!-- web-only:start -->
-<p align="center" dir="rtl"><a href="README.md#مهندسی-llm-به-زبان-آدمیزاد">مقدمه</a> · <a href="README.md#فهرست-مطالب">فهرست جلد دوم</a> · <a href="part-02.md">بخش بعدی</a></p>
+<p align="center" dir="rtl"><a href="README.md#مقدمه">مقدمه</a> · <a href="README.md#فهرست-مطالب">فهرست جلد دوم</a> · <a href="part-02.md">بخش بعدی</a></p>
 <!-- web-only:end -->
 
 <br>
@@ -1531,7 +1531,7 @@ t = t_\text{start} + \frac{\text{bytes}}{\text{bandwidth}}
 اگه می‌خوای داخل کارت رو ببینی، توی [فصل GPU از کتاب How to Scale Your Model](https://jax-ml.github.io/scaling-book/gpus/) مسیر رسیدن داده به واحد محاسبه رو دنبال کن.
 
 <!-- web-only:start -->
-<p align="center" dir="rtl"><a href="README.md#مهندسی-llm-به-زبان-آدمیزاد">مقدمه</a> · <a href="README.md#فهرست-مطالب">فهرست جلد دوم</a> · <a href="part-02.md">بخش بعدی</a></p>
+<p align="center" dir="rtl"><a href="README.md#مقدمه">مقدمه</a> · <a href="README.md#فهرست-مطالب">فهرست جلد دوم</a> · <a href="part-02.md">بخش بعدی</a></p>
 <!-- web-only:end -->
 
 </div>
