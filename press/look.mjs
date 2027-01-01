@@ -24,6 +24,7 @@ const BOOKS = {
 .cover .deck { bottom: 36u; width: 200u; text-wrap: balance; }
 /* Keep each figure close to its text. */
 .diagram[data-name='vis-04-llm-architecture-families'] { --figure: 284u; }
+.diagram[data-name='vis-05-prompt-anatomy'] { --figure: 282u; }
 .diagram[data-name='vis-07-sampling-controls'] { --figure: 272u; }
 .diagram[data-name='vis-08-message-stack'] { --figure: 222u; }
 .diagram[data-name='vis-09-conversation-context-growth'] { --figure: 264u; }
@@ -41,6 +42,8 @@ const BOOKS = {
 .diagram[data-name='vis-34-rag-evaluation'] { --figure: 260u; }
 .diagram[data-name='vis-37-safe-coding-agent-workflow'] { --figure: 277u; }
 .diagram[data-name='vis-45-closed-vs-open-weight-models'] { --figure: 250u; }
+/* Start the optional Python example on a new page. */
+.chapter[data-chapter='4'] h2[id^='بخش-عملی-فصل-۴-'] { break-before: page; }
 /* Leave space for the last lines on the same page. */
 .chapter[data-chapter='5'] .chapter-body { --gap: 8.5u; }
 .chapter[data-chapter='5'] tbody td { padding-block: 4u; }

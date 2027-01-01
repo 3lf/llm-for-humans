@@ -78,69 +78,25 @@ def next_token() -> Fig:
 
 
 @figure("vis-05-prompt-anatomy")
-def anatomy() -> Fig:
+def prompt_comparison() -> Fig:
     fig = canvas(540)
-    parts = [
-        ("نقش", "user", "violet"),
-        ("هدف", "target", "amber"),
-        ("قیدها", "sliders", "red"),
-        ("ورودی", "doc", "main"),
+    fig.text(706, 56, "همکارت می‌پرسه", 26, "main", 800, "right")
+    fig.node(274, 20, 240, 78, "جواب اول مدل", color="amber", kind="solid", size=27)
+    fig.node(12, 20, 252, 78, "درخواست دوم تو", kind="black", size=27)
+    rows = [
+        ("چقدر دیر؟", "یک هفته", "پنجشنبه به‌جای\nسه‌شنبه می‌فرستم"),
+        ("چرا دیر شد؟", "حجم بالای سفارش‌ها", "دلیل تأخیر رو ننویس"),
+        ("چی قول بدم؟", "۱۵ درصد تخفیف", "سه‌شنبه ظهر نسخه\nنیمه‌کاره رو می‌فرستم"),
     ]
-    model = fig.machine(272, 270, 88, "مدل", 38)
-    for i, (name, icon, color) in enumerate(parts):
-        kind = "solid" if name == "هدف" else "soft"
-        box = fig.node(
-            452, 28 + i * 124, 240, 102, name, "", icon, color, kind, 36, icon_size=48
-        )
-        fig.route(
-            [(box.x - 8, box.cy), (410, box.cy), (410, 270), model.side("r", 10)],
-            "gray",
-            head=i == 3,
-        )
-    fig.link(
-        model,
-        fig.node(
-            22,
-            206,
-            124,
-            128,
-            "خروجی",
-            "",
-            "ok",
-            "teal",
-            size=28,
-            stack=True,
-            icon_size=46,
-        ),
-    )
-    return fig
-
-
-@figure("vis-06-prompt-iteration-loop")
-def loop() -> Fig:
-    """One change in each round, then the same test again."""
-    fig = canvas(396)
-    w, h, xs = 194, 112, (502, 263, 24)
-    steps = [
-        ("نسخه اولیه", "doc", 0, 0, "main", "black"),
-        ("اجرا", "send", 1, 0, "main", "soft"),
-        ("بررسی خروجی", "search", 2, 0, "main", "soft"),
-        ("یک تغییر", "pencil", 2, 1, "amber", "solid"),
-        ("نسخه تازه", "doc", 1, 1, "main", "soft"),
-    ]
-    boxes = []
-    for name, icon, column, row, color, kind in steps:
-        x, y = xs[column], 32 + row * 212
-        boxes.append(
-            fig.node(x, y, w, h, name, "", icon, color, kind, 27, True, icon_size=42)
-        )
-    first, run, look, change, revised = boxes
-    fig.link(first, run, "l r")
-    fig.link(run, look, "l r")
-    fig.link(look, change, "b t")
-    fig.link(change, revised, "r l")
-    fig.link(revised, run, "t b", color="amber", width=3.4)
-    fig.label(599, revised.cy, "تکرار", "loop", "amber", 29, 800)
+    body_size = 26
+    for i, (question, answer, request) in enumerate(rows):
+        y = 110 + i * 140
+        model = fig.key(274, y, 240, 128, COLORS["amber"][1], COLORS["amber"][0])
+        user = fig.key(12, y, 252, 128)
+        fig.text(706, model.cy, question, body_size, "main", 750, "right")
+        fig.text(model.cx, model.cy, answer, body_size, "amber", 550)
+        top = user.cy - request.count("\n") * body_size * 0.75
+        fig.text(user.cx, top, request, body_size, "main", 550)
     return fig
 
 
