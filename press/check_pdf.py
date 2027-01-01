@@ -23,6 +23,7 @@ from urllib.parse import unquote, urlsplit
 
 import pikepdf
 import pypdfium2
+from check_epub import same_cover
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "engineering/code"))
 
@@ -183,15 +184,18 @@ def look_at_pages(
     parts: int,
     source: Counter,
     footers: set[int],
+    cover: bytes,
 ) -> list[str]:
-    """Find empty pages, lost numbers or words, and paper pages that are not white."""
+    """Check the cover, page numbers, words and white pages inside the print edition."""
     found, without, words = check_headings(document), [], Counter()
     for number, page in enumerate(document, 1):
         image = page.render(scale=0.5).to_numpy()
         if (image == image[0, 0]).all():
             found.append(f"page {number} is empty")
         corners = image[[1, 1, -2, -2], [1, -2, 1, -2]]
-        if paper and (corners < 248).any():
+        if number == 1 and not same_cover(cover, page):
+            found.append("page 1 does not match the colour cover of this volume")
+        if paper and number > 1 and (corners < 248).any():
             found.append(f"page {number} is not white")
         width, height = page.get_size()
         letters = page.get_textpage()
@@ -252,6 +256,8 @@ def check(book: str, version: str | None) -> list[str]:
     stated = int(re.search(r"([۰-۹]+) صفحه", readme)[1].translate(DIGITS))
     built = (ROOT / "press/.build" / book / "book.md").read_text("utf-8")
     source = words_of(re.sub(r"<!--.*?-->|<[^>]+>", "", built, flags=re.DOTALL))
+    volume = {"basics": 1, "engineering": 2}[book]
+    cover = (ROOT / "images/art" / f"cover-{volume}.jpg").read_bytes()
     errors, lengths = [], []
     for folder in (book, f"{book}-print"):
         (file,) = (ROOT / "press/dist" / folder).glob("llm-*.pdf")
@@ -288,7 +294,7 @@ def check(book: str, version: str | None) -> list[str]:
         found += check_links(links, book, version, snippets)
         with pypdfium2.PdfDocument(file) as document:
             found += look_at_pages(
-                document, folder.endswith("-print"), len(parts), source, footers
+                document, folder.endswith("-print"), len(parts), source, footers, cover
             )
         print(
             f"{file.name}: {pages} pages, {file.stat().st_size / 1e6:.1f} MB,"

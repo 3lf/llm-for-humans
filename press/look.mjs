@@ -107,7 +107,7 @@ export async function buildLook({ outDir, book, parts, print, cover, edition, da
   for (const name of icons) cpSync(join(UI, `${name}.svg`), join(theme, `fonts/ui/${name}.svg`));
   const art = join(theme, 'fonts/art');
   mkdirSync(art);
-  cpSync(join(here, coverFile(book, print)), join(art, 'cover.jpg'));
+  cpSync(join(here, coverFile(book)), join(art, 'cover.jpg'));
   if (!print) await drawArt(art, book, parts.length);
 
   const read = (file) => readFileSync(join(here, file), 'utf8');

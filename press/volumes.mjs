@@ -41,8 +41,8 @@ export const volumes = {
   },
 };
 
-/** The finished cover with all its words, for a screen or for paper. The PDFs and the EPUBs use the same file. */
-export const coverFile = (book, paper = false) => `../images/art/cover-${volumes[book].number}${paper ? '-paper' : ''}.jpg`;
+/** All PDF and EPUB editions use the same colour cover for each volume. */
+export const coverFile = (book) => `../images/art/cover-${volumes[book].number}.jpg`;
 
 export function epubVariants({ stem, imageFormulas, title }) {
   const variants = [{ name: stem, math: 'mathml' }];

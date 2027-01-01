@@ -12,7 +12,7 @@
 
 <p align="center" dir="rtl"><a href="../README.md">هر&nbsp;دو&nbsp;جلد</a> · <a href="../basics/README.md">جلد&nbsp;اول</a> · <a href="part-01.md#فصل-۱-از-متن-تا-احتمال-توکنایزر-امبدینگ-و-نمونه‌گیری">فصل&nbsp;اول</a> · <a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book.pdf">دانلود&nbsp;PDF</a><br>
 <sub>روی گوشی <a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book.epub">EPUB</a> رو بگیر تا اندازه متن دست خودت باشه. اگه فرمول‌ها به‌هم ریختن، <a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book-images.epub">EPUB با عکس فرمول‌ها</a> رو بگیر. برای دیدن جزئیات شکل‌ها، توی PDF با دو انگشت زوم کن.</sub><br>
-<sub><a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book-print.pdf">PDF چاپی</a> (۱۷٫۵ مگابایت) پس‌زمینه سفید داره. برای چاپ روی A4 گزینه Fit رو بزن. عطف کتاب سمت راسته.</sub></p>
+<sub>توی <a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book-print.pdf">PDF چاپی</a> (۱۸ مگابایت) جلد دودیه و صفحه‌های داخلی زمینه سفید دارن. برای چاپ روی A4 گزینه Fit رو بزن. عطف کتاب سمت راسته.</sub></p>
 
 <p align="center" dir="rtl">از <a href="#مهندسی-llm-به-زبان-آدمیزاد">مقدمه</a> شروع کن یا از <a href="#فهرست-مطالب">فهرست</a> برو سراغ فصلی که می‌خوای.</p>
 

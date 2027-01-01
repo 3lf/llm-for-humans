@@ -90,7 +90,7 @@ node content.mjs split engineering/part-03.md .build/split
 
 ## نسخه چاپی
 
-نسخه چاپی صفحه‌های سفید، خط‌های نازک و طرح‌های خطی داره تا جوهر کمتری ببره. صفحه‌بندیش با نسخه نمایشگر یکیه:
+نسخه چاپی هم جلد رنگی داره. زمینهٔ جلد اول نارنجیه و زمینهٔ جلد دوم دودی. صفحه‌های داخلی زمینهٔ سفید، خط‌های نازک و طرح‌های خطی دارن تا جوهر کمتری ببرن. صفحه‌بندی هر کتاب توی هر دو نسخه یکیه.
 
 ```bash
 npm run basics print
@@ -230,7 +230,7 @@ uv run --group pictures python ../../images/front/source/build.py
 | صفحه اول: <code dir="ltr">images/front</code> | [`images/front/source/build.py`](../images/front/source/build.py) | مرورگر Playwright |
 | کلیدها و پیچ‌ها: <code dir="ltr">images/art</code> | [`images/scenes/build.py`](../images/scenes/build.py) | مک با کارت گرافیک؛ هر پیچ حدود یه دقیقه |
 
-جلدها رو این کدها نمی‌سازن. <code dir="ltr">images/art/cover-1.jpg</code> و <code dir="ltr">cover-2.jpg</code> عکس آمادهٔ جلدن و همهٔ نوشته‌ها توی خود عکسه. PDF مطالعه و EPUBها همین فایل رو برمی‌دارن. جلد نسخهٔ چاپی توی <code dir="ltr">cover-1-paper.jpg</code> و <code dir="ltr">cover-2-paper.jpg</code> هست. هر چهار تا ۲۰۰۰ در ۲۸۲۴ پیکسلن. اگه نوشتهٔ جلد عوض شد، `cover` توی [`volumes.mjs`](volumes.mjs) رو هم عوض کن. اون متن توی PDF دیده نمی‌شه، ولی جست‌وجو و صفحه‌خوان‌ها ازش استفاده می‌کنن.
+جلدها رو این کدها نمی‌سازن. <code dir="ltr">images/art/cover-1.jpg</code> و <code dir="ltr">cover-2.jpg</code> عکس‌های آمادهٔ دو جلدن. هر عکس ۲۰۰۰ در ۲۸۲۴ پیکسله و همهٔ نوشته‌های جلد توی خود عکسه. برای هر کتاب، PDF مطالعه، PDF چاپی و EPUB از همون عکس استفاده می‌کنن. اگه نوشتهٔ جلد عوض شد، `cover` توی [`volumes.mjs`](volumes.mjs) رو هم عوض کن. اون متن توی PDF دیده نمی‌شه، ولی جست‌وجو و صفحه‌خوان‌ها ازش استفاده می‌کنن.
 
 توی PDF، ایموجی‌های ✅ و ❌ کلید می‌شن و بقیه ایموجی‌ها، به‌جز صورتک‌های وسط جمله، نمیان.
 

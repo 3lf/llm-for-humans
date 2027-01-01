@@ -12,7 +12,7 @@
 
 <p align="center" dir="rtl"><a href="../README.md">هر&nbsp;دو&nbsp;جلد</a> · <a href="../engineering/README.md">جلد&nbsp;دوم</a> · <a href="part-01.md#مدل‌های-زبانی-بزرگ-llm-چی-هستن-اصلاً-">فصل&nbsp;اول</a> · <a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book.pdf">دانلود&nbsp;PDF</a><br>
 <sub>روی گوشی <a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book.epub">EPUB</a> رو بگیر تا اندازه متن دست خودت باشه. برای دیدن جزئیات شکل‌ها، توی PDF با دو انگشت زوم کن.</sub><br>
-<sub><a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book-print.pdf">PDF چاپی</a> (۹٫۵ مگابایت) پس‌زمینه سفید داره. برای چاپ روی A4 گزینه Fit رو بزن. عطف کتاب سمت راسته.</sub></p>
+<sub>توی <a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book-print.pdf">PDF چاپی</a> (۱۰ مگابایت) جلد نارنجیه و صفحه‌های داخلی زمینه سفید دارن. برای چاپ روی A4 گزینه Fit رو بزن. عطف کتاب سمت راسته.</sub></p>
 
 <p align="center" dir="rtl">از <a href="#مقدمه-">مقدمه</a> شروع کن یا از <a href="#فهرست-مطالب-">فهرست</a> برو سراغ فصلی که می‌خوای.</p>
 

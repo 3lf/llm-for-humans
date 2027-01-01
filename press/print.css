@@ -13,7 +13,7 @@
 .question > .key { line-height: 19u; }
 .answer-details .question > .key { line-height: 15.5u; }
 
-/* Line drawings in the place of the pictures. Only the cover has a picture for paper. */
+/* Keep the colour cover. Use line drawings for the part and chapter pages. */
 .dial b { position: absolute; width: 60u; height: 40u; margin: -20u -30u; font: 850 27u/40u var(--display); text-align: center; color: #9a9da5; }
 .dial b.on { font-weight: 900; font-size: 34u; color: #000000; }
 .chapter-opener { border-bottom: 1.5u solid #000000; }
