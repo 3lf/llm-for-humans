@@ -1,32 +1,59 @@
-"""Pictures 1 to 9 of the practical book."""
+"""Pictures 1 to 3 and 5 to 9 of the practical book."""
 
-import random
-
-from figlib import BLACK, COLORS, WHITE, Fig, canvas, fa, figure
+from figlib import BLACK, COLORS, EDGE, FAINT, WHITE, Axes, Fig, canvas, fa, figure
 
 
 @figure("vis-01-tokenization-pipeline")
 def tokens() -> Fig:
     fig = canvas(700)
-    words = ["هوش", "مصنوع", "ی", "آینده", "رو", "تغییر", "می", "ده"]
-    ids = ["15234", "8891", "322", "41205", "987", "33412", "678", "2901"]
-    text = fig.node(
-        100, 30, 520, 76, "هوش مصنوعی آینده رو تغییر می‌ده", kind="black", size=30
-    )
+    pieces = [
+        ("چ", 5350),
+        ("ای", 3410),
+        (" رو", 15281),
+        (" دم", 58899),
+        (" کردم", 184643),
+    ]
+    message = "".join(word for word, _ in pieces)
+    text = fig.node(130, 20, 460, 68, message, kind="black", size=30)
     tokenizer = fig.node(
-        250, 152, 220, 68, "توکنایزر", "", "scissors", "amber", size=28
+        258, 130, 204, 64, "توکنایزر", "", "scissors", "amber", size=27
     )
     fig.link(text, tokenizer)
-    area = fig.panel(16, 268, 688, 270)
+    area = fig.panel(20, 236, 680, 264)
     fig.link(tokenizer, area, "b t")
-    fig.text(680, 300, "توکن‌ها", 26, "main", 700, "right")
-    fig.text(680, 508, "شناسه‌ها", 26, "gray", 700, "right")
-    for i, (word, number) in enumerate(zip(words, ids, strict=True)):
-        x = 700 - 6 - (i + 1) * 78 - i * 6.4
-        a = fig.node(x, 330, 78, 58, word, size=25, r=10)
-        b = fig.node(x, 422, 78, 58, number, color="gray", size=24, r=10)
-        fig.link(a, b, gap=4, width=2.2)
-    fig.link(area, fig.machine(360, 626, 58, "مدل", 27), "b t")
+    fig.text(684, 264, "توکن‌ها", 25, "main", 700, "right")
+    fig.text(684, 470, "شناسه‌ها", 25, "gray", 700, "right")
+
+    def space(x, y, color=BLACK):
+        fig.path([(x - 8, y), (x - 8, y + 6), (x + 8, y + 6), (x + 8, y)], color, 2.6)
+
+    for i, (word, number) in enumerate(pieces):
+        x = 564 - i * 132
+        token = fig.node(x, 288, 120, 56, r=10)
+        cx = token.cx
+        if word.startswith(" "):
+            space(cx + (30 if word == " کردم" else 16), token.cy)
+            cx -= 12
+        fig.text(cx, token.cy, word.strip(), 27, BLACK, 750)
+        key = fig.node(x, 382, 120, 56, fa(str(number)), color="gray", size=26, r=10)
+        fig.link(token, key, gap=5, width=2.2)
+
+    space(674, 530, "gray")
+    fig.text(658, 530, "یعنی فاصله", 24, "gray", 600, "right")
+    fig.line(20, 588, 236, 588, FAINT)
+    fig.text(360, 588, "شماره‌های بغل هم", 25, "main", 750)
+    fig.line(484, 588, 700, 588, FAINT)
+
+    word, number = pieces[2]
+    first = fig.node(368, 620, 224, 62, color="amber", kind="solid")
+    fig.text(510, first.cy, fa(str(number)), 26, BLACK, 750)
+    space(452, first.cy)
+    fig.text(428, first.cy, word.strip(), 26, BLACK, 750)
+
+    second = fig.node(128, 620, 224, 62)
+    fig.text(296, second.cy, fa(str(number + 1)), 26, BLACK, 750)
+    space(154, second.cy)
+    fig.text(168, second.cy, "Policy", 26, BLACK, 750, "left")
     return fig
 
 
@@ -146,101 +173,46 @@ def loop() -> Fig:
 
 @figure("vis-02-embedding-semantic-map")
 def meaning_map() -> Fig:
-    """Words with a near meaning stand near each other."""
+    """Each grid square is one step to the right or up."""
     fig = canvas(680)
-    text = fig.node(500, 26, 196, 74, "متن", "", "docs", "main", size=29)
-    vector = fig.node(230, 26, 216, 74, "بردار معنایی", "", "sliders", "amber", size=27)
-    fig.link(text, vector)
-    area = fig.panel(24, 158, 672, 498, color="gray")
-    fig.link(vector, area, "b t.468")
-    for k in range(1, 6):  # a quiet coordinate grid
-        fig.divide(24 + 112 * k, 166, 24 + 112 * k, 648)
-        if k < 5:
-            fig.divide(32, 158 + 100 * k, 688, 158 + 100 * k)
-    for cx, cy, rx, ry, color, title in (
-        (462, 322, 212, 138, "amber", "حیوانات"),
-        (222, 536, 176, 100, "violet", "خوراکی‌ها"),
-    ):
+    axes = Axes(fig, 66, 76, 528, 528, (0, 8), (0, 8))
+    left, bottom = axes.spot(0, 0)
+    for cx, cy, rx, ry in ((282, 156, 188, 134), (554, 440, 152, 114)):
         fig.raw(
             f'<ellipse class="art" cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" '
-            f'fill="{COLORS[color][1]}" '
-            f'stroke="{COLORS[color][0]}" stroke-width="2.4"/>'
+            f'fill="{COLORS["violet"][1]}" fill-opacity="0.72" '
+            f'stroke="{EDGE["violet"]}" stroke-width="2"/>'
         )
-        fig.text(cx, cy - ry + 40, title, 29, color, 800)
-    points = [
-        (562, 326, "ببر", "amber"),
-        (372, 326, "گربه", "amber"),
-        (478, 388, "شیر", "amber"),
-        (300, 560, "موز", "violet"),
-        (150, 560, "سیب", "violet"),
-    ]
-    for x, y, name, color in points:
-        fig.dot(x, y, 10, color)
-        fig.text(x, y + 34, name, 27, color, 700)
-    fig.route([(544, 326), (390, 326)], "main", "9 8", both=True)
-    fig.text(467, 298, "شباهت بیشتر", 24, "main", 700)
-    return fig
 
+    for i in range(1, 9):
+        x, y = axes.spot(i, i)
+        fig.divide(x, bottom, x, 46, EDGE["violet"])
+        fig.divide(left, y, 646, y, EDGE["violet"])
+        fig.line(x, bottom, x, bottom + 8, "main", 2.5)
+        fig.line(left - 8, y, left, y, "main", 2.5)
+        fig.text(x, bottom + 34, fa(i), 26, BLACK, 650)
+        fig.text(left - 32, y, fa(i), 26, BLACK, 650)
+    fig.arrow(left, bottom, 666, bottom, "main", 3.5)
+    fig.arrow(left, bottom, left, 24, "main", 3.5)
+    fig.text(690, bottom, "x", 28, "main", 700)
+    fig.text(30, 32, "y", 28, "main", 700)
+    fig.text(left - 32, bottom + 34, fa(0), 26, BLACK, 650)
+    fig.text(546, 152, "حیوانات", 27, "gray", 700, halo=True)
+    fig.text(320, 440, "خوراکی‌ها", 27, "gray", 700, halo=True)
 
-@figure("vis-04-llm-architecture-families")
-def architectures() -> Fig:
-    """MoE wakes only some experts, SSM lets a long text flow, diffusion cleans all of
-    it at once."""
-    fig = canvas(850)
-    fig.panel(20, 20, 680, 284, color="amber")
-    fig.text(676, 54, "MoE", 30, "amber", 800, "right")
-    fig.diamond(560, 172, 200, 120, "مسیریاب", "amber", 27)
-    for k in range(6):
-        on = k in (1, 3)
-        fig.node(
-            330 - (k % 3) * 108,
-            58 + (k // 3) * 136,
-            80,
-            80,
-            "",
-            "",
-            "chip",
-            "amber" if on else "gray",
-            "solid" if on else "line",
-            icon_size=42,
-        )
-    fig.route([(452, 166), (262, 166), (262, 146)], "amber")
-    fig.route([(452, 176), (370, 176), (370, 188)], "amber")
-    fig.label(560, 268, "متخصص فعال", "chip", "amber", 25)
-
-    fig.panel(20, 326, 680, 168, color="gray")
-    fig.text(676, 360, "SSM / Mamba", 30, "gray", 800, "right")
-    fig.rect(20, 396, 680, 68, "gray", r=0, width=0)
-    fig.text(360, 430, "متن بلند", 30, "gray", 700)
-    for x in (640, 560, 160, 80):
-        fig.route([(x + 14, 430), (x - 14, 430)], "gray", width=3)
-
-    fig.panel(20, 516, 680, 314, color="violet")
-    fig.text(676, 550, "Diffusion LLM", 30, "violet", 800, "right")
-    tiles = [
-        fig.node(x, 586, 168, 150, color="violet", kind="soft" if k == 2 else "line")
-        for k, x in enumerate((508, 276, 44))
-    ]
-    noise = random.Random(4)
-    for _ in range(46):
-        fig.dot(
-            592 + noise.uniform(-66, 66), 661 + noise.uniform(-56, 56), 2.6, "violet"
-        )
-    for k in range(4):  # half clean: broken lines
-        y, x = 616 + k * 30, 424
-        while x > 304:
-            w = min(noise.uniform(9, 34), x - 292)
-            fig.raw(
-                f'<path class="art" d="M{x} '
-                f'{y + noise.uniform(-5, 5):.1f}h{-w:.1f}" '
-                f'stroke="{COLORS["violet"][0]}" stroke-width="5" '
-                'stroke-linecap="round" stroke-opacity="0.8"/>'
-            )
-            x -= w + 14
-    fig.lines(194, 616, 128, 4, "violet", 30, 0.6, 6)
-    fig.link(tiles[0], tiles[1])
-    fig.link(tiles[1], tiles[2])
-    fig.text(360, 786, "پالایش موازی", 28, "violet", 700)
+    for x, y, name, offset in (
+        (2, 6, "گربه", 58),
+        (3, 8, "ببر", -58),
+        (4, 7, "شیر", 58),
+        (7, 2, "موز", -58),
+        (8, 3, "سیب", 58),
+    ):
+        px, py = axes.spot(x, y)
+        fig.dot(px, py, 13, WHITE)
+        fig.dot(px, py, 10, "amber" if name == "شیر" else "main")
+        fig.text(px + offset, py - 12, name, 28, "main", 750, halo=True)
+        coordinates = f"\u2066({fa(x)}، {fa(y)})\u2069"
+        fig.text(px + offset, py + 21, coordinates, 25, "main", 650, halo=True)
     return fig
 
 
