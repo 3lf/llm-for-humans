@@ -39,7 +39,7 @@ float key(vec3 p) { float t = 1. - .10 * clamp(p.y / .16, 0., 1.); float d = sla
 Surface keySurface(float id, vec3 p, inout vec3 n, vec3 paint, vec3 letter) { n = normalize(n + wobble(p * 130. + id) * .02); Surface s = satin(paint, .40, .04); if (n.y > .7) { vec2 uv = p.xz / .524 + .5; s = ink(s, textureLod(t3, vec2((clamp(uv.x, .02, .98) + id) / 9., uv.y), 0.).r, letter); } return s; }
 `;
 
-/* The cover of volume 1: the machine is closed, a line of words runs through it and gives «آزاد». */
+/* The machine of volume 1, for the banners: it is closed, and a line of words runs through it. */
 SCENES.device = { curve: 0.4, consts: { PACE: '.88', STEPS: '150', BOUNCES: '6', FAR: '60.', CLIP: '6.', NEAR: '.0006', FINE: '.0008', BODYC: '0xf4f2ec', ACCENT: '0xff5a1f', GROUND: '0xff6a2b', SCREENPOWER: '1.15', CAM_X: '-6.2', CAM_Y: '8.4', CAM_Z: '10.5', AIM_X: '.0', AIM_Y: '-.75', AIM_Z: '0.', ZOOM: '4.05' }, code: GROUNDED + MACHINE + `
 const int LIGHTS = 2;
 Light lightAt(int i) { if (i == 0) return Light(vec3(-5.2, 9.5, -3.6), vec3(1.5, .2, -1.3), vec3(1.0, 1.0, 1.3), vec3(23., 22., 20.)); return Light(vec3(8., 4., 7.), vec3(1.4, 0., -1.6), vec3(0., 1.8, 0.), vec3(1.6, 1.6, 1.7)); }
@@ -71,8 +71,8 @@ Surface surfaceAt(float m, vec3 p, inout vec3 n) {
   return shellSurface(m, p, n, TOP);
 }` };
 
-/* The cover of volume 2: the same machine, taken apart. It takes in «آزاد» and gives the next word, «بشیم». ONLY shows one layer. */
-SCENES.apart = { curve: 0.4, consts: { PACE: '.80', STEPS: '190', BOUNCES: '6', FAR: '80.', CLIP: '4.', NEAR: '.0007', FINE: '.0009', BODYC: '0xf4f2ec', ACCENT: '0xff5a1f', GROUND: '0x1d1f24', SCREENPOWER: '1.15', CAM_X: '-8.6', CAM_Y: '7.6', CAM_Z: '10.6', AIM_X: '0.', AIM_Y: '3.2', AIM_Z: '0.', ZOOM: '3.6', RISE: '1.02', ONLY: '-1.', BELT: '0.', BELTY: ".50", FIRST: "3.02", LEAVES: '-1.', OUTX: '-2.72' }, code: GROUNDED + MACHINE + `
+/* The machine of volume 2, taken apart. ONLY is the layer in the picture: 0 is the lower shell, 7 the upper one. */
+SCENES.apart = { curve: 0.4, consts: { PACE: '.80', STEPS: '190', BOUNCES: '6', FAR: '80.', CLIP: '4.', NEAR: '.0007', FINE: '.0009', BODYC: '0xf4f2ec', ACCENT: '0xff5a1f', GROUND: '0x1d1f24', SCREENPOWER: '1.15', CAM_X: '-8.6', CAM_Y: '7.6', CAM_Z: '10.6', AIM_X: '0.', AIM_Y: '3.2', AIM_Z: '0.', ZOOM: '3.6', ONLY: '7.' }, code: GROUNDED + MACHINE + `
 const int LIGHTS = 3;
 Light lightAt(int i) { if (i == 0) return Light(vec3(-7.2, 11.5, 3.6), vec3(1.2, .2, 1.3), vec3(1.0, 1.4, -.9), vec3(24., 23.5, 22.)); if (i == 1) return Light(vec3(8., 6., -5.), vec3(1.2, 0., 1.4), vec3(0., 2.6, 0.), vec3(7., 7.6, 9.)); return Light(vec3(3., 3., 11.), vec3(2.2, 0., 0.), vec3(0., 2.2, 0.), vec3(1.5, 1.5, 1.6)); }
 vec3 sky(vec3 d, bool mirror) { vec3 c = mix(vec3(.10, .105, .12), vec3(.34, .36, .42), smoothstep(-.2, .9, d.y)); if (mirror) c += vec3(1.0, .98, .92) * smoothstep(.72, .96, dot(d, normalize(vec3(-.5, .75, .35)))); return c; }
@@ -105,23 +105,11 @@ vec2 part(vec3 p, float k) { // p.y = 0 is the lower face of the part
   return b;
 }
 vec2 map(vec3 p) {
-  if (ONLY > -.5) { vec2 best = vec2(p.y + .02, 0.); float bound = box(p - vec3(0., .35, 0.), vec3(1.85, .45, 1.4), .1); if (bound > .3) return vec2(min(best.x, bound - .08), 0.); vec2 b = part(p, ONLY); near(best, b.x, b.y + ONLY * 1000.); return best; }
-  vec2 best = vec2(blend(p.y + .9, 13. - dot(p.xz, vec2(.63, -.777)), 11.), 0.); if (BELT > .5) { // the line of words runs through the opened machine: the text so far on the right
-    float belt = box(p - vec3(0., BELTY, -.10), vec3(16., .055, .40), .02); near(best, belt, 12020.);
-    if (abs(p.y - BELTY - .15) < .5 && abs(p.z + .10) < .7 && (p.x > 1.7 || (LEAVES > -.5 && p.x < -1.7))) { bool right = p.x > 0.; float c = right ? clamp(floor((p.x - FIRST) / .66 + .5), 0., 6.) : 0.; vec3 q = p - vec3(right ? FIRST + c * .66 : OUTX, BELTY + .057, -.10); near(best, key(q), 12040. + (right ? c : 20.)); }
-  }
-  float bound = box(p - vec3(0., RISE * 3.7, 0.), vec3(1.85, RISE * 3.7 + .75, 1.4), .1); if (bound > .4) { if (bound - .1 < best.x) return vec2(bound - .1, 0.); return best; }
-  float k = clamp(floor(p.y / RISE), 0., 7.);
-
-  for (float i = 0.; i < 1.5; i++) { float q = k + i * (fract(p.y / RISE) > .5 ? 1. : -1.); if (q < 0. || q > 7.) continue; vec3 w = vec3(p.x, p.y - q * RISE, p.z); vec2 b = part(w, q); near(best, b.x, b.y + q * 1000.); }
-  float gone = min(abs(p.y - (k - 1.) * RISE), abs(p.y - (k + 2.) * RISE)); best.x = min(best.x, max(gone - .75, .06));
-  float line = max(posts(p) - .010, max(-p.y + .3, p.y - RISE * 7.1)); near(best, line, 1.5 + 9000.); return best;
+  vec2 best = vec2(p.y + .02, 0.); float bound = box(p - vec3(0., .35, 0.), vec3(1.85, .45, 1.4), .1); if (bound > .3) return vec2(min(best.x, bound - .08), 0.);
+  vec2 b = part(p, ONLY); near(best, b.x, b.y + ONLY * 1000.); return best;
 }
 Surface surfaceAt(float m, vec3 p, inout vec3 n) {
-  if (m > 12039.) { float c = m - 12040.; bool left = c > 19.5; vec3 q = p - vec3(left ? OUTX : FIRST + c * .66, BELTY + .057, -.10); bool hot = left || c < .5; return keySurface(left ? LEAVES : c < 6.5 ? 6. - c : 7., q, n, hot ? rgb(ACCENT) : vec3(.90, .885, .85), hot ? vec3(1.) : vec3(.02)); }
-  if (m > 12000.) { float line = smoothstep(.012, .004, abs(fract(p.x / .165) - .5) * .165); n = normalize(n + wobble(p * 60.) * .05); return satin(vec3(.075, .077, .086) * (1. + 1.2 * line), .55, .04); }
-  if (m > 9000.) return metal(vec3(.62, .62, .64), .3);
-  float k = floor(m / 1000. + .0001); m -= k * 1000.; vec3 q = vec3(p.x, p.y - (ONLY > -.5 ? 0. : k * RISE), p.z);
+  float k = floor(m / 1000. + .0001); m -= k * 1000.; vec3 q = p;
   if (m > 199.5) { float id = mod(m - 200., 5.), row = floor((m - 200.) / 5.); vec3 w = vec3(q.x - (id - 2.) * .60, q.y - .075, q.z - (row - 1.) * .60); float word = 4. - id + (2. - row); bool hot = word > 5.5; return keySurface(word, w * 1.02, n, hot ? rgb(ACCENT) : vec3(.88, .87, .84), hot ? vec3(1) : vec3(.02)); }
   if (k > 6.5) return shellSurface(m, q, n, TOP); if (m < .5) return satin(rgb(GROUND), .6, .03);
   if (m < 4.5) return plastic(rgb(BODYC) * .96, p, n); if (m < 50.5) return satin(rgb(ACCENT), .35, .04); if (m < 51.5) return satin(vec3(.03), .4, .04); if (m < 52.5) return metal(vec3(.78, .78, .80), .3);

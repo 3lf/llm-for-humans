@@ -6,13 +6,13 @@
 --><a href="README.md"><img src="../images/front/switch-1-on.webp" width="31.79%" align="top" alt="جلد اول، کاربردی؛ الان این‌جایی"></a><!--
 --><a href="../engineering/README.md"><img src="../images/front/switch-2.webp" width="26.65%" align="top" alt="جلد دوم، تخصصی"></a><!--
 --><a href="#فهرست-مطالب-"><img src="../images/front/home-1.webp" width="99.9%" align="top" alt="جلد اول، کاربردی: LLM به زبان آدمیزاد. هر چیزی که برای فهم مدل‌های زبانی لازمه، ساده و روشن. ۳۰ فصل، ۳۲۸ صفحه، برنامه‌نویسی لازم نیست."></a><!--
---><a href="part-01.md#مدل‌های-زبانی-بزرگ-llm-چی-هستن-اصلاً-"><sub><sup><img src="../images/front/home-1-start.webp" width="28.33%" align="top" alt="از فصل اول شروع کن"></sup></sub></a><!--
---><a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book.pdf" title="دانلود PDF جلد اول برای مطالعه"><sub><sup><img src="../images/front/home-1-pdf.webp" width="71.57%" align="top" alt="دانلود PDF، ۱۱٫۵ مگابایت"></sup></sub></a><!--
+--><a href="part-01.md#مدل‌های-زبانی-بزرگ-llm-چی-هستن-اصلاً-"><sub><sup><img src="../images/front/home-1-start.webp" width="29.32%" align="top" alt="از فصل اول شروع کن"></sup></sub></a><!--
+--><a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book.pdf" title="دانلود PDF جلد اول برای مطالعه"><sub><sup><img src="../images/front/home-1-pdf.webp" width="70.58%" align="top" alt="دانلود PDF، ۱۲ مگابایت"></sup></sub></a><!--
 --></p>
 
 <p align="center" dir="rtl"><a href="../README.md">هر&nbsp;دو&nbsp;جلد</a> · <a href="../engineering/README.md">جلد&nbsp;دوم</a> · <a href="part-01.md#مدل‌های-زبانی-بزرگ-llm-چی-هستن-اصلاً-">فصل&nbsp;اول</a> · <a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book.pdf">دانلود&nbsp;PDF</a><br>
 <sub>روی گوشی <a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book.epub">EPUB</a> رو بگیر تا اندازه متن دست خودت باشه. برای دیدن جزئیات شکل‌ها، توی PDF با دو انگشت زوم کن.</sub><br>
-<sub><a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book-print.pdf">PDF چاپی</a> (۹ مگابایت) پس‌زمینه سفید داره. برای چاپ روی A4 گزینه Fit رو بزن. عطف کتاب سمت راسته.</sub></p>
+<sub>توی <a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book-print.pdf">PDF چاپی</a> (۱۰ مگابایت) جلد نارنجیه و صفحه‌های داخلی زمینه سفید دارن. برای چاپ روی A4 گزینه Fit رو بزن. عطف کتاب سمت راسته.</sub></p>
 
 <p align="center" dir="rtl">از <a href="#مقدمه-">مقدمه</a> شروع کن یا از <a href="#فهرست-مطالب-">فهرست</a> برو سراغ فصلی که می‌خوای.</p>
 

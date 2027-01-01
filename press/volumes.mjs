@@ -41,6 +41,9 @@ export const volumes = {
   },
 };
 
+/** All PDF and EPUB editions use the same colour cover for each volume. */
+export const coverFile = (book) => `../images/art/cover-${volumes[book].number}.jpg`;
+
 export function epubVariants({ stem, imageFormulas, title }) {
   const variants = [{ name: stem, math: 'mathml' }];
   if (imageFormulas) variants.push({ name: stem + '-images', math: 'image', displayTitle: title + ' (فرمول‌های تصویری)' });

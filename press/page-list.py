@@ -1,4 +1,5 @@
-"""Remove GitHub navigation from EPUB chapters and add optional PDF page markers."""
+"""Remove GitHub navigation from EPUB chapters. Add the month of the edition and
+optional PDF page markers."""
 
 import hashlib
 import html
@@ -160,6 +161,15 @@ def check_identity(data, display_title):
         raise ValueError("Check the main EPUB identifier and title")
 
 
+def date_edition(data, edition, date):
+    """The metadata have only the edition. The title page also shows its month, as the
+    colophon of the PDF does."""
+    page = XML(data)
+    (line,) = (p for p in page.root.iterfind(".//{*}p") if title(p) == edition)
+    page.append(line, f"، {date}")
+    return page.render()
+
+
 def paginate(source, index):
     data = source.read()
     if hashlib.sha256(data).hexdigest() != index["sha256"]:
@@ -241,6 +251,9 @@ def paginate(source, index):
         display_title = index.get("displayTitle")
         if display_title:
             set_image_identity(opf, display_title)
+        front = "EPUB/title.xhtml"
+        edition, date = index["edition"], index["date"]
+        changes[front] = date_edition(book.read(front), edition, date)
         changes["EPUB/book.opf"] = opf.render()
         check_identity(changes["EPUB/book.opf"], display_title)
         for info in book.infolist():

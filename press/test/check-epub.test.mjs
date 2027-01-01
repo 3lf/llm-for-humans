@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
-import { epubCover } from '../epub.mjs';
+import { coverFile } from '../volumes.mjs';
 
 const here = resolve(import.meta.dirname, '..'), use = createRequire(import.meta.resolve('readme-press'));
 const sharp = use('sharp'), { PDFDocument } = use('pdf-lib'), { strToU8, zipSync } = use('fflate');
@@ -17,8 +17,9 @@ test('check_epub.py finds each mistake that a reader would see', async (t) => {
   for (const folder of ['basics', 'epub']) mkdirSync(join(dist, folder));
 
   // Page 1 of the PDF is the finished cover. The first EPUBs had the same picture, but without its words.
-  const art = (file, quality) => sharp(resolve(here, file)).resize({ width: 478, height: 675, position: 'left' }).jpeg({ quality }).toBuffer();
-  const finished = epubCover('basics'), empty = finished.replace('epub-', '');
+  const finished = await sharp(resolve(here, coverFile('basics'))).resize(478, 675).png().toBuffer();
+  const empty = await sharp(finished).composite([{ input: await sharp(finished).extract({ left: 0, top: 0, width: 24, height: 270 }).resize(478, 270, { fit: 'fill' }).toBuffer(), left: 0, top: 0 }]).png().toBuffer();
+  const art = (picture, quality) => sharp(picture).jpeg({ quality }).toBuffer();
   const pdf = await PDFDocument.create();
   pdf.addPage([478, 675]).drawImage(await pdf.embedJpg(await art(finished, 95)), { x: 0, y: 0, width: 478, height: 675 });
   writeFileSync(join(dist, 'basics/llm-book.pdf'), await pdf.save());

@@ -35,8 +35,8 @@ def next_token() -> Fig:
     """The text is a row of keys, the screen shows the chances, and the choice is the
     next key."""
     fig = canvas(500)
-    words = ["یه", "روز", "خوب", "میاد", "که", "ما", "آزاد"]
-    options = [("خوشحال", 20), ("آزاد", 15), ("برنده", 5), ("بقیه گزینه‌ها", 60)]
+    words = ["حرفی", "که", "از", "دل", "بیاد،", "به", "دل"]
+    options = [("گوش", 20), ("دل", 15), ("زبون", 5), ("بقیه گزینه‌ها", 60)]
     fig.text(690, 34, "متن فعلی", 25, "gray", 700, "right")
     fig.text(30, 34, "توکن بعدی", 25, "amber", 750, "left")
     fig.route([(158, 34), (280, 34)], "amber", "9 8", head=False)

@@ -51,13 +51,6 @@ export function dress(o) {
   /* ---- line drawings in the place of the pictures, for the edition on paper; the unit is a third of a millimetre ---- */
   const mm = (n) => `${(n / 3).toFixed(3)}mm`;
   const drawing = (e, w, h, lines) => { e.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${mm(w)}" height="${mm(h)}" viewBox="0 0 ${w} ${h}"><g fill="#fff" stroke="#1b1c20" stroke-width="1.4" stroke-linejoin="round">${lines}</g></svg>`)}")`; };
-  /** Volume 1: the sentence on its keys. Volume 2: the open machine, one plate for each layer. */
-  function drawCover(cover) {
-    if (!o.layers.length) { cover.append(make('p', 'sentence', ['یه', 'روز', 'خوب', 'میاد', 'که', 'ما', 'آزاد'].map((word) => `<b>${word}</b>`).join(''))); return; }
-    const plate = (y, high) => `<path d="M328 ${y - 44}l106 38v${high}l-106 38l-106-38v-${high}z"/><path fill="none" d="M222 ${y - 6}l106 38l106-38M328 ${y + 32}v${high}"/>`;
-    const heights = o.layers.map(([, , y]) => y).reverse();
-    drawing(cover, 510, 720, plate(heights[0] + 46, 22) + heights.map((y) => plate(y, 5)).join('') + plate(heights.at(-1) - 62, 26) + `<path d="M262 ${heights.at(-1) - 74}l50-18l46 16l-50 18z"/>`);
-  }
   /** The knob with a number for each part. */
   function drawDial(page, at) {
     const middle = [255, 232], ring = o.parts.map((_, i) => ((-120 + (240 / (o.parts.length - 1 || 1)) * i) * Math.PI) / 180);
@@ -68,10 +61,11 @@ export function dress(o) {
   }
 
   /* ---- the cover ---- */
-  const { first, rest, deck, author, date } = o.cover;
-  const layers = o.layers.map(([name, x, y]) => `<i class="pin" style="top: ${mm(y)}; width: ${mm(x - 128)}"></i><span class="layer" style="top: ${mm(y - 11)}">${bidi(name)}</span>`);
-  const cover = make('section', 'cover', `<p class="volume"><b class="key">${o.volume.n}</b><b>${o.volume.name}</b><i></i>${o.volume.kind}</p><p class="book-title">${bidi(first)}<span>${rest}</span></p><p class="deck">${bidi(deck)}</p><p class="by"><b>${author}</b>${date}</p>${layers.join('')}`);
-  if (o.print) drawCover(cover); else art(cover, 'cover');
+  // The picture has all words of the cover. The same words lie on it as text that nobody sees, for search, copy and a
+  // screen reader.
+  const { first, rest, deck, author } = o.cover;
+  const cover = make('section', 'cover', `<p class="volume">${o.volume.name}، ${o.volume.kind}</p><p class="book-title"><b>${bidi(first)}</b> <b>${rest}</b></p><p class="deck">${bidi(deck)}</p><p class="by">${author}</p>`);
+  art(cover, 'cover');
   document.body.prepend(cover);
 
   // The QR code always opens the project. These links open this edition.
@@ -83,6 +77,9 @@ export function dress(o) {
     mobile.href = `${o.repositoryBlob}/${o.book}/README.md`;
     source.replaceWith(files, '  ·  ', mobile);
   }
+
+  // The metadata have only the edition. The page also shows its month, because the facts of a technical book get old.
+  all('.colophon-grid dd').find((e) => text(e) === o.edition).append(`، ${o.date}`);
 
   /* ---- the first page of a chapter and of a part ---- */
   // Chrome gives a wrong place to a link target inside a box with a position. So the target stands before the box.

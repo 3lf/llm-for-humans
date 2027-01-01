@@ -6,9 +6,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { AUTHOR, DATE } from './book.mjs';
 import { volumeFiles } from './content.mjs';
-import { coverStamp } from './look.mjs';
 import { epubVariants, volumes } from './volumes.mjs';
 import { checkDownloads, checkSize, designBooks, latest } from './downloads.mjs';
 
@@ -26,7 +24,7 @@ function checkDownload(file, text) {
 }
 checkDownload('README.md', front);
 const books = designBooks(design), all = process.argv.includes('--epub');
-for (const { book, number, stem: pdf, cover } of Object.values(volumes)) {
+for (const { book, number, stem: pdf } of Object.values(volumes)) {
   const i = number - 1;
   const { chapters, pages, size, printSize, epubSize, imageSize } = books[i];
   const facts = `${chapters} فصل، ${pages} صفحه`;
@@ -76,8 +74,6 @@ for (const { book, number, stem: pdf, cover } of Object.values(volumes)) {
       checkSize(name + '.epub', statSync(file).size, math === 'image' ? imageSize : epubSize);
     }
   }
-  need(read(`images/art/epub-cover-${number}.sha256`).trim() === coverStamp(book, { ...cover, author: AUTHOR, date: DATE }),
-    `The cover of ${book} changed. Build its PDF, then run images/scenes/build.py epub-cover-${number}`);
   const parts = [...names.split(`"${book}": [`)[1].split('],')[0].matchAll(/\("([^"]+)", "([^"]+)"\)/gu)];
   const titles = volumes[book].starts.map((part) => part.title);
   need(parts.map((p) => p[1]).join() === titles.join(), `press/volumes.mjs and images/ui/build.py have different names of parts`);

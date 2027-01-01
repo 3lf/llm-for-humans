@@ -40,18 +40,15 @@ img.emoji { display: inline-block; width: 1.05em; height: 1.05em; vertical-align
 .where b { font-weight: 850; }
 .where i { width: 1.5u; height: 12u; background: currentColor; opacity: 0.4; }
 
-.cover .volume { position: absolute; top: 30u; right: 42u; display: flex; align-items: center; gap: 10u; font: 750 21u/1.4 var(--display); }
-.cover .volume b { font-weight: 850; }
-.cover .volume i { width: 2u; height: 17u; background: currentColor; opacity: 0.35; }
-.cover .volume .key { width: 34u; height: 36u; border-radius: 8u; background: var(--vol); color: var(--vol-ink); box-shadow: inset 0 -4u 0 var(--vol-side); font: 900 19u/32u var(--display); }
-.cover .book-title { position: absolute; top: var(--title-top); right: 42u; font: 900 var(--title)/var(--title-line) var(--display); letter-spacing: -0.02em; }
-.cover .book-title span { display: block; margin-top: -5u; font-weight: 850; font-size: 41u; line-height: 1.35; }
-.cover .deck { position: absolute; right: 43u; font: 550 14.5u/1.8 var(--text); }
-.cover .by { position: absolute; top: 40u; left: 42u; display: flex; gap: 10u; font: 650 11u/1.8 var(--display); }
-.cover .by b { font-weight: 800; }
-.cover .pin { position: absolute; left: 128u; height: 1.2u; background: rgba(255, 255, 255, 0.69); }
-.cover .pin::before { content: ''; position: absolute; right: -3u; top: -2.4u; width: 6u; height: 6u; border-radius: 6u; background: var(--orange); }
-.cover .layer { position: absolute; right: 392u; font: 700 12.5u/22u var(--display); white-space: nowrap; }
+/* The words of a cover are a part of its picture. The same words lie on them as transparent text, in the text font and
+   with the same width. Chrome drops text with opacity: 0. */
+.cover p { position: absolute; right: 12.3mm; left: 12.3mm; font: 800 6.4mm/9mm var(--text); white-space: nowrap; color: transparent; }
+.cover :is(.volume, .by) { top: 5mm; }
+.cover .by { text-align: left; }
+.cover .book-title { top: 25.7mm; font-size: 25.2mm; line-height: 26mm; }
+.cover .book-title b { display: block; }
+.cover .book-title b:first-child { font-size: var(--title); }
+.cover .deck { top: 82.5mm; }
 
 .part-transition .words { position: absolute; top: 446u; right: 50u; left: 50u; }
 .part-transition .where { font-size: 13u; }
@@ -62,7 +59,7 @@ img.emoji { display: inline-block; width: 1.05em; height: 1.05em; vertical-align
 .part-transition li b { flex: none; width: 20u; font: 850 13u/1.92 var(--display); color: var(--on-wall-signal); }
 
 /* Estedad draws dots separately. PDF readers can split a Persian word at each dot.
-   Use the text font at the same weight for headings. Keep the display font on the cover. */
+   Use the text font at the same weight for headings. */
 h1, h2, h3, h4, .part-transition strong, .colophon-kicker { --display: var(--text); }
 .chapter { break-before: page; }
 .target { height: 0.5u; break-after: avoid; }

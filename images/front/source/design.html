@@ -137,11 +137,11 @@
 <div id="stage"></div>
 <script>
 const BOOKS = [
-  { tone: 'one', n: '۱', volume: 'جلد اول', kind: 'کاربردی', chapters: '۳۰', pages: '۳۲۸', size: '۱۱٫۵ مگابایت', printSize: '۹ مگابایت', epubSize: '۹ مگابایت', needs: 'برنامه‌نویسی لازم نیست',
+  { tone: 'one', n: '۱', volume: 'جلد اول', kind: 'کاربردی', chapters: '۳۰', pages: '۳۲۸', size: '۱۲ مگابایت', printSize: '۱۰ مگابایت', epubSize: '۹ مگابایت', needs: 'برنامه‌نویسی لازم نیست',
     title: 'LLM به زبان آدمیزاد', big: 'LLM', sub: 'هر چیزی که برای فهم مدل‌های زبانی لازمه، ساده و روشن',
     pick: 'کار با مدل‌ها', requirement: 'شروع بدون کد', topics: ['پرامپت‌نویسی', 'ایجنت‌ها', 'کار با سند'],
     go: 'برو به جلد اول', near: 'جلد قبلی' },
-  { tone: 'two', n: '۲', volume: 'جلد دوم', kind: 'تخصصی', chapters: '۲۴', pages: '۷۸۸', size: '۲۳ مگابایت', printSize: '۱۷ مگابایت', epubSize: '۱۳٫۵ مگابایت', imageSize: '۱۹٫۵ مگابایت', needs: 'پایتون لازمه',
+  { tone: 'two', n: '۲', volume: 'جلد دوم', kind: 'تخصصی', chapters: '۲۴', pages: '۷۸۸', size: '۲۳٫۵ مگابایت', printSize: '۱۸ مگابایت', epubSize: '۱۲ مگابایت', imageSize: '۱۸ مگابایت', needs: 'پایتون لازمه',
     title: 'مهندسی LLM به زبان آدمیزاد', big: 'مهندسی LLM', sub: 'از معماری و آموزش تا اجرای سریع مدل‌های زبانی',
     pick: 'ساخت مدل', requirement: 'پایتون پایه', topics: ['ترنسفورمر', 'آموزش مدل', 'فاین‌تیون'],
     go: 'برو به جلد دوم', near: 'جلد بعدی' },
@@ -163,14 +163,14 @@ const specs = (b) => `<ul class="specs"><li>${icon('chapters')}<span><b>${b.chap
 const overview = (b) => `<div class="tile overview ${b.tone}">${volume(b)}<h2>${b.big}<span>${REST}</span></h2><ul class="topics">${b.topics.map((s) => `<li>${s}</li>`).join('')}</ul>${specs(b)}</div>`;
 const read = (b) => `<div class="tile action ${b.tone}"><div class="button go">${icon('book')}مطالعهٔ آنلاین</div></div>`;
 const download = (b) => `<div class="tile action download ${b.tone}"><div class="button pdf"><span>${icon('down')}دانلود کتاب</span><small dir="ltr">PDF · EPUB</small></div></div>`;
-const pick = (b, n) => `<div class="pick ${b.tone}"><img src="../../art/cover-${n}.webp"><span><small>${b.volume}${icon('next')}</small>${b.pick}</span></div>`;
+const pick = (b, n) => `<div class="pick ${b.tone}"><img src="machine-${n}.webp"><span><small>${b.volume}${icon('next')}</small>${b.pick}</span></div>`;
 
 
 const shelf = (b, n) => `<div class="shelf ${b.tone}"><img src="panel-${n}.webp"><h2>دانلود ${b.volume}<small>${b.title}</small></h2></div>`;
 const files = (b) => [
   ['pdf', 'PDF برای مطالعه', 'لپ‌تاپ و تبلت', b.size],
   ['epub', 'EPUB برای گوشی و کتاب‌خوان', 'اندازهٔ متن دست خودته', b.epubSize],
-  ['print', 'PDF برای چاپ', 'زمینه سفید، جوهر کمتر', b.printSize],
+  ['print', 'PDF برای چاپ', 'جلد رنگی، صفحات سفید', b.printSize],
   ...(b.imageSize ? [['images', 'EPUB با عکس فرمول‌ها', 'اگه فرمول‌ها به‌هم ریختن', b.imageSize]] : []),
 ];
 const file = (b, kind, title, hint, size) => `<div class="file ${b.tone}"><div class="button ${kind === 'pdf' || kind === 'epub' ? 'go' : 'extra'}">

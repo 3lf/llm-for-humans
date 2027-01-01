@@ -13,9 +13,11 @@ export function designBooks(design) {
     Object.fromEntries([...line.matchAll(/(\w+): '([^']+)'/gu)].map(([, key, value]) => [key, value])));
 }
 
+// GitHub packs the same book up to 0.22 MB smaller than a Mac. Near a limit, each of the two gives another number, and both are correct.
+const SYSTEMS = 220_000;
 export function checkSize(name, bytes, label) {
-  const mb = String(Math.round(bytes / 500_000) / 2).replace('.', '٫').replace(/\d/gu, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
-  if (label !== `${mb} مگابایت`) throw new Error(`Check ${name} in design.html. The file size is ${mb} مگابایت.`);
+  const size = (n) => `${String(Math.round(n / 500_000) / 2).replace('.', '٫').replace(/\d/gu, d => '۰۱۲۳۴۵۶۷۸۹'[d])} مگابایت`;
+  if (![bytes - SYSTEMS, bytes, bytes + SYSTEMS].some((n) => size(n) === label)) throw new Error(`Check ${name} in design.html. The file size is ${size(bytes)}.`);
 }
 
 export function checkDownloads(front, page, downloads, spec, sizes) {

@@ -1,7 +1,7 @@
 // What dress.mjs makes from the HTML of README Press. Each test is one thing that a reader of the PDF saw wrong.
 // It needs the browser of the PDF build, because only a browser knows on which side a letter stands.
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { after, before, test } from 'node:test';
@@ -13,12 +13,12 @@ let browser;
 before(async () => { browser = await puppeteer.launch({ args: process.env.CI ? ['--no-sandbox'] : [] }); });
 after(() => browser.close());
 
-const page = (body) => `<html dir="rtl"><head><style></style></head><body><section class="colophon"></section>
+const page = (body) => `<html dir="rtl"><head><style></style></head><body><section class="colophon"><dl class="colophon-grid"><dt>نسخه</dt><dd>${facts.edition}</dd></dl></section>
 <nav class="book-toc" id="rp:contents"><header class="toc-intro"><div class="toc-head">فهرست</div></header></nav>
 <section class="chapter in-part-1"><header class="chapter-opener"><h1 id="one">فصل ۱: نمونه</h1></header><div class="chapter-body">${body}</div></section></body></html>`;
 const facts = {
-  book: 'engineering', print: false, sample: true, first: 1, notes: {}, tight: [], layers: [], icons: ['tip'], legend: [['کادرها', [['tip', 'نکته']]]],
-  volume: { n: '۲', name: 'جلد دوم', kind: 'تخصصی' }, cover: { first: '', rest: '', deck: '', author: '', date: '' }, parts: [{ title: 'بخش' }],
+  book: 'engineering', edition: 'ویرایش اول', date: 'دی ۱۴۰۵', print: false, sample: true, first: 1, notes: {}, tight: [], icons: ['tip'], legend: [['کادرها', [['tip', 'نکته']]]],
+  volume: { n: '۲', name: 'جلد دوم', kind: 'تخصصی' }, cover: { first: 'مهندسی LLM', rest: 'به زبان آدمیزاد', deck: 'از معماری تا اجرا', author: 'علی' }, parts: [{ title: 'بخش' }],
 };
 /** Dresses this text and gives the answer of read, a function in the page. see(selector): the signs of a line from left to right. */
 async function dressed(body, read) {
@@ -62,6 +62,16 @@ for (const name of ['جلد اول', 'جلد دوم']) test(`${name} keeps the h
   assert.deepEqual(await tab.$$eval('.on-number a', nodes => nodes.map(a => [a.href, a.textContent])), Array(3).fill([url, url.slice(8)]));
   assert.deepEqual(await tab.$$eval('.on-head', nodes => nodes.map(n => n.textContent)), Array(2).fill(name + 'فصل ۱۸'));
   assert.equal(await tab.$('.on-tab'), null);
+});
+test('the cover is a picture, and its words are text that nobody sees', async () => {
+  const read = () => [...document.querySelectorAll('.cover p')].map((p) => [p.textContent, getComputedStyle(p).color]);
+  const seen = await dressed(`<style>${readFileSync(join(import.meta.dirname, '../theme.css'), 'utf8')}</style>`, read);
+  assert.deepEqual(seen, ['جلد دوم، تخصصی', 'مهندسی LLM به زبان آدمیزاد', 'از معماری تا اجرا', 'علی'].map((words) => [words, 'rgba(0, 0, 0, 0)']));
+  assert.match(await dressed('', () => document.querySelector('.cover').style.backgroundImage), /art\/cover\.jpg/u);
+});
+// epub.test.mjs looks for the same form on the title page of the EPUB.
+test('the colophon shows the month of the facts beside the edition', async () => {
+  assert.equal(await dressed('', () => document.querySelector('.colophon-grid dd').textContent), 'ویرایش اول، دی ۱۴۰۵');
 });
 test('a link to the contents reaches the navigation that README Press creates', async () => {
   const link = `<a href="#rp:contents">فهرست</a>`;

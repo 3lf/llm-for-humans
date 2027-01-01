@@ -15,6 +15,12 @@ test('Only the books in the design supply sizes. Round to the nearest half MB.',
   checkSize('book.epub', 13_250_000, '۱۳٫۵ مگابایت');
 });
 
+test('A size near a limit has the same number on a Mac and on GitHub.', () => {
+  for (const bytes of [17_525_000, 17_775_000]) checkSize('print.pdf', bytes, '۱۷٫۵ مگابایت');
+  assert.throws(() => checkSize('print.pdf', 17_775_000, '۱۷ مگابایت'), /۱۸ مگابایت/u);
+  assert.throws(() => checkSize('print.pdf', 17_525_000, '۱۸ مگابایت'), /۱۷٫۵ مگابایت/u);
+});
+
 for (const spec of Object.values(volumes)) {
   const { book, number, stem } = spec;
   const page = read(book + '/README.md'), path = book + '/download.md', downloads = read(path);

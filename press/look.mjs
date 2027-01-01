@@ -1,12 +1,11 @@
 // Puts the theme together: the fonts of README Press and KaTeX, theme.css, the colours of one volume, and the pictures.
 // It also writes dress.json, the facts that dress.mjs needs when the HTML is ready.
-import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { books as counts } from './parts.mjs';
-import { volumes } from './volumes.mjs';
+import { coverFile } from './volumes.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pressFile = realpathSync(fileURLToPath(import.meta.resolve('readme-press')));
@@ -16,14 +15,13 @@ const ART = resolve(here, '../images/art'), UI = resolve(here, '../images/ui');
 /** Everything that is different in the two volumes. The keys of volume 1 are orange, those of volume 2 are black. */
 const BOOKS = {
   basics: {
-    volume: { n: '۱', name: 'جلد اول', kind: 'کاربردی' },
+    volume: { n: '۱', name: 'جلد اول', kind: 'مقدماتی' },
     colours: `:root { --paper: #fffdfa; --ink: #202227; --strong: #1b1c20; --soft: #686b74; --line: #ebe4de; --accent: #b63a08; --link: #b63a08;
   --box: #f5f2ed; --zebra: #fdf7f3; --head: #ffdfd0; --on-head: #1b1c20; --part-bar: #ffdfd0;
   --key: var(--orange); --key-side: var(--orange-side); --key-ink: var(--black);
   --vol: #1b1c20; --vol-side: #000000; --vol-ink: #ffffff;
   --wall: #f4783a; --on-wall: #1b1c20; --on-wall-soft: #33180b; --on-wall-signal: #1b1c20;
-  --big-title: 30u; --title: 72u; --title-line: 1; --title-top: 73u; --figure: 312u; --corner: 8.25u; }
-.cover .deck { bottom: 36u; width: 200u; text-wrap: balance; }
+  --big-title: 30u; --title: 39mm; --figure: 312u; --corner: 8.25u; }
 /* Keep each figure close to its text. */
 .diagram[data-name='vis-04-llm-architecture-families'] { --figure: 284u; }
 .diagram[data-name='vis-07-sampling-controls'] { --figure: 272u; }
@@ -60,8 +58,7 @@ const BOOKS = {
   --key: var(--graphite); --key-side: #0b0c0e; --key-ink: #ffffff;
   --vol: #ffffff; --vol-side: #c3c7cf; --vol-ink: #1b1c20;
   --wall: #26282e; --on-wall: #ffffff; --on-wall-soft: #d5d8de; --on-wall-signal: #ff8a57;
-  --big-title: 27u; --title: 57u; --title-line: 1.3; --title-top: 72u; --figure: 100%; --corner: 10u; }
-.cover .deck { top: 196u; color: #c9ccd3; }
+  --big-title: 27u; --title: 26mm; --figure: 100%; --corner: 10u; }
 /* Keep each figure close to its text. */
 .diagram[data-name='ch02-token-loss'] { --figure: 389u; }
 .diagram[data-name='ch03-bit-layout'] { --figure: 380u; }
@@ -74,8 +71,6 @@ const BOOKS = {
     legend: [
       ['بخش‌های ثابت هر فصل', { can: 'بعد از این فصل', code: 'کد فصل', list: 'لازم داری', warn: 'کجا می‌شکنه؟', look: 'نشونه', cause: 'علت', test: 'تست', tools: 'وصله', exercise: 'تمرین', answers: 'جواب‌ها', star: 'خلاصه فصل', book: 'برای عمیق‌تر شدن' }],
     ],
-    // The layers of the open machine on the cover: [name, end of the line, height], from the left top corner.
-    layers: [['احتمال', 218, 381], ['FFN', 218, 425], ['Attention', 219, 466], ['KV Cache', 220, 505], ['امبدینگ', 222, 542], ['توکنایزر', 223, 577]],
   },
 };
 const PAPER_MARKS = ':root { --mark-accent: #000000; --mark-soft: #55585f; }';
@@ -86,22 +81,10 @@ const FACE = { left: 180, top: 180, width: 372, height: 300, inRow: 6, edge: 10 
 /** 1u in the style sheets is a third of a millimetre, one pixel of the design. */
 const inMillimetres = (css) => css.replace(/(?<![\w#-])(-?(?:\d+\.?\d*|\.\d+))u\b/gu, (_all, n) => `${Number((n / 3).toFixed(4))}mm`);
 
-/** One hash for the words, the style and the picture of a cover. With it, numbers.mjs finds an old cover of an EPUB. */
-export function coverStamp(book, words) {
-  const { volume, colours, layers } = BOOKS[book], read = (file) => readFileSync(join(here, file), 'utf8');
-  const css = (read('theme.css') + colours).replace(/\/\*.*?\*\//gsu, '');
-  const rules = css.match(/[^{}]+\{[^{}]*\}/gu).filter((rule) => /:root|\.cover\b/u.test(rule));
-  const html = read('dress.mjs').split('/* ---- the cover ---- */')[1].split('\n\n')[0];
-  return createHash('sha256').update(readFileSync(join(ART, `cover-${volumes[book].number}.webp`)))
-    .update(JSON.stringify([words, volume, layers, rules, html])).digest('hex');
-}
-
 /** A PDF keeps a JPEG as it is, and it stores every other picture without loss. */
 async function drawArt(folder, book, parts) {
   const n = book === 'basics' ? 1 : 2, { chapters, appendices } = counts.get(book);
   const save = (picture, name, quality) => picture.jpeg({ quality, chromaSubsampling: '4:4:4', trellisQuantisation: true, overshootDeringing: true, optimiseCoding: true }).toFile(join(folder, `${name}.jpg`));
-  mkdirSync(folder, { recursive: true });
-  await save(sharp(join(ART, `cover-${n}.webp`)).extract({ left: 0, top: 0, width: 1912, height: 2700 }), 'cover', 72); // the rest is for the spine
   for (let part = 1; part <= parts; part++) await save(sharp(join(ART, `knob-${n}-${part}.webp`)), `part-${part}`, 72);
   const sheet = join(ART, `numbers-${n}.webp`), blank = join(ART, `key-${n}.webp`);
   const names = [...Array.from({ length: chapters }, (_, i) => i + 1), 'intro', ...Array.from({ length: appendices }, (_, i) => `appendix-${i + 1}`)];
@@ -112,8 +95,8 @@ async function drawArt(folder, book, parts) {
   }));
 }
 
-/** book: basics or engineering. parts: [{ title }]. print: true for white paper. notes: the notes on the code. tight: chapters with a little less space. cover: its words. first: the number of the first chapter, for a sample. */
-export async function buildLook({ outDir, book, parts, print, cover, repositoryBlob, notes = {}, questions = [], tight = [], sample = false, first = 1 }) {
+/** book: basics or engineering. parts: [{ title }]. print: true for white paper. notes: the notes on the code. tight: chapters with a little less space. cover: its words. edition, date: for the colophon. first: the number of the first chapter, for a sample. */
+export async function buildLook({ outDir, book, parts, print, cover, edition, date, repositoryBlob, notes = {}, questions = [], tight = [], sample = false, first = 1 }) {
   const theme = join(outDir, 'theme'), look = BOOKS[book];
   rmSync(theme, { recursive: true, force: true });
   cpSync(resolve(dirname(pressFile), '../themes/lapis-rtl'), theme, { recursive: true });
@@ -122,7 +105,10 @@ export async function buildLook({ outDir, book, parts, print, cover, repositoryB
   const icons = readdirSync(UI).filter((f) => /^[a-z]+\.svg$/u.test(f)).map((f) => f.slice(0, -4));
   mkdirSync(join(theme, 'fonts/ui')); // README Press copies only the folder "fonts"
   for (const name of icons) cpSync(join(UI, `${name}.svg`), join(theme, `fonts/ui/${name}.svg`));
-  if (!print) await drawArt(join(theme, 'fonts/art'), book, parts.length);
+  const art = join(theme, 'fonts/art');
+  mkdirSync(art);
+  cpSync(join(here, coverFile(book)), join(art, 'cover.jpg'));
+  if (!print) await drawArt(art, book, parts.length);
 
   const read = (file) => readFileSync(join(here, file), 'utf8');
   const fonts = readFileSync(join(theme, 'book.css'), 'utf8').match(/@font-face \{[^}]*\}/gu).join('\n');
@@ -130,9 +116,8 @@ export async function buildLook({ outDir, book, parts, print, cover, repositoryB
     .replace(/,\s*url\([^)]*\.(?:woff|ttf)\)\s*format\(["'](?:woff|truetype)["']\)/gu, '')
     .replace(/url\((["']?)fonts\//gu, 'url($1fonts/katex/');
   writeFileSync(join(theme, 'book.css'), [fonts, katex, inMillimetres([read('theme.css'), look.colours, print ? read('print.css') : ''].join('\n'))].join('\n'));
-  writeFileSync(join(outDir, 'cover.sha256'), coverStamp(book, cover) + '\n'); // for the cover of the EPUB, see images/scenes/build.py
   writeFileSync(join(outDir, 'dress.json'), JSON.stringify({
-    book, print, sample, first, notes, questions, repositoryBlob, tight, icons, cover, chapters: counts.get(book).chapters, volume: look.volume, layers: look.layers ?? [], parts: parts.map(({ title }) => ({ title })),
+    book, print, sample, first, notes, questions, repositoryBlob, tight, icons, cover, edition, date, chapters: counts.get(book).chapters, volume: look.volume, parts: parts.map(({ title }) => ({ title })),
     legend: look.legend.map(([title, keys]) => [title, Object.entries(keys)]), css: `${look.marks}\n${read('pages.css')}\n${print ? PAPER_MARKS : ''}`,
   }));
 }
