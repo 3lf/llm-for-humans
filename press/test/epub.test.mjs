@@ -43,6 +43,7 @@ def sections(path):
 def examples(chapters):
     return [(''.join(e.itertext()), e.get('dir')) for x in chapters for e in x.findall('.//{*}pre')]
 before, after = map(sections, sys.argv[1:3])
+assert [''.join(x.find('.//{*}h1').itertext()) for x in (after[0], after[-1])] == ['مقدمه', 'کمک کردن به این پروژه!']
 assert not any(re.fullmatch('(فصل|پیوست) [۰-۹]+', i.get('alt', '')) for x in after for i in x.findall('.//{*}img'))
 assert not any(x.findall('.//{*}sub/{*}a[@href="nav.xhtml#toc"]') for x in after)
 assert sum(len(x.findall('.//{*}a[@href]')) for x in after) == int(sys.argv[3])

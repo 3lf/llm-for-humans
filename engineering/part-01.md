@@ -1,7 +1,7 @@
 <div dir="rtl">
 
 <!-- web-only:start -->
-<p align="center" dir="rtl"><a href="README.md#مهندسی-llm-به-زبان-آدمیزاد">مقدمه</a> · <a href="README.md#فهرست-مطالب">فهرست جلد دوم</a> · <a href="part-02.md">بخش بعدی</a></p>
+<p align="center" dir="rtl"><a href="README.md#مقدمه">مقدمه</a> · <a href="README.md#فهرست-مطالب">فهرست جلد دوم</a> · <a href="part-02.md">بخش بعدی</a></p>
 <!-- web-only:end -->
 
 <br>
@@ -836,7 +836,7 @@ our AdamW against PyTorch: 1e-05
 
 ## شش خط که نخودی رو آموزش می‌دن
 
-بیا همه این کارها رو کنار هم بذاریم. این حلقه از همون آزمایشیه که منحنی‌های پایین رو باهاش کشیدیم. برای همین توش هنوز `sample_batch` رو می‌بینی، همون تابعی که آخرین پنجره رو جا می‌ندازه. برای آموزش تازه می‌تونی با همون ورودی‌ها `sample_windows` رو از ابتدای فصل صدا بزنی.
+بیا همه این کارها رو کنار هم بذاریم. این حلقه از همون آزمایشیه که منحنی‌های همین بخش رو باهاش کشیدیم. برای همین توش هنوز `sample_batch` رو می‌بینی، همون تابعی که آخرین پنجره رو جا می‌ندازه. برای آموزش تازه می‌تونی با همون ورودی‌ها `sample_windows` رو از ابتدای فصل صدا بزنی.
 
 <!-- src: ch02_overfitting.py#loop -->
 ```python
@@ -1531,7 +1531,7 @@ t = t_\text{start} + \frac{\text{bytes}}{\text{bandwidth}}
 اگه می‌خوای داخل کارت رو ببینی، توی [فصل GPU از کتاب How to Scale Your Model](https://jax-ml.github.io/scaling-book/gpus/) مسیر رسیدن داده به واحد محاسبه رو دنبال کن.
 
 <!-- web-only:start -->
-<p align="center" dir="rtl"><a href="README.md#مهندسی-llm-به-زبان-آدمیزاد">مقدمه</a> · <a href="README.md#فهرست-مطالب">فهرست جلد دوم</a> · <a href="part-02.md">بخش بعدی</a></p>
+<p align="center" dir="rtl"><a href="README.md#مقدمه">مقدمه</a> · <a href="README.md#فهرست-مطالب">فهرست جلد دوم</a> · <a href="part-02.md">بخش بعدی</a></p>
 <!-- web-only:end -->
 
 </div>

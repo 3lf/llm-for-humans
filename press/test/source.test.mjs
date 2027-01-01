@@ -8,8 +8,9 @@ import { fileURLToPath } from 'node:url';
 import { onePage } from '../github-page.mjs';
 import { lint } from '../lint.mjs';
 import { buildSource, joinParts } from '../prepare.mjs';
-import { readBook, sourceFiles } from '../parts.mjs';
+import { cleanTitle, readBook, sourceFiles } from '../parts.mjs';
 import { sourceRoot } from '../book.mjs';
+import { volumes } from '../volumes.mjs';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const root = mkdtempSync(join(tmpdir(), 'press-'));
@@ -276,11 +277,11 @@ test('each part has links to its neighbours and the contents at both ends', () =
 
 test('the PDF merge keeps code lines, part links and all chapter questions', () => {
   const blob = 'https://example.org/blob/v1';
-  for (const [book, first, count] of [['basics', 'مقدمه', 30], ['engineering', 'مهندسی LLM به زبان آدمیزاد', 29]]) {
+  for (const [book, count] of [['basics', 30], ['engineering', 30]]) {
     const merged = joinParts(repo, `${book}/README.md`, blob);
     assert.doesNotMatch(merged, /<a id="ico[0-9]+"/u);
     const questions = [];
-    const result = onePage(merged, { first, contents: 'فهرست مطالب' }, questions);
+    const result = onePage(merged, volumes[book].page, questions);
     assert.equal(questions.length, count);
     assert.doesNotMatch(result, /\]\(part-\d+\.md#|web-only:/u);
     assert.match(result, /\]\(\.\.\/(basics|engineering)\/part-\d+\.md#/u);
@@ -292,6 +293,14 @@ test('the PDF merge keeps code lines, part links and all chapter questions', () 
       assert.equal(lines[to], '```');
     }
     if (book === 'engineering') assert.match(result, /\]\(#trouble-10\)/u);
+  }
+});
+
+test('both volumes start with the introduction and end with the same page', () => {
+  for (const { book, page } of Object.values(volumes)) {
+    const text = onePage(joinParts(repo, `${book}/README.md`, 'https://example.org/blob/v1'), page);
+    const titles = [...text.matchAll(/^# (.+)$/gmu)].map((m) => cleanTitle(m[1]));
+    assert.deepEqual([...titles.slice(0, 2), titles.at(-1)], ['مقدمه', 'فهرست مطالب', 'کمک کردن به این پروژه!']);
   }
 });
 

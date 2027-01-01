@@ -1,5 +1,5 @@
 // The PDF of the specialised book. SAMPLE="4-6" builds only these chapters, for work on the look. The first one must begin a part.
-// The numbers 25 to 29 are the appendices.
+// The numbers 25 to 30 are the appendices.
 import { codeNotes } from './code-notes.mjs';
 import { defineBook } from './book.mjs';
 import { volumes } from './volumes.mjs';
