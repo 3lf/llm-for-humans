@@ -126,7 +126,7 @@ export function layoutAdvice() {
     const text = [...page.querySelectorAll('.chapter-body > :not(.diagram--top)')].map(read).filter((e) => e.bottom > e.top);
     const floats = [...page.querySelectorAll('.diagram--top')].map(read);
     const opener = page.querySelector('.chapter-opener'), chapter = page.querySelector('.chapter'), part = page.querySelector('.part-transition .words');
-    return { chapter: chapter?.dataset.chapter, tight: chapter?.classList.contains('tight'), opens: Boolean(opener ?? part), broken: Boolean(opener && !opener.querySelector('h1')), list: part ? read(part).bottom : 0, text, floats };
+    return { chapter: chapter?.dataset.chapter, tight: chapter?.classList.contains('tight'), opens: Boolean(opener ?? part ?? page.querySelector('.last-page')), broken: Boolean(opener && !opener.querySelector('h1')), list: part ? read(part).bottom : 0, text, floats };
   });
   const advice = [];
   let told = false;

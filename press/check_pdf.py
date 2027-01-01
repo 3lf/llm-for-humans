@@ -30,7 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "engineering/code")
 from llmeng.book import read_book, snippet_ranges
 
 ROOT = Path(__file__).resolve().parent.parent
-FONTS = ("Vazirmatn", "Estedad", "JetBrainsMono", "KaTeX")
+FONTS = ("Vazirmatn", "Estedad", "JetBrainsMono", "KaTeX", "Sahel")
 DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹", "0123456789")
 TO_FA = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
 PART = re.compile(r"بخش [۰-۹]+: ")
@@ -64,11 +64,23 @@ def links_of(pdf: pikepdf.Pdf) -> tuple[set[str], set[int]]:
             url = str(note.A.URI)
             links.add(url)
             if (
-                url == HOME
+                n < len(pdf.pages)
+                and url == HOME
                 and max(note.Rect[1], note.Rect[3]) < float(page.mediabox[3]) * FOOT
             ):
                 footers.add(n)
     return links, footers
+
+
+def closing_links(page: pikepdf.Page) -> bool:
+    """The device, Persian request and address must all link to the project."""
+    areas = set()
+    for note in page.get("/Annots", []):
+        if str(note.get("/A", {}).get("/URI", "")) != HOME:
+            continue
+        middle = float(note.Rect[1] + note.Rect[3]) / (2 * float(page.mediabox[3]))
+        areas.add("device" if middle > 0.6 else "address" if middle < 0.2 else "text")
+    return areas == {"device", "text", "address"}
 
 
 def check_sources(sha: str, paths: set[str]) -> list[str]:
@@ -199,13 +211,16 @@ def look_at_pages(
             found.append(f"page {number} is not white")
         width, height = page.get_size()
         letters = page.get_textpage()
-        words += words_of(letters.get_text_range())
+        page_words = words_of(letters.get_text_range())
+        if number == len(document) and page_words["استار"] != 1:
+            found.append("the last page must have one project request")
+        words += page_words
         foot = letters.get_text_bounded(0, 0, width, FOOT * height)
         seen = [text.translate(DIGITS) for text in re.findall("[۰-۹]+", foot)]
         if not {str(number), str(number)[::-1]} & set(seen):
             without.append(number)
         page.close()
-    if len(without) != parts + 1:  # the cover and the first page of each part have none
+    if len(without) != parts + 2 or not {1, len(document)} <= set(without):
         found.append(f"{len(without)} pages without a number: {without[:15]}")
     bad_footers = sorted((set(range(1, len(document) + 1)) - set(without)) ^ footers)
     if bad_footers:
@@ -276,6 +291,7 @@ def check(book: str, version: str | None) -> list[str]:
                     "qpdf could not verify the index for fast web view",
                 ),
                 ("/StructTreeRoot" in pdf.Root, "no tags for a screen reader"),
+                (closing_links(pdf.pages[-1]), "missing links on the last page"),
                 (not version or version in title, f"no {version} in: {title}"),
                 (all(part.children for part in parts), "a part has no chapters"),
                 (

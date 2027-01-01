@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { runEpub } from 'readme-press';
-import { DATE } from '../book.mjs';
+import { DATE, repository, starNote } from '../book.mjs';
 import { volumeFiles } from '../content.mjs';
 import { finishEpub } from '../locations.mjs';
 import { books } from '../parts.mjs';
@@ -24,13 +24,14 @@ test('both EPUBs use every original chapter and appendix, without print inputs',
     const raw = files.map((file) => readFileSync(resolve(here, '..', file), 'utf8')).join('\n\n');
     const input = join(folder, book + '.epub'), output = join(folder, book + '-reader.epub');
     const receipt = await runEpub({
-      configFile: join(here, book + '.epub.mjs'), cover: coverFile(book), out: input, sourceCommit: '1'.repeat(40),
+      configFile: join(here, book + '.epub.mjs'), cover: coverFile(book), out: input, sourceCommit: '1'.repeat(40), fonts: true,
     });
     assert.equal(receipt.sourceSha256, createHash('sha256').update(raw).digest('hex'));
     assert.equal(receipt.chapters, chapters + appendices + 1); // Include the introduction.
     assert.equal(receipt.title, volumes[book].title);
     assert.equal(receipt.edition, volumes[book].edition);
-    const final = finishEpub(null, receipt, input, output, { date: DATE });
+    const note = { ...starNote, book, repository };
+    const final = finishEpub(null, receipt, input, output, { date: DATE, note });
     assert.equal(final.pages, 0);
     assert.equal(final.sha256, createHash('sha256').update(readFileSync(output)).digest('hex'));
     // The title page has the edition with its month, as the colophon of the PDF does. See dress.test.mjs.
@@ -64,7 +65,24 @@ def examples(chapters):
 before, after = map(sections, sys.argv[1:3])
 assert not any(re.fullmatch('(فصل|پیوست) [۰-۹]+', i.get('alt', '')) for x in after for i in x.findall('.//{*}img'))
 assert not any(x.findall('.//{*}sub/{*}a[@href="nav.xhtml#toc"]') for x in after)
-assert sum(len(x.findall('.//{*}a[@href]')) for x in after) == int(sys.argv[3])
+with zipfile.ZipFile(sys.argv[2]) as archive:
+    opf = fromstring(archive.read('EPUB/book.opf'))
+    items = {x.get('id'): x.get('href') for x in opf.find('{*}manifest')}
+    spine = [(items[x.get('idref')], x.get('linear')) for x in opf.find('{*}spine')]
+    assert spine[-2:] == [('star.xhtml', None), ('fonts.xhtml', 'no')]
+    assert len([name for name, _ in spine if name == 'star.xhtml']) == 1
+    assert sum(path.startswith('images/') for path in items.values()) == int(sys.argv[6])
+    end = fromstring(archive.read('EPUB/star.xhtml'))
+    expected = json.loads(sys.argv[7])
+    assert end.get('dir') == 'rtl' and end.get('class') == sys.argv[4]
+    assert [''.join(p.itertext()) for p in end.findall('.//{*}p')] == [
+        ' '.join(expected['opening']),
+        expected['request'] + expected['beforeLink'] + expected['link'] + expected['afterLink'] + ' ' + expected['thanks'],
+    ]
+    assert [a.get('href') for a in end.findall('.//{*}a')] == [expected['repository']] * 3
+    assert end.find('.//{*}img').get('src') == 'images/star-device.png'
+    assert all('استار توی گیت‌هاب' not in ''.join(x.itertext()) for x in after)
+assert sum(len(x.findall('.//{*}a[@href]')) for x in [*after, end]) == int(sys.argv[3])
 original, result = examples(before), examples(after)
 assert [s for s, _ in original] == [s for s, _ in result]
 styles = [re.fullmatch('width:(.+)em;height:(.+)em', i.get('style', '')) for x in after for i in x.findall('.//{*}img')]
@@ -91,7 +109,7 @@ else:
     assert ' '.join(ids) == '۱ ۲ ۳ ۴ ۵ ۶ ۷ ۸ ۹ ۱۰'
     assert ' '.join(delays) == '۰٫۳ ۰٫۴ ۰٫۶ ۰٫۹ ۱٫۴ ۲٫۲ ۰٫۵ ۰٫۷ ۳٫۱ ۰٫۸'
     assert ' '.join(gaps) == '۲۸ ۳۵ ۳۱ ۳۸ ۳۰ ۲۹ ۴۴ ۳۹ ۳۳ ۵۲'
-`, input, output, String(final.links), book, JSON.stringify(marks)]);
+`, input, output, String(final.links), book, JSON.stringify(marks), String(final.assets), JSON.stringify(note)]);
   }
 });
 

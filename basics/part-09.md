@@ -599,15 +599,13 @@ Your package is with the courier, and we expect it to arrive by 6 pm tomorrow. I
 
 اگه با پایتون یه حلقه نوشتی و با درصد و توان آشنایی، توی [جلد دوم](../engineering/README.md) با هم یه مدل کوچیک می‌سازیم.
 
-اگه کتاب به کارت اومد، با یه [استار توی گیت‌هاب](https://github.com/3lf/llm-for-humans) کمک کن بقیه هم پیداش کنن.
-
 <table><tr><td width="1100"><a id="ico1"><img align="right" src="../images/ui/file.svg" width="36" height="36" alt="📄"></a>
 
 **برای بازنشر یا ترجمه** لینک کتاب، اسم نویسنده و [مجوز متن و شکل‌ها](../LICENSE) رو بذار. بگو چی رو تغییر دادی و نسخه تازه رو با همین مجوز منتشر کن. مثلاً «ترجمه [LLM به زبان آدمیزاد](https://github.com/3lf/llm-for-humans)، © علی نجفی، با مجوز [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)».
 
 اگه کدها یا بخش قابل‌توجهی ازشون رو کپی کردی، متن [مجوز MIT](../engineering/code/LICENSE) رو همراه سطر حق نشر توی نسخه‌ت نگه دار.
 
-ایموجی‌های PDF از [Twemoji](https://github.com/jdecked/twemoji) با مجوز [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) هستن.
+ایموجی‌های PDF از [Twemoji](https://github.com/jdecked/twemoji) با مجوز [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) هستن. فهرست فونت‌ها و بقیه مجوزها توی [NOTICE.md](../NOTICE.md) هست.
 
 </td></tr></table>
 

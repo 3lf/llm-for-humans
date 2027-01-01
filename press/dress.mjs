@@ -117,6 +117,20 @@ export function dress(o) {
     target(page, page);
   });
 
+  // The final note has no chapter number or entry in the contents.
+  if (!o.sample) {
+    const note = o.starNote;
+    const qr = document.querySelector('.colophon-qr'), url = qr.href;
+    const last = make('section', `last-page ${o.book}`, `
+      <a class="device" href="${url}"><img src="fonts/art/star-device.png" alt="${note.alt}"></a>
+      <p class="opening">${note.opening.join('<br>')}</p>
+      <p>${note.request}<br>${note.beforeLink}<a href="${url}">${note.link}</a>${note.afterLink}</p>
+      <p>${note.thanks}</p>
+      <a class="project" dir="ltr" href="${url}">${o.github}<span>${url.replace('https://', '')}</span></a>`);
+    if (o.print) last.querySelector('.project').prepend(qr.querySelector('img').cloneNode());
+    all('.chapter').at(-1).after(last);
+  }
+
   // The counter of our style starts at one. A list that goes on after a table or an output keeps its number.
   for (const list of all('.chapter-body ol[start]')) list.style.counterReset = `item ${list.start - 1}`;
 
@@ -384,6 +398,11 @@ export function furnish(o) {
     // A full picture ends a hair before the edge, or it needs a second page. The page itself fills the rest.
     const picture = page.querySelector('.cover, .part-transition')?.style.backgroundImage;
     if (picture?.includes('.jpg')) box.style.background = `${picture} center / 100% 100%`;
+    const last = page.querySelector('.last-page');
+    if (last) {
+      box.style.background = getComputedStyle(last).backgroundColor;
+      return;
+    }
     if (page.querySelector('.part-transition')) return;
     const add = (name, html) => { const e = document.createElement('div'); e.className = `on-page ${name} ${side}`; e.ariaHidden = 'true'; e.innerHTML = html; box.append(e); return e; };
     if (!i) return; // the cover
