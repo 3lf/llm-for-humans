@@ -70,13 +70,37 @@ def check(file: Path, first: pypdfium2.PdfPage) -> list[str]:
             return [f"{len(covers)} covers in the manifest"]
         if not same_cover(book.read(f"EPUB/{covers[0]}"), first):
             found.append("the cover does not look like page 1 of the PDF")
-    start = items[package.find(".//{*}itemref").get("idref")].get("href")
+    spine = [
+        items[ref.get("idref")].get("href")
+        for ref in package.findall("{*}spine/{*}itemref")
+        if ref.get("linear") != "no"
+    ]
+    if not spine:
+        return [*found, "no pages in the reading order"]
+    start = spine[0]
+    if (
+        "star.xhtml" not in pages
+        or spine[-1] != "star.xhtml"
+        or spine.count("star.xhtml") != 1
+    ):
+        found.append("the reading order must end with one project note")
+    repository = package.findtext("{*}metadata/{*}relation")
     for name, page in pages.items():
         pictures = {image.get("src") for image in page.iterfind(".//{*}img")}
         shown |= pictures
         found += [f"{name}: no file for {src}" for src in pictures.difference(names)]
         if name == start and covers[0] not in pictures:
             found.append(f"the book starts with {name}, without the cover")
+        if name == "star.xhtml":
+            links = [a.get("href") for a in visible(page) if a.tag.endswith("}a")]
+            if not repository or links != [repository] * 3:
+                found.append(
+                    "check the device, text and address links on the last page"
+                )
+            if pictures != {"images/star-device.png"}:
+                found.append("check the device picture on the last page")
+        elif "استار توی گیت‌هاب" in "".join(page.itertext()):
+            found.append(f"{name}: the old project request is still in the book")
         for nav in page.iterfind(".//{*}nav"):
             if nav.get(TYPE) != "toc" and nav.get("hidden") is None:
                 found.append(f"{name}: the nav {nav.get(TYPE)} is not hidden")

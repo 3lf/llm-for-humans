@@ -8,6 +8,7 @@ import { after, before, test } from 'node:test';
 import puppeteer from 'puppeteer';
 import { layoutHooks, layoutAdvice, printedBoxes } from '../layout.mjs';
 import { dress, furnish } from '../dress.mjs';
+import { repository, starNote } from '../book.mjs';
 
 let browser;
 before(async () => { browser = await puppeteer.launch({ args: process.env.CI ? ['--no-sandbox'] : [] }); });
@@ -21,11 +22,11 @@ const facts = {
   volume: { n: '۲', name: 'جلد دوم', kind: 'تخصصی' }, cover: { first: 'مهندسی LLM', rest: 'به زبان آدمیزاد', deck: 'از معماری تا اجرا', author: 'علی' }, parts: [{ title: 'بخش' }],
 };
 /** Dresses this text and gives the answer of read, a function in the page. see(selector): the signs of a line from left to right. */
-async function dressed(body, read) {
+async function dressed(body, read, options = facts) {
   const tab = await browser.newPage();
   try {
     await tab.setContent(page(body));
-    await tab.evaluate(dress, facts);
+    await tab.evaluate(dress, options);
     await tab.evaluate(() => {
       globalThis.see = (selector) => {
         const walk = document.createTreeWalker(document.querySelector(selector), NodeFilter.SHOW_TEXT), range = document.createRange(), signs = [];
@@ -55,13 +56,35 @@ for (const name of ['جلد اول', 'جلد دوم']) test(`${name} keeps the h
   t.after(() => tab.close());
   const url = 'https://github.com/3lf/llm-for-humans';
   const chapter = '<section class="chapter" data-part="7" data-run="فصل ۱۸">متن</section>';
-  await tab.setContent(['<i class="cover"></i>', `<a class="colophon-qr" href="${url}"></a>`, '<i class="part-transition"></i>', chapter, chapter]
+  await tab.setContent(['<i class="cover"></i>', `<a class="colophon-qr" href="${url}"></a>`, '<i class="part-transition"></i>', chapter, chapter, '<section class="last-page"></section>']
     .map((html, i) => `<div data-vivliostyle-page-container data-vivliostyle-page-side="${i % 2 ? 'right' : 'left'}">${html}</div>`).join(''));
   await tab.evaluate(furnish, { volume: { name }, css: '' });
   assert.deepEqual(await tab.$$eval('.on-number span', nodes => nodes.map(n => n.textContent)), ['۲', '۴', '۵']);
   assert.deepEqual(await tab.$$eval('.on-number a', nodes => nodes.map(a => [a.href, a.textContent])), Array(3).fill([url, url.slice(8)]));
   assert.deepEqual(await tab.$$eval('.on-head', nodes => nodes.map(n => n.textContent)), Array(2).fill(name + 'فصل ۱۸'));
   assert.equal(await tab.$('.on-tab'), null);
+});
+test('only full books end with the note and only print includes a QR code there', async () => {
+  assert.equal(await dressed('', () => document.querySelector('.last-page')), null);
+  for (const print of [false, true]) {
+    const qr = `<a href="${repository}" class="colophon-qr"><img src="assets/repository-qr.svg" alt="هر دو جلد"></a>`;
+    const note = await dressed(qr, () => {
+      const last = document.querySelector('.chapter + .last-page');
+      return {
+        count: document.querySelectorAll('.last-page').length,
+        hrefs: [...last.querySelectorAll('a')].map(a => a.href),
+        messages: [...last.querySelectorAll('p')].map(p => p.innerText.replace(/\s+/gu, ' ')),
+        image: last.querySelector('.device img').getAttribute('src'),
+        code: last.querySelector('.project img')?.getAttribute('src'),
+      };
+    }, { ...facts, starNote, github: '<svg></svg>', sample: false, print });
+    assert.equal(note.count, 1);
+    assert.deepEqual(note.hrefs, Array(3).fill(repository));
+    assert.deepEqual(note.messages, [starNote.opening.join(' '),
+      'اگه خوندنش برات مفید بود، خوشحال می‌شم به ریپوی کتاب توی گیت‌هاب استار بدی.', starNote.thanks]);
+    assert.equal(note.image, 'fonts/art/star-device.png');
+    assert.equal(note.code, print ? 'assets/repository-qr.svg' : undefined);
+  }
 });
 test('the cover is a picture, and its words are text that nobody sees', async () => {
   const read = () => [...document.querySelectorAll('.cover p')].map((p) => [p.textContent, getComputedStyle(p).color]);

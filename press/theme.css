@@ -34,7 +34,7 @@ img.emoji { display: inline-block; width: 1.05em; height: 1.05em; vertical-align
 
 /* ------------------------------------------------------------------ cover, and the pictures of parts and chapters */
 /* A named page would be the clean way for a full picture, but Vivliostyle can give its style to the pages after it. */
-.cover, .part-transition { position: relative; z-index: 2; width: 510u; height: 719.5u; margin: -64u -54u -54u; overflow: hidden; break-after: page; background-color: var(--wall); color: var(--on-wall); }
+.cover, .part-transition, .last-page { position: relative; z-index: 2; width: 510u; height: 719.5u; margin: -64u -54u -54u; overflow: hidden; break-after: page; background-color: var(--wall); color: var(--on-wall); }
 :is(.cover, .part-transition, .chapter-opener) { background-position: left top; background-size: 510u auto; background-repeat: no-repeat; }
 .where { display: flex; align-items: center; gap: 8u; font: 750 11.5u/1.6 var(--display); }
 .where b { font-weight: 850; }
@@ -49,6 +49,20 @@ img.emoji { display: inline-block; width: 1.05em; height: 1.05em; vertical-align
 .cover .book-title b { display: block; }
 .cover .book-title b:first-child { font-size: var(--title); }
 .cover .deck { top: 82.5mm; }
+
+/* The closing note uses the type and device from the web edition. */
+@font-face { font-family: Sahel; font-weight: 400; src: url('fonts/Sahel-Regular.woff2') format('woff2'); }
+@font-face { font-family: Sahel; font-weight: 700; src: url('fonts/Sahel-Bold.woff2') format('woff2'); }
+.last-page { display: grid; break-before: page; align-content: start; justify-items: center; padding-top: 26u; text-align: center;
+  font: 400 23u/1.79 Sahel, var(--text); color: #17120e; background: #f87d2a; --shadow: #4b170055; }
+.last-page.engineering { color: #f7f1e6; background: #1f2025; --shadow: #000a; }
+.last-page .device img { display: block; width: 336u; height: 252u; filter: drop-shadow(1.5u 5u 6.5u var(--shadow)); }
+.last-page .opening { margin: 28u 0 27u; font: 700 31.4u/1.48 Sahel, var(--text); }
+.last-page p:last-of-type { margin-top: 17u; }
+.last-page p a { font-weight: 700; border-bottom: 1u solid; }
+.last-page.engineering p a { color: #ff944e; }
+.last-page .project { display: flex; align-items: center; gap: 7u; margin-top: 47u; font: 700 16u/1.3 var(--text); }
+.last-page .project svg { width: 22u; height: 22u; }
 
 .part-transition .words { position: absolute; top: 446u; right: 50u; left: 50u; }
 .part-transition .where { font-size: 13u; }

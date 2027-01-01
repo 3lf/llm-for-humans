@@ -1,5 +1,4 @@
-"""Remove GitHub navigation from EPUB chapters. Add the month of the edition and
-optional PDF page markers."""
+"""Remove web navigation. Add the date, final note and optional PDF page markers."""
 
 import hashlib
 import html
@@ -9,6 +8,8 @@ import re
 import sys
 import unicodedata
 import zipfile
+from pathlib import Path
+from string import Template
 from xml.etree import ElementTree
 from xml.parsers import expat
 
@@ -60,6 +61,10 @@ class XML:
     def prepend(self, element, text):
         opened = self.spans[element][1]
         self.edits.append((opened, opened, text.encode()))
+
+    def after(self, element, text):
+        stop = self.spans[element][3]
+        self.edits.append((stop, stop, text.encode()))
 
     def attribute(self, element, name, value):
         start, opened, _, _ = self.spans[element]
@@ -170,6 +175,58 @@ def date_edition(data, edition, date):
     return page.render()
 
 
+def add_note(book, opf, changes, note):
+    """Put the note after the last chapter. Leave the non-linear font page last."""
+    here = Path(__file__).resolve().parent
+    images = here.parent / "images"
+    front = images / "front" / "source"
+    opening = " ".join(f"<span>{html.escape(line)}</span>" for line in note["opening"])
+    content = Template((here / "star.xhtml").read_text(encoding="utf-8")).substitute(
+        {key: html.escape(value) for key, value in note.items() if key != "opening"},
+        opening=opening,
+        address=html.escape(note["repository"].removeprefix("https://")),
+        mark=(front / "github.svg").read_text(encoding="utf-8"),
+    )
+    assets = {
+        "star.xhtml": ("application/xhtml+xml", content.encode()),
+        "images/star-device.png": (
+            "image/png",
+            (images / "art" / "star-device.png").read_bytes(),
+        ),
+    }
+    for file in ["Sahel-Regular.woff2", "Sahel-Bold.woff2"]:
+        assets["fonts/" + file] = ("font/woff2", (front / file).read_bytes())
+    manifest = opf.root.find("{*}manifest")
+    for href, (kind, _) in assets.items():
+        name = Path(href).stem
+        properties = ' properties="svg"' if href == "star.xhtml" else ""
+        opf.append(
+            manifest,
+            f'<item id="{name}" href="{href}" media-type="{kind}"{properties}/>',
+        )
+    spine = opf.root.findall("{*}spine/{*}itemref")
+    last = next(ref for ref in reversed(spine) if ref.get("linear") != "no")
+    opf.after(last, '<itemref idref="star"/>')
+
+    licenses = XML(book.read("EPUB/fonts.xhtml"))
+    body = licenses.root.find("{*}body")
+    for name, path in [
+        ("Sahel", "Sahel-OFL.txt"),
+        ("GitHub Octicons", "Octicons-MIT.txt"),
+    ]:
+        credit = html.escape((front / path).read_text(encoding="utf-8"))
+        licenses.append(body, f"<h2>{name}</h2><pre>{credit}</pre>")
+    licenses.append(
+        body,
+        "<h2>GitHub mark</h2><p>Font Awesome Free 7.3.1 by Fonticons, Inc. "
+        "The device uses a version in a different colour. "
+        "https://fontawesome.com/icons/github?style=brands "
+        "(CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)</p>",
+    )
+    changes["EPUB/fonts.xhtml"] = licenses.render()
+    return assets
+
+
 def paginate(source, index):
     data = source.read()
     if hashlib.sha256(data).hexdigest() != index["sha256"]:
@@ -254,6 +311,11 @@ def paginate(source, index):
         front = "EPUB/title.xhtml"
         edition, date = index["edition"], index["date"]
         changes[front] = date_edition(book.read(front), edition, date)
+        extra = {}
+        if index.get("note"):
+            extra = add_note(book, opf, changes, index["note"])
+            page = ElementTree.fromstring(extra["star.xhtml"][1])
+            link_count += len(page.findall(".//{*}a[@href]"))
         changes["EPUB/book.opf"] = opf.render()
         check_identity(changes["EPUB/book.opf"], display_title)
         for info in book.infolist():
@@ -262,7 +324,13 @@ def paginate(source, index):
                 result.writestr(
                     info, content if content is not None else book.read(info)
                 )
-    return output.getvalue(), link_count, len(omitted)
+        for name, (_, content) in extra.items():
+            # ZipInfo uses a fixed timestamp. Use the same date as the other entries.
+            result.writestr(
+                zipfile.ZipInfo("EPUB/" + name), content, zipfile.ZIP_DEFLATED
+            )
+    added_images = sum(kind.startswith("image/") for kind, _ in extra.values())
+    return output.getvalue(), link_count, added_images - len(omitted)
 
 
 if __name__ == "__main__":
@@ -274,7 +342,7 @@ if __name__ == "__main__":
             check_identity(archive.read(item), sys.argv[3])
         sys.exit()
     with open(sys.argv[1], "rb") as stream:
-        archive, links, removed = paginate(stream, json.load(sys.stdin))
+        archive, links, asset_delta = paginate(stream, json.load(sys.stdin))
     with open(sys.argv[2], "xb") as target:
         target.write(archive)
-    print(json.dumps({"links": links, "removed": removed}))
+    print(json.dumps({"links": links, "assetDelta": asset_delta}))

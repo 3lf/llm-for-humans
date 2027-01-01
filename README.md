@@ -11,7 +11,7 @@
 <p align="center" dir="ltr">
 <a id="volume-1"></a>
 <a href="basics/README.md" title="جلد اول"><img src="images/front/book-1-cover.webp" width="408" align="top" dir="rtl" alt="جلد اول، LLM به زبان آدمیزاد"></a><!--
---><a href="basics/README.md#فهرست-مطالب-" title="فهرست جلد اول"><img src="images/front/book-1-overview.webp" width="408" align="top" dir="rtl" alt="فهرست جلد اول، LLM به زبان آدمیزاد، ۳۰ فصل، ۳۲۸ صفحه، شروع بدون کد. پرامپت‌نویسی، ایجنت‌ها، کار با سند"></a><!--
+--><a href="basics/README.md#فهرست-مطالب-" title="فهرست جلد اول"><img src="images/front/book-1-overview.webp" width="408" align="top" dir="rtl" alt="فهرست جلد اول، LLM به زبان آدمیزاد، ۳۰ فصل، ۳۲۹ صفحه، شروع بدون کد. پرامپت‌نویسی، ایجنت‌ها، کار با سند"></a><!--
 --><a href="basics/README.md" title="مطالعهٔ آنلاین جلد اول"><img src="images/front/book-1-read.webp" width="408" align="top" dir="rtl" alt="مطالعهٔ آنلاین جلد اول"></a><!--
 --><a id="pdf-1"></a><a href="basics/download.md" title="دانلود جلد اول"><img src="images/front/book-1-download.webp" width="408" align="top" dir="rtl" alt="دانلود کتاب، جلد اول، PDF و EPUB"></a>
 </p>
@@ -19,9 +19,14 @@
 <p align="center" dir="ltr">
 <a id="volume-2"></a>
 <a href="engineering/README.md" title="جلد دوم"><img src="images/front/book-2-cover.webp" width="408" align="top" dir="rtl" alt="جلد دوم، مهندسی LLM به زبان آدمیزاد"></a><!--
---><a href="engineering/README.md#فهرست-مطالب" title="فهرست جلد دوم"><img src="images/front/book-2-overview.webp" width="408" align="top" dir="rtl" alt="فهرست جلد دوم، مهندسی LLM به زبان آدمیزاد، ۲۴ فصل، ۷۸۸ صفحه، پایتون پایه. ترنسفورمر، آموزش مدل، فاین‌تیون"></a><!--
+--><a href="engineering/README.md#فهرست-مطالب" title="فهرست جلد دوم"><img src="images/front/book-2-overview.webp" width="408" align="top" dir="rtl" alt="فهرست جلد دوم، مهندسی LLM به زبان آدمیزاد، ۲۴ فصل، ۷۸۹ صفحه، پایتون پایه. ترنسفورمر، آموزش مدل، فاین‌تیون"></a><!--
 --><a href="engineering/README.md" title="مطالعهٔ آنلاین جلد دوم"><img src="images/front/book-2-read.webp" width="408" align="top" dir="rtl" alt="مطالعهٔ آنلاین جلد دوم"></a><!--
 --><a id="pdf-2"></a><a href="engineering/download.md" title="دانلود جلد دوم"><img src="images/front/book-2-download.webp" width="408" align="top" dir="rtl" alt="دانلود کتاب، جلد دوم، PDF و EPUB"></a>
+</p>
+
+<p align="center" dir="ltr">
+<a href="https://github.com/3lf/llm-for-humans" title="بالای صفحه ریپو روی Star بزن"><img src="images/front/star-main-device.webp" width="408" align="top" dir="rtl" alt="کلید استار روی نوار خروجی مدل"><!--
+--><img src="images/front/star-main-text.webp" width="408" align="top" dir="rtl" alt="این مجموعه رو رایگان منتشر کردم تا هر کسی که به یادگیری مدل‌های زبانی علاقه داره، بتونه ازش استفاده کنه. اگه برات مفید بود، ممنون می‌شم با یه استار از این پروژه حمایت کنی."></a>
 </p>
 
 <details dir="rtl">
@@ -74,7 +79,5 @@
 <li><a id="کمک-کردن-به-این-پروژه-"></a><a href="basics/part-09.md#کمک-کردن-به-این-پروژه-">فصل ۳۰، کمک کردن به این پروژه!</a></li>
 </ul>
 </details>
-
-<p align="center" dir="rtl">اگه کتاب به کارت اومد، به ریپو <b>استار</b> بده.</p>
 
 </div>

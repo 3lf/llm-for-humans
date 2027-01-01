@@ -10,6 +10,10 @@
 <style>
   @font-face { font-family: Estedad; src: url(Estedad-Variable.woff2); font-weight: 100 900 }
   @font-face { font-family: Vazirmatn; src: url(../../../engineering/figures/fonts/Vazirmatn-Variable.woff2); font-weight: 100 900 }
+  @font-face { font-family: Sahel; src: url(Sahel-Regular.woff2); font-weight: 400 }
+  @font-face { font-family: Sahel; src: url(Sahel-SemiBold.woff2); font-weight: 600 }
+  @font-face { font-family: Sahel; src: url(Sahel-Bold.woff2); font-weight: 700 }
+  @font-face { font-family: Sahel; src: url(Sahel-Black.woff2); font-weight: 900 }
   * { box-sizing: border-box; margin: 0; padding: 0 }
   body { background: none; color: #1b1c20; font: 500 17px/1.8 Vazirmatn; -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision }
   ul { list-style: none } small { font-size: inherit }
@@ -133,15 +137,26 @@
   .file .extra { color: #1b1c20; background: #fae7db; box-shadow: inset 0 -5px 0 #ddc7bb }
   .two.file .extra { background: #43464f; color: white; box-shadow: inset 0 -5px 0 #191a1f }
   .two.file .go { background: #2a2c32; color: white; box-shadow: inset 0 -5px 0 #121316 }
+
+  /* The two halves of the Star note stack on narrow screens. */
+  .star { position: relative; display: flex; align-items: center; width: 816px; height: 304px; padding: 0 22px 5px; border-radius: 17px 0; color: #302923; background: #f8f4ec; font: 400 23.75px/40px Sahel; text-rendering: optimizeLegibility }
+  .star.one { color: #24160f; background: #f87d2a }
+  .star.two { color: #f2ebdf; background: #1f2025 }
+  .star img { position: absolute; left: 37px; top: 48.5%; width: 327px; transform: translateY(-50%); filter: drop-shadow(1px 3px 2px #26160726) drop-shadow(4px 12px 9px #22130826) }
+  .star.two img { filter: drop-shadow(1px 3px 2px #0007) drop-shadow(4px 12px 10px #0005) }
+  .star p + p { margin-top: 14px; font-weight: 600 }
+  .star strong { display: block; margin-bottom: 2px; font: 700 27.5px/1.52 Sahel; color: #191412 }
+  .star.one strong { color: #18110d } .star.two strong { color: #fff8ec }
+  .star p + p strong { margin: 0; font: 900 27px/1.55 Sahel }
 </style>
 <div id="stage"></div>
 <script>
 const BOOKS = [
-  { tone: 'one', n: '۱', volume: 'جلد اول', kind: 'کاربردی', chapters: '۳۰', pages: '۳۲۸', size: '۱۲ مگابایت', printSize: '۱۰ مگابایت', epubSize: '۹ مگابایت', needs: 'برنامه‌نویسی لازم نیست',
+  { tone: 'one', n: '۱', volume: 'جلد اول', kind: 'کاربردی', chapters: '۳۰', pages: '۳۲۹', size: '۱۲٫۵ مگابایت', printSize: '۱۰٫۵ مگابایت', epubSize: '۹٫۵ مگابایت', needs: 'برنامه‌نویسی لازم نیست',
     title: 'LLM به زبان آدمیزاد', big: 'LLM', sub: 'هر چیزی که برای فهم مدل‌های زبانی لازمه، ساده و روشن',
     pick: 'کار با مدل‌ها', requirement: 'شروع بدون کد', topics: ['پرامپت‌نویسی', 'ایجنت‌ها', 'کار با سند'],
     go: 'برو به جلد اول', near: 'جلد قبلی' },
-  { tone: 'two', n: '۲', volume: 'جلد دوم', kind: 'تخصصی', chapters: '۲۴', pages: '۷۸۸', size: '۲۳٫۵ مگابایت', printSize: '۱۸ مگابایت', epubSize: '۱۲ مگابایت', imageSize: '۱۸ مگابایت', needs: 'پایتون لازمه',
+  { tone: 'two', n: '۲', volume: 'جلد دوم', kind: 'تخصصی', chapters: '۲۴', pages: '۷۸۹', size: '۲۴ مگابایت', printSize: '۱۸٫۵ مگابایت', epubSize: '۱۲٫۵ مگابایت', imageSize: '۱۸٫۵ مگابایت', needs: 'پایتون لازمه',
     title: 'مهندسی LLM به زبان آدمیزاد', big: 'مهندسی LLM', sub: 'از معماری و آموزش تا اجرای سریع مدل‌های زبانی',
     pick: 'ساخت مدل', requirement: 'پایتون پایه', topics: ['ترنسفورمر', 'آموزش مدل', 'فاین‌تیون'],
     go: 'برو به جلد دوم', near: 'جلد بعدی' },
@@ -220,6 +235,17 @@ for (const phone of [false, true]) {
 }
 // The switch of a page that belongs to no volume: both keys are free, so the space beside them is wider.
 pictures.push([change(-1, false), () => [['switch-wide', ...slots(-1, false)()[0].slice(1)]], false]);
+
+for (const tone of ['main', 'one', 'two']) {
+  const note = `<div class="star ${tone}"><img src="../../art/star-device.png"><div>
+    <p><strong>این مجموعه رو رایگان منتشر کردم</strong>تا هر کسی که به یادگیری مدل‌های زبانی<br>علاقه داره، بتونه ازش استفاده کنه.</p>
+    <p>اگه برات مفید بود، ممنون می‌شم<strong>با یه استار از این پروژه حمایت کنی.</strong></p>
+  </div></div>`;
+  pictures.push([note, () => {
+    const { left, width, height } = box('.star'), cut = 408;
+    return [[`star-${tone}-device`, left, 0, cut, height], [`star-${tone}-text`, left + cut, 0, width - cut, height]];
+  }]);
+}
 
 window.design = {
   frontCount, count: pictures.length,

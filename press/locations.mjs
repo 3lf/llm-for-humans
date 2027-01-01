@@ -185,18 +185,19 @@ export async function bookLocations(book, { quality = 'high', manifestPath } = {
 }
 
 /** date: the month beside the edition. */
-export function finishEpub(index, receipt, rawPath, finalPath, { date, displayTitle } = {}) {
+export function finishEpub(index, receipt, rawPath, finalPath, { date, displayTitle, note } = {}) {
   if (index && (index.quality !== 'high' || !index.sourceCommit || !/^[a-f0-9]{64}$/u.test(index.pdfSha256) ||
       receipt.pages !== 0 || receipt.chapters !== index.chapters.length ||
       ['repository', 'sourceCommit', 'releaseVersion', 'title', 'edition', 'sourceSha256'].some(k => receipt[k] !== index[k]))) {
     throw new Error('The EPUB and the reading PDF need the same source and edition.');
   }
-  const { links, removed } = JSON.parse(execFileSync('python3', ['-I', join(here, 'page-list.py'), rawPath, finalPath], {
-    input: JSON.stringify({ sha256: receipt.sha256, pdf: index?.pdfSha256, chapters: index?.chapters ?? null, edition: receipt.edition, date, displayTitle }),
+  const { links, assetDelta } = JSON.parse(execFileSync('python3', ['-I', join(here, 'page-list.py'), rawPath, finalPath], {
+    input: JSON.stringify({ sha256: receipt.sha256, pdf: index?.pdfSha256, chapters: index?.chapters ?? null,
+      edition: receipt.edition, date, displayTitle, note }),
   }));
   const data = readFileSync(finalPath);
   return { ...receipt, file: basename(finalPath), pages: index?.chapters.length ?? 0, links,
-    assets: receipt.assets - removed, bytes: data.length, sha256: sha(data) };
+    assets: receipt.assets + assetDelta, bytes: data.length, sha256: sha(data) };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

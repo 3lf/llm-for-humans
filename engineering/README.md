@@ -5,14 +5,19 @@
 --><a href="../README.md"><img src="../images/front/switch.webp" width="41.46%" align="top" alt="هر دو جلد"></a><!--
 --><a href="../basics/README.md"><img src="../images/front/switch-1.webp" width="26.65%" align="top" alt="جلد اول، کاربردی"></a><!--
 --><a href="README.md"><img src="../images/front/switch-2-on.webp" width="31.79%" align="top" alt="جلد دوم، تخصصی؛ الان این‌جایی"></a><!--
---><a href="#فهرست-مطالب"><img src="../images/front/home-2.webp" width="99.9%" align="top" alt="جلد دوم، تخصصی: مهندسی LLM به زبان آدمیزاد. از معماری و آموزش تا اجرای سریع مدل‌های زبانی. ۲۴ فصل، ۷۸۸ صفحه، پایتون لازمه."></a><!--
---><a href="part-01.md#فصل-۱-از-متن-تا-احتمال-توکنایزر-امبدینگ-و-نمونه‌گیری"><sub><sup><img src="../images/front/home-2-start.webp" width="27.44%" align="top" alt="از فصل اول شروع کن"></sup></sub></a><!--
---><a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book.pdf" title="دانلود PDF جلد دوم برای مطالعه"><sub><sup><img src="../images/front/home-2-pdf.webp" width="72.46%" align="top" alt="دانلود PDF، ۲۳٫۵ مگابایت"></sup></sub></a><!--
+--><a href="#فهرست-مطالب"><img src="../images/front/home-2.webp" width="99.9%" align="top" alt="جلد دوم، تخصصی: مهندسی LLM به زبان آدمیزاد. از معماری و آموزش تا اجرای سریع مدل‌های زبانی. ۲۴ فصل، ۷۸۹ صفحه، پایتون لازمه."></a><!--
+--><a href="part-01.md#فصل-۱-از-متن-تا-احتمال-توکنایزر-امبدینگ-و-نمونه‌گیری"><sub><sup><img src="../images/front/home-2-start.webp" width="28.92%" align="top" alt="از فصل اول شروع کن"></sup></sub></a><!--
+--><a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book.pdf" title="دانلود PDF جلد دوم برای مطالعه"><sub><sup><img src="../images/front/home-2-pdf.webp" width="70.98%" align="top" alt="دانلود PDF، ۲۴ مگابایت"></sup></sub></a><!--
 --></p>
 
-<p align="center" dir="rtl"><a href="../README.md">هر&nbsp;دو&nbsp;جلد</a> · <a href="../basics/README.md">جلد&nbsp;اول</a> · <a href="part-01.md#فصل-۱-از-متن-تا-احتمال-توکنایزر-امبدینگ-و-نمونه‌گیری">فصل&nbsp;اول</a> · <a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book.pdf">دانلود&nbsp;PDF</a><br>
+<p align="center" dir="rtl"><a href="../README.md">هر&nbsp;دو&nbsp;جلد</a> · <a href="../basics/README.md">جلد&nbsp;اول</a> · <a href="part-01.md#فصل-۱-از-متن-تا-احتمال-توکنایزر-امبدینگ-و-نمونه‌گیری">فصل&nbsp;اول</a> · <a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book.pdf">دانلود&nbsp;PDF</a> · <a href="https://github.com/3lf/llm-for-humans">ریپوی&nbsp;گیت‌هاب</a><br>
 <sub>روی گوشی <a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book.epub">EPUB</a> رو بگیر تا اندازه متن دست خودت باشه. اگه فرمول‌ها به‌هم ریختن، <a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book-images.epub">EPUB با عکس فرمول‌ها</a> رو بگیر. برای دیدن جزئیات شکل‌ها، توی PDF با دو انگشت زوم کن.</sub><br>
-<sub>توی <a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book-print.pdf">PDF چاپی</a> (۱۸ مگابایت) جلد دودیه و صفحه‌های داخلی زمینه سفید دارن. برای چاپ روی A4 گزینه Fit رو بزن. عطف کتاب سمت راسته.</sub></p>
+<sub>توی <a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book-print.pdf">PDF چاپی</a> (۱۸٫۵ مگابایت) جلد دودیه و صفحه‌های داخلی زمینه سفید دارن. برای چاپ روی A4 گزینه Fit رو بزن. عطف کتاب سمت راسته.</sub></p>
+
+<p align="center" dir="ltr">
+<a href="https://github.com/3lf/llm-for-humans" title="بالای صفحه ریپو روی Star بزن"><img src="../images/front/star-two-device.webp" width="408" align="top" dir="rtl" alt="کلید استار روی نوار خروجی مدل"><!--
+--><img src="../images/front/star-two-text.webp" width="408" align="top" dir="rtl" alt="این مجموعه رو رایگان منتشر کردم تا هر کسی که به یادگیری مدل‌های زبانی علاقه داره، بتونه ازش استفاده کنه. اگه برات مفید بود، ممنون می‌شم با یه استار از این پروژه حمایت کنی."></a>
+</p>
 
 <p align="center" dir="rtl">از <a href="#مهندسی-llm-به-زبان-آدمیزاد">مقدمه</a> شروع کن یا از <a href="#فهرست-مطالب">فهرست</a> برو سراغ فصلی که می‌خوای.</p>
 
@@ -40,8 +45,6 @@
 اگه با پایتون یه حلقه نوشتی و با درصد و توان سروکار داشتی، می‌تونی شروع کنی. ضرب ماتریس رو توی فصل ۱ با چند عدد حساب می‌کنیم. توی فصل ۲ می‌بینی چرا برای بهتر کردن حدس مدل، از مشتق کمک می‌گیریم. کدها با PyTorch نوشته شدن. اگه تازه باهاش آشنا می‌شی، [اولین مثال‌های خود PyTorch](https://docs.pytorch.org/tutorials/beginner/basics/intro.html) هم به کارت میاد.
 
 برای خوندن این جلد لازم نیست [جلد اول](../basics/README.md) رو تموم کرده باشی. اونجا با مدل کار می‌کنیم، اینجا یکی می‌سازیم و می‌ریم سراغ دردسرهای خودش. مثلاً چرا گفت‌وگو که طول می‌کشه، کارت گرافیک کم میاره؟ یا چرا وقتی مدل به دو نفر هم‌زمان جواب می‌ده، ممکنه خرج هر جواب کمتر بشه؟
-
-اگه این کتاب به کارت اومد، با یه [استار توی گیت‌هاب](https://github.com/3lf/llm-for-humans) کمک کن بقیه هم پیداش کنن.
 
 ## یه مدل که خودت می‌تونی روی کاغذ بسازی
 
