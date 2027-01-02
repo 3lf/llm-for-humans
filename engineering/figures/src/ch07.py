@@ -52,10 +52,10 @@ def mask_cache() -> Fig:
 
 @figure("ch07-gradient")
 def gradient() -> Fig:
-    """The reader sees that without the sum gradients grow about 137,000 times."""
+    """The reader sees 137,000 times at block 2 without the sum, and 2.7 with it."""
     data = results.load("ch07_transformer_block")
     fig = Fig(900, 560)
-    ax = Axes(fig, 110, 90, 750, 360, (1, 32), (0.5, 300_000), ylog=True)
+    ax = Axes(fig, 110, 90, 750, 360, (1, 32), (0.5, 1_000_000), ylog=True)
     ax.frame(
         (1, 8, 16, 24, 32),
         (1, 10, 100, 1_000, 10_000, 100_000),
@@ -63,13 +63,22 @@ def gradient() -> Fig:
         "گرادیان ورودی بلوک نسبت به بلوک آخر",
     )
     depth = range(1, 33)
-    for runs, color in ((data["without"], "amber"), (data["with"], "main")):
+    for runs, color, lift in (
+        (data["without"], "amber", -24),
+        (data["with"], "main", -19),
+    ):
         by_block = list(zip(*runs, strict=True))
         ax.band(depth, [min(b) for b in by_block], [max(b) for b in by_block], color)
         middle = [sum(b) / len(b) for b in by_block]
         ax.plot(depth, middle, color, dash=DASH[color])
-    fig.text(
-        ax.px(17), ax.py(110_000), "بدون مسیر اصلی", 22, "amber", 700, "left", halo=True
-    )
-    fig.text(ax.px(17), ax.py(6), "با مسیر اصلی", 22, "main", 700, "left", halo=True)
+        value = middle[1]  # block 2, the peak of the curve without the sum
+        times = fa(value, 1) if value < 1_000 else f"{fa(value / 1_000, 0)} هزار"
+        ax.point(2, value, f"{times} برابر", color, 11, lift)
+    for y, name, color in (
+        (31_000, "بدون مسیر اصلی", "amber"),
+        (5.4, "با مسیر اصلی", "main"),
+    ):
+        fig.text(ax.px(17), ax.py(y), name, 22, color, 700, "left", halo=True)
+    fig.arrow(ax.px(18), ax.py(22), ax.px(6), ax.py(22), "gray", 2)
+    fig.text(ax.px(12), ax.py(52), "گرادیان از این طرف برمی‌گرده", 22, "gray", 600)
     return fig
