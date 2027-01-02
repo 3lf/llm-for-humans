@@ -9,7 +9,7 @@ const floats = [
   'vis-24-fine-tuning-roadmap',
 ];
 // Chapters with a little less space, so that their last page does not hold only some lines. The build tells this, too.
-const tight = [2, 4, 5, 6, 7, 8, 9, 12, 14, 16, 17, 18, 19, 23];
+const tight = [2, 4, 5, 6, 7, 8, 9, 11, 12, 14, 16, 17, 18, 19, 23, 29];
 
 export default await defineBook({
   ...volumes.basics,

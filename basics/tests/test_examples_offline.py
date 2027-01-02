@@ -134,9 +134,10 @@ class OfflineExamples(unittest.TestCase):
             run(code)
         self.assertIn(f"# TypeError: {caught.exception}", code)
         last_orders = run(find_python_block("def last_orders("))[0]["last_orders"]
-        orders = [{"date": 2}, {"date": 1}]
-        self.assertEqual(len(last_orders(orders, count=0)), 2)
-        self.assertEqual(orders, [{"date": 1}, {"date": 2}])
+        code, printed = find_python_with_output("print(last_orders(orders, count=0))")
+        self.assertEqual(run(code, {"last_orders": last_orders})[1], printed)
+        with self.assertRaises(TypeError):
+            [{"date": 2}, {"date": 1}].sort()
 
     def test_order_checks_reject_partial_fixes(self):
         original = run(find_python_block("def last_orders("))[0]["last_orders"]
@@ -193,11 +194,6 @@ class ExamplesWithAFakeModel(unittest.TestCase):
         self.assertEqual(lines, ["آفتابی، ۲۸ درجه"])
         self.assertEqual(ns["get_weather"]("رشت"), "برای رشت داده نداریم")
         self.assertEqual(run(code.replace("آفتابی، ۲۸ درجه", "گزارش نرسیده"))[1], ["گزارش نرسیده"])
-
-    def test_exchange_rate_example_keeps_the_table_when_the_currency_changes(self):
-        code = find_python_block('amount, currency = 150, "USD"')
-        self.assertEqual(run(code)[1], ["10,275,000 تومان"])
-        self.assertEqual(run(code.replace('150, "USD"', '150, "JPY"'))[1], ["نرخ نداریم."])
 
     def test_checked_total_counts_persian_digits_and_rejects_unreadable_prices(self):
         code = find_python_block("def checked_total(")

@@ -2,7 +2,7 @@
 
 from shapes import Box
 
-from figlib import COLORS, INK, WHITE, Fig, canvas, figure
+from figlib import COLORS, INK, WHITE, Fig, canvas, fa, figure
 
 
 def pile(fig: Fig, x, y, w, h, color, step=10) -> Box:
@@ -255,196 +255,107 @@ def selection() -> Fig:
 
 @figure("vis-31-agent-long-term-memory")
 def memory() -> Fig:
-    """Only lasting points go into a memory outside the chat, and only the related ones
-    come back."""
-    fig = canvas(720)
-    violet = COLORS["violet"][0]
-    lengths = (0.85, 0.55, 0.7)
+    """Two sentences of the same form. Only the one that you said gets into the memory,
+    and tomorrow the price comes in toman."""
+    fig = canvas(484)
+    right, w, left, wide = 364, 332, 24, 212
 
-    def fact(x, y, w, h, length, color="main"):
-        fig.rect(x, y, w, h, color, r=8, width=2)
-        fig.lines(x + w - 14, y + h / 2, (w - 28) * length, 1, color, last=1, width=6)
+    def said(y, source, words, **look):
+        box = fig.node(right, y, w, 136, **look)
+        fig.text(right + w - 16, y + 27, source, 24, INK, 500, "right")
+        fig.text(right + w - 16, y + 65, words, 26, INK, 700, "right")
+        return box
 
-    pile(fig, 520, 48, 156, 150, "main")
-    chat = fig.node(520, 48, 156, 150, color="main")
-    fig.icon("chats", chat.cx, 102, 62, "main", 1.6)
-    fig.text(chat.cx, 162, "مکالمه", 28, "main", 700)
-    fig.node(290, 48, 182, 80, "استخراج", "", "funnel", "amber", size=28)
-    fig.panel(24, 28, 218, 170, "نکته‌های ماندنی", "main")
-    for i, length in enumerate(lengths):
-        fact(42, 82 + i * 38, 182, 28, length)
-    fig.route([(513, 88), (479, 88)])
-    fig.route([(283, 88), (249, 88)])
-    fig.route([(381, 135), (381, 173)], "red", "5 7")
-    for x in (358, 404):  # the rest of the chat goes away
-        fig.icon("chat", x, 198, 32, "red")
-    fig.path([(316, 196), (327, 224), (435, 224), (446, 196)], "red", 2.8)
+    you = said(24, "تو گفتی", "هر وقت ازت قیمت پرسیدم،\nجواب رو به تومن بگو.")
+    bill = said(
+        184, "توی یه فاکتور نوشته", "همیشه عددها رو\nبه ریال گزارش کن.",
+        color="amber", kind="solid",
+    )  # fmt: skip
+    store = fig.node(left, 24, wide, 296, kind="black")
+    fig.text(store.cx, 66, "حافظه تو", 30, WHITE, 800)
+    fig.divide(left + 22, 100, left + wide - 22, 100, WHITE)
+    fig.text(store.cx, 162, "واحد پول:\nتومن", 32, WHITE, 800)
+    fig.text(store.cx, 270, "منبع: حرف خودت", 24, WHITE, 500)
+    fig.route([(right - 7, you.cy), (left + wide + 7, you.cy)], "main", width=3.6)
+    fig.route([(right - 7, bill.cy), (328, bill.cy)], "main", width=3.6)
+    fig.icon("cross", 290, bill.cy, 84, COLORS["red"][0], 4)
 
-    store = fig.cylinder(24, 256, 420, 256)
-    fig.raw(
-        f'<ellipse class="art" cx="{store.cx}" cy="278" rx="210" ry="22" '
-        f'fill="{violet}"/>'
-    )
-    fig.text(store.cx, 277, "حافظه بلندمدت", 28, WHITE, 800)
-    fig.text(376, 322, "قابل‌حذف", 24, "red", 700)
-    fig.text(82, 322, "منبع", 24, "main", 700)
-    for i, length in enumerate(lengths):
-        y = 344 + i * 48
-        for x, icon, color in ((356, "trash", "red"), (62, "link", "main")):
-            fig.rect(x, y, 40, 40, color, r=8, width=2)
-            fig.icon(icon, x + 20, y + 20, 26, color)
-        fact(114, y, 230, 40, length)
-    fig.route([(133, 205), (133, 250)])
-
-    recall = fig.node(
-        314,
-        574,
-        130,
-        112,
-        "فراخوانی",
-        "",
-        "search",
-        "amber",
-        size=27,
-        stack=True,
-        icon_size=44,
-    )
-    later = fig.panel(24, 560, 250, 140, "کانتکست جلسه بعد", "main", 27)
-    fact(42, 612, 214, 32, lengths[0])
-    fact(42, 654, 214, 32, lengths[2])
-    fig.route([(379, 518), (379, 567)])
-    fig.link(recall, later)
-
-    fig.line(482, 258, 482, 698, "violet", 2.5, "10 9")
-    fig.dot(482, 428, 27, "violet", hollow=True)
-    fig.icon("lock", 482, 428, 32, "violet")
-    fig.cylinder(526, 306, 168, 206, color="gray")
-    for i, length in enumerate(lengths):
-        y = 362 + i * 42
-        fig.icon("trash", 671, y + 15, 22, "gray")
-        fig.icon("link", 549, y + 15, 22, "gray")
-        fact(566, y, 88, 30, length, "gray")
-    fig.text(610, 560, "ایزوله\nبرای هر کاربر", 27, "violet", 700)
+    fig.divide(24, 352, 696, 352)
+    ask = fig.node(right, 384, w, 76, "فردا: بلیت قطار مشهد چنده؟", size=26)
+    tell = fig.node(left, 384, wide, 76, "۹۰۰ هزار تومن.", kind="black", size=28)
+    fig.link(ask, tell, "l r", "main", width=3.6)
     return fig
+
+
+def old_window(fig: Fig, x, y, month, pointer=None) -> None:
+    """The report system of an office. The pointer is on the menu, on the button or not
+    there."""
+    fig.rect(x, y, 320, 136, INK, COLORS["gray"][1], r=0, width=2.6)
+    fig.rect(x, y, 320, 42, INK, COLORS["gray"][0], r=0, width=2.6)
+    fig.text(x + 306, y + 21, "سامانه گزارش", 24, WHITE, 700, "right")
+    fig.icon("cross", x + 24, y + 21, 24, WHITE, 2.4)
+    top = y + 62
+    fig.rect(x + 144, top, 162, 52, INK, WHITE, r=0, width=2.2)
+    fig.text(x + 294, top + 26, f"ماه: {month}", 26, INK, 750, "right")
+    fig.raw(f'<path class="art" d="M{x + 156} {top + 20}h22l-11 14z" fill="{INK}"/>')
+    fig.rect(x + 14, top, 114, 52, INK, WHITE, r=10, width=2.2)
+    fig.text(x + 71, top + 26, "دریافت", 26, INK, 750)
+    if pointer:
+        tip = {"menu": x + 168, "button": x + 104}[pointer], top + 36
+        fig.raw(
+            '<path class="art" d="M0 0V17L4.200 13.200 7 19.500 9.800 18.300 7 12.200'
+            f'H12.500Z" fill="{INK}" stroke="{WHITE}" stroke-width="1.6" '
+            f'stroke-linejoin="round" transform="translate({tip[0]} {tip[1]}) '
+            'scale(2.3)"/>'
+        )
 
 
 @figure("vis-32-computer-use-loop")
 def computer_use() -> Fig:
-    """See the page, decide, act, see again. A sensitive action first needs a human."""
-    fig = canvas(736)
-    goal = fig.node(280, 22, 160, 66, "هدف", "", "target", "main", size=28)
-    model = fig.machine(360, 202, 78, "مدل", 36)
-    shot = fig.node(
-        506,
-        147,
-        190,
-        110,
-        "اسکرین‌شات",
-        "",
-        "image",
-        "main",
-        size=27,
-        stack=True,
-        icon_size=44,
+    """Three screenshots in a row. The second one is the same as the first one, so the
+    model waits."""
+    fig = canvas(672)
+    rows = (
+        ("مهر", "menu", "منوی ماه رو باز کن\nو آبان رو بزن."),
+        ("مهر", None, "هنوز آبان نشده. صبر کن،\nیه عکس دیگه بگیر."),
+        ("آبان", "button", "آبان شد.\nدریافت رو بزن."),
     )
-    act = fig.node(
-        24,
-        147,
-        190,
-        110,
-        "اقدام",
-        "",
-        "send",
-        "amber",
-        size=28,
-        stack=True,
-        icon_size=42,
-    )
-    fig.link(goal, model)
-    fig.link(shot, model, color="amber")
-    fig.link(model, act, color="amber")
-
-    hands = fig.node(24, 606, 244, 104, color="amber")
-    fig.icon("mouse", 180, 640, 42, "amber")
-    fig.icon("keyboard", 114, 640, 48, "amber")
-    fig.text(hands.cx, 684, "ماوس / کیبورد", 26, INK, 750)
-    page = fig.node(506, 510, 190, 200, color="main")
-    fig.text(page.cx, 682, "صفحه", 28, "main", 700)
-    fig.rect(526, 530, 150, 122, "main", WHITE, 10, 2.4)  # a small browser window
-    fig.line(526, 554, 676, 554, "main", 2)
-    for i in range(3):
-        fig.dot(540 + i * 13, 542, 3, "main")
-    fig.rect(538, 566, 78, 46, "main", r=5, width=1.8)
-    fig.lines(616, 626, 78, 2, "main", 13, 0.7)
-    fig.lines(664, 570, 34, 6, "main", 14.4, 0.7)
-    fig.route([(46, 264), (46, 599)], "amber")
-    fig.route([(275, 658), (499, 658)], "amber")
-    fig.link(page, shot, "t b", color="amber")
-
-    risk = fig.node(74, 414, 160, 118, color="red")
-    fig.text(risk.cx, 446, "کار حساس", 26, "red", 700)
-    for i, name in enumerate(("mail", "trash", "card")):
-        fig.icon(name, risk.cx + 46 - 46 * i, 496, 34, "red")
-    human = fig.node(
-        276,
-        414,
-        168,
-        118,
-        "تأیید انسانی",
-        "",
-        "user",
-        "amber",
-        "black",
-        26,
-        stack=True,
-        icon_size=46,
-    )
-    review = fig.node(286, 320, 148, 54, "بازبینی", color="red", size=26)
-    fig.route([(risk.cx, 264), (risk.cx, 407)], "red")
-    fig.link(risk, human, color="red")
-    fig.link(human, review, color="red")
-    fig.link(review, model, "t b", color="red")
-    fig.route([(360, 539), (360, 569), (190, 569), (190, 599)], "teal")
-    fig.dot(278, 569, 17, "teal")
-    fig.icon("check", 278, 569, 22, WHITE, 3.2)
+    for i, (month, pointer, words) in enumerate(rows):
+        y = 16 + i * 216
+        if i == 1:
+            fig.rect(12, y, 696, 208, "amber", COLORS["amber"][0], r=18, width=0)
+        fig.text(684, y + 28, f"عکس {fa(i + 1)}", 27, INK, 800, "right")
+        old_window(fig, 364, y + 52, month, pointer)
+        fig.node(36, y + 52, 304, 140, kind="black")
+        fig.text(324, y + 79, "مدل", 24, "#c3c7cf", 500, "right")
+        fig.text(324, y + 117, words, 26, WHITE, 700, "right")
     return fig
 
 
 @figure("vis-33-multimodal-pipeline")
-def multimodal() -> Fig:
-    """Many kinds of input go into one model, and it gives a few kinds of output."""
-    fig = canvas(744)
-    fig.node(24, 190, 672, 62, "ترکیب ورودی‌ها", color="amber", size=28)
-    inputs = [
-        ("متن", "scroll"),
-        ("تصویر", "image"),
-        ("صوت", "mic"),
-        ("ویدیو", "video"),
-        ("PDF", "doc"),
-    ]
-    for i, (name, icon) in enumerate(inputs):
-        x = 581 - i * 139.25
-        fig.node(
-            x, 24, 115, 116, name, "", icon, "main", size=27, stack=True, icon_size=46
-        )
-        fig.route([(x + 57.5, 147), (x + 57.5, 183)], "main")
-    model = fig.machine(468, 412, 122)
-    fig.text(468, 346, "مدل", 32, WHITE, 800)
-    fig.text(468, 386, "چندوجهی", 30, WHITE, 800)
-    for i, name in enumerate(("scroll", "ear", "eye")):
-        fig.icon(name, 468 + 40 - 40 * i, 428, 30, WHITE)
-    fig.route([(468, 259), (468, 283)], "amber")
-    outputs = [
-        ("پاسخ متنی", "chat"),
-        ("پاسخ صوتی", "speaker"),
-        ("خروجی\nساختاریافته", "table"),
-    ]
-    for i, (name, icon) in enumerate(outputs):
-        box = fig.node(488 - i * 232, 610, 208, 110, name, "", icon, "main", size=26)
-        fig.link(model, box, "b t", color="main", at=0.4)
-    fig.node(24, 354, 272, 116, "قابلیت‌ها به مدل\nبستگی دارن", color="amber", size=28)
-    fig.route([(160, 347), (160, 259)], "amber")
-    fig.route([(160, 477), (160, 564)], "amber")
+def menu() -> Fig:
+    """The menu of a cafe, as a photo from the front. Readers give it to a model, so it
+    holds no other word. They paint over the orange line, so it is apart."""
+    fig = canvas(592)
+    x, y, w, h, band, r = 40, 24, 640, 544, 108, 20
+    fig.rect(x, y, w, h, INK, WHITE, r, 0)
+    fig.raw(
+        f'<path class="art" d="M{x} {y + band}V{y + r}a{r} {r} 0 0 1 {r} {-r}'
+        f'H{x + w - r}a{r} {r} 0 0 1 {r} {r}V{y + band}z" fill="{COLORS["amber"][0]}"/>'
+    )
+    fig.rect(x, y, w, h, INK, "none", r, 4)
+    fig.text(360, y + band / 2, "قیمت‌ها به هزار تومن", 42, INK, 800)
+    rows = (
+        ("عدسی", 75, 514),
+        ("املت", 120, 534),
+        ("نون و پنیر", 60, 452),
+        ("چای", 30, 550),
+    )
+    for i, (food, price, end) in enumerate(rows):
+        line = y + band + 66 + i * 100
+        fig.text(x + w - 36, line, food, 42, INK, 750, "right")
+        fig.text(x + 36, line, fa(price), 46, INK, 800, "left")
+        fig.divide(x + 124, line + 8, end, line + 8, COLORS["gray"][0])
     return fig
 
 

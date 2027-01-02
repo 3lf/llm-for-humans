@@ -389,10 +389,12 @@ class Shapes:
             self.text(x + w / 2, y + 34, title, size, ink, 750)
         return Box(x, y, w, h)
 
-    def diamond(self, cx, cy, w, h, title, color="amber", size=25) -> Box:
-        """A decision."""
-        _, tint, _ = COLORS[color]
-        edge, deep = EDGE[color], 6
+    def diamond(self, cx, cy, w, h, title, color="amber", size=25, kind="soft") -> Box:
+        """A decision. kind is soft (a tint) or solid, for the most important one."""
+        line, tint, _ = COLORS[color]
+        edge, deep, text = EDGE[color], 6, INK
+        if kind == "solid":
+            tint, edge, text = line, darker(line), on(color)
 
         def points(down):
             return (
@@ -410,9 +412,9 @@ class Shapes:
             f'stroke="{tint}" stroke-width="7" stroke-linejoin="round"/>'
         )
         lines = title.split("\n")
-        for i, text in enumerate(lines):
+        for i, words in enumerate(lines):
             y = cy - deep + (i - (len(lines) - 1) / 2) * size * 1.36
-            self.text(cx, y, text, size, INK, 750)
+            self.text(cx, y, words, size, text, 750)
         return Box(cx - w / 2, cy - h / 2, w, h)
 
     def cylinder(self, x, y, w, h, title="", color="main", size=26) -> Box:
