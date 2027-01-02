@@ -65,7 +65,8 @@ const BOOKS = {
 .diagram[data-name='ch03-bit-layout'] { --figure: 380u; }
 .diagram[data-name='ch12-ledger'] { --figure: 344u; }
 .diagram[data-name='ch12-minhash'] { --figure: 342u; }
-.chapter[data-chapter='2'] h2[id^='خلاصه-فصل'] + .note { break-inside: avoid; }
+.chapter:is([data-chapter='3'], [data-chapter='4']) .answer-details > .question:last-child { break-before: avoid; }
+.chapter:is([data-chapter='2'], [data-chapter='3'], [data-chapter='4']) h2[id^='خلاصه-فصل'] + .note { break-inside: avoid; }
 /* Leave space for the last lines on the same page. */
 .chapter:is([data-chapter='appendix-1'], [data-chapter='13'], [data-chapter='24']) tbody td { padding-block: 6u; }
 .chapter[data-chapter='13'] .chapter-body { --gap: 9.5u; --list: 1.86; }`,

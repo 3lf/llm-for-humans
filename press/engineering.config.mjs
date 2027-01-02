@@ -9,7 +9,6 @@ const floats = [
   'ch01-pipeline',
   'ch01-sampling',
   'ch02-overfitting',
-  'ch04-roofline',
   'ch04-batch-limit',
   'ch05-frontier',
   'ch05-queue',

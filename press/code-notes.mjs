@@ -22,7 +22,7 @@ export const codeNotes = {
     ['flops = batch * forward_flops(spec, new_tokens=1, context=context)', 'عملیات', 'هر درخواست یک توکن تازه داره، پس عملیات با اندازه دسته زیاد می‌شه.'],
     ['traffic = weight_traffic(spec) + batch * context * kv_bytes_per_token(spec)', 'بایت', 'وزن‌ها یک بار برای کل دسته خونده می‌شن، ولی KV هر درخواست مال خودشه.'],
     ['return flops / traffic', 'شدت', 'از هر بایت چند عملیات درمیاد. زیر نقطه تلاقی کارت، گلوگاه حافظه‌ست.'],
-    ['return per_sequence / (context * kv_bytes_per_token(spec))', 'سقف', 'توی دسته خیلی بزرگ، وزن‌ها و تعداد درخواست از کسر می‌رن و فقط طول کانتکست می‌مونه.'],
+    ['return per_sequence / (context * kv_bytes_per_token(spec))', 'سقف', 'با بزرگ شدن دسته، سهم هر نفر از خوندن وزن‌ها به صفر نزدیک می‌شه. ضرب وزن‌ها هنوز سر جاشه.'],
   ],
   'llmeng/serving.py#simulate': [
     ['active.append(waiting.pop())', 'ورود', 'درخواستی که رسیده، اگه جا باشه همین گام وارد دسته می‌شه.'],
