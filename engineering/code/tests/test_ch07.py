@@ -79,6 +79,17 @@ def test_one_block_cannot_see_order():
     assert order_effect(2, *texts) > 1e-2
 
 
+def test_without_the_mask_no_depth_can_see_order(monkeypatch):
+    def no_mask(q, k, v):
+        scores = q @ k.transpose(-2, -1) / k.shape[-1] ** 0.5
+        return scores.softmax(-1) @ v
+
+    texts = "دیروز سگ گربه رو دید", "دیروز گربه سگ رو دید"
+    monkeypatch.setattr(ch07, "attend", no_mask)
+    assert order_effect(2, *texts) < 1e-5
+    assert order_effect(4, *texts) < 1e-5
+
+
 def test_leak_check_finds_a_mask_that_is_late_by_one(monkeypatch):
     def late(q, k, v):
         late_mask = torch.ones(q.shape[-2], k.shape[-2], dtype=torch.bool).triu(2)

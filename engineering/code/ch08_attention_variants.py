@@ -68,6 +68,10 @@ class CacheLayout:
         return kept * self.values * bytes_per_value
 
 
+# endregion
+
+
+# region config
 def read_layout(config: dict) -> CacheLayout:
     """From the fields of a config.json to the layout of the cache."""
     if {"num_global_key_value_heads", "compress_ratios"} & config.keys():

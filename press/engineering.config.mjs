@@ -6,14 +6,13 @@ import { volumes } from './volumes.mjs';
 
 // Pictures that do not fit on the page of their paragraph. The build tells when this list needs a change.
 const floats = [
+  'ch08-masks',
+  'ch08-kv-growth',
   'ch01-sampling',
   'ch02-overfitting',
   'ch04-batch-limit',
   'ch06-fit',
   'ch06-lifetime',
-  'ch07-mask-cache',
-  'ch07-block',
-  'ch07-gradient',
   'ch08-sharing',
   'ch08-quality',
   'ch09-effective',
