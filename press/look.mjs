@@ -46,6 +46,7 @@ const BOOKS = {
 .chapter[data-chapter='2'] h3[id^='مدل-کدوم-جمله-'] ~ p { line-height: 1.7; }
 .chapter[data-chapter='5'] .chapter-body { --gap: 8.5u; }
 .chapter[data-chapter='5'] tbody td { padding-block: 4u; }
+.chapter[data-chapter='8'] pre.example { font-size: 10.6u; line-height: 1.7; }
 .chapter[data-chapter='7'] tbody td { padding-block: 6u; }`,
     marks: ':root { --mark-accent: #b63a08; --mark-soft: #686b74; }',
     legend: [
