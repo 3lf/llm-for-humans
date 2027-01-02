@@ -1,9 +1,23 @@
 import math
+from bisect import bisect
 
+from ch09_needle import DEPTHS, NOLIMA, TESTED
 from ch09_needle import LENGTHS as NOLIMA_LENGTHS
-from ch09_needle import NOLIMA
 from ch09_position_long_context import frequencies, interpolate, ntk, wavelengths, yarn
-from figlib import DASH, FAINT, INK, MIN_SIZE, RAMP, Axes, Fig, fa, figure
+from figlib import (
+    DASH,
+    FAINT,
+    INK,
+    MIN_SIZE,
+    MUTED,
+    RAMP,
+    Axes,
+    Fig,
+    fa,
+    figure,
+    ink_on,
+)
+from llmeng import results
 
 
 @figure("ch09-clock")
@@ -59,6 +73,42 @@ def speeds() -> Fig:
     for t in (0, 12, 24, 36, 47):
         fig.text(left + (t + 0.5) * cell, bottom + 8, fa(t), 22, "gray")
     fig.text(left + positions * cell / 2, bottom + 44, "جای توکن", 22, weight=600)
+    return fig
+
+
+@figure("ch09-distance")
+def distance() -> Fig:
+    """The reader sees that the distance to the question hurts, not the text length."""
+    fig = Fig(900, 390)
+    grid = results.load("ch09_needle")["grid"]
+    places = (1, 64, 128, 192, 256, 384, 512, 768, 1_024)
+    left, top, cell, height = 36, 94, 74, 64
+    wide = left + len(places) * cell
+    for column, place in enumerate(places):
+        fig.text(left + (column + 0.5) * cell, top - 24, fa(place), 22, "gray")
+    fig.text(wide / 2 + left / 2, 34, "فاصله کارت تا سوال (توکن)", 22, weight=600)
+    for row, time in enumerate((256, 512, 1_024)):
+        y = top + row * (height + 8)
+        # The strip is as long as the text. An empty place has no measurement.
+        length = (places.index(time) + 1) * cell
+        fig.rect(left, y, length, height, FAINT, "none", 8, 2)
+        for depth, share in zip(DEPTHS, grid[TESTED.index(time)], strict=True):
+            exact = time - 1 - round(depth * (time - 2))
+            column = min(range(len(places)), key=lambda i: abs(places[i] - exact))
+            # Equal steps would hide the first fall, from 100 to 91.
+            shade = RAMP[bisect((0.25, 0.45, 0.65, 0.85, 0.95), share)]
+            x = left + column * cell
+            # The lowest shade is almost the ground, so each place has an outline.
+            fig.rect(x + 4, y + 4, cell - 8, height - 8, MUTED, shade, 5, 1.5)
+            fig.text(
+                x + cell / 2, y + height / 2, fa(round(100 * share)), 24, ink_on(shade)
+            )
+        name = f"متن {fa(time)} توکنی"
+        fig.text(wide + 16, y + height / 2, name, 22, "main", 600, "left")
+    bottom = top + 3 * (height + 8) + 6
+    seen = left + 3 * cell
+    fig.brace(left + 4, seen - 4, bottom, "توی آموزش دیده")
+    fig.brace(seen + 4, wide - 4, bottom, "دورتر از بلندترین متن آموزش")
     return fig
 
 
