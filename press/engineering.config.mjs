@@ -6,8 +6,6 @@ import { volumes } from './volumes.mjs';
 
 // Pictures that do not fit on the page of their paragraph. The build tells when this list needs a change.
 const floats = [
-  'ch08-masks',
-  'ch08-kv-growth',
   'ch01-sampling',
   'ch02-overfitting',
   'ch04-batch-limit',
@@ -15,6 +13,9 @@ const floats = [
   'ch06-lifetime',
   'ch08-sharing',
   'ch08-quality',
+  'ch08-kv-growth',
+  'ch08-masks',
+  'ch09-distance',
   'ch09-effective',
   'ch10-facts',
   'ch11-state',
@@ -34,7 +35,7 @@ const floats = [
   'ch22-offload',
 ];
 // Chapters with a little less space, so that their last page does not hold only some lines. The build tells this, too.
-const tight = [1, 2, 8, 9, 11, 12, 13, 14, 16, 17, 18, 22, 24, 'appendix-2'];
+const tight = [1, 2, 8, 9, 11, 12, 13, 14, 16, 17, 18, 22, 24, 'appendix-1', 'appendix-2'];
 
 export default await defineBook({
   ...volumes.engineering,
