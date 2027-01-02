@@ -66,6 +66,8 @@ const RULES = [
   [/\b(?:Apple )?(?:RTX \d{4}|[HB]\d00 SXM|DGX Spark|M\d (?:Pro|Max|Ultra))\b/gu, '<bdi dir="ltr" class="keep">$&</bdi>'],
   [/([۰-۹]) (?=[KMGT]i?B\b|TFLOP|kW\b|W\b)/gu, '$1\u00a0'],
   [/(?<![\u0600-\u06ff\u200c])(فصل|بخش) (?=[۰-۹])/gu, '$1\u00a0'],
+  // "« توکن»": the space is a part of the token. The mark must not stay alone at the end of a line.
+  [/« (?=[\u0600-\u06ff])/gu, '«\u00a0'],
 ];
 const PERSIAN = /[\u0600-\u06ff]/u;
 
