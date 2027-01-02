@@ -65,8 +65,9 @@ class OfflineExamples(unittest.TestCase):
             self.assertIn(f"# خروجی: {line}", code)
 
     def test_temperature_table_matches_the_code(self):
-        code = find_python_block("probs = {")
+        code, printed = find_python_with_output("probs = {")
         lines = run(code)[1]
+        self.assertEqual(lines, printed)
         self.assertEqual(lines[0], "0.5 {'آدم': 99.0, 'خونه': 1.0, 'اتوبوس': 0.0}")
         self.assertEqual(lines[2], "1 {'آدم': 90.0, 'خونه': 9.0, 'اتوبوس': 1.0}")
         self.assertEqual(lines[4], "2 {'آدم': 70.3, 'خونه': 22.2, 'اتوبوس': 7.4}")

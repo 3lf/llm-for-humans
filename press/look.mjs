@@ -24,8 +24,8 @@ const BOOKS = {
 .cover .deck { bottom: 36u; width: 200u; text-wrap: balance; }
 /* Keep each figure close to its text. */
 .diagram[data-name='vis-05-prompt-anatomy'] { --figure: 282u; }
-.diagram[data-name='vis-07-sampling-controls'] { --figure: 272u; }
-.diagram[data-name='vis-08-message-stack'] { --figure: 222u; }
+.diagram[data-name='vis-07-sampling-controls'] { --figure: 282u; }
+.diagram[data-name='vis-08-message-stack'] { --figure: 276u; }
 .diagram[data-name='vis-09-conversation-context-growth'] { --figure: 264u; }
 .diagram[data-name='vis-10-streaming-vs-buffered'] { --figure: 246u; }
 .diagram[data-name='vis-11-production-llm-architecture'] { --figure: 286u; }

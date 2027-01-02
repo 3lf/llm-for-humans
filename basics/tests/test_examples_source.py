@@ -112,22 +112,15 @@ class ReaderSetupTests(unittest.TestCase):
                 run_path(str(path))
                 self.assertEqual(output.getvalue(), "")
 
-    def test_travel_example_runs_and_matches_the_printed_conversation(self):
-        code = find_python_block('"content": "دومی"')
-        source = example_source.book_text()
-        shown = source.split(code, 1)[1].split("</table>", 1)[0]
-        expected = [
-            f"{role} {text}"
-            for role, text in re.findall(r"<b>(?:&nbsp;)*(\w+)(?:&nbsp;)*</b></sub></td><td[^>]*>(.*?)</td>", shown)
-        ]
+    def test_travel_messages_match_the_first_assistant_in_the_table(self):
+        table = example_source.book_text().split("<b>دستیار راهنمای سفر</b>", 1)[1].split("</table>", 1)[0]
+        rule, answer = re.findall(r'<td width="1000">(.*?)</td>', table)[:2]
         namespace = {}
-        with redirect_stdout(StringIO()) as output:
-            exec(code, namespace)
-        messages = namespace["messages"]
-        self.assertEqual([message["role"] for message in messages], ["system", "user", "assistant", "user"])
-        self.assertEqual(messages[-2]["content"], "هوا برات مهم‌تره یا خلوت بودن شهر؟")
-        self.assertEqual(output.getvalue().splitlines(), [f"{m['role']} {m['content']}" for m in messages])
-        self.assertEqual(output.getvalue().splitlines(), expected)
+        exec(find_python_block('"content": "دومی"'), namespace)
+        self.assertEqual(
+            [(message["role"], message["content"]) for message in namespace["messages"]],
+            [("system", rule), ("user", "کِی برم استانبول؟"), ("assistant", answer), ("user", "دومی")],
+        )
 
     def test_copied_few_shot_prompts_end_with_unanswered_fields(self):
         source = example_source.book_text()
