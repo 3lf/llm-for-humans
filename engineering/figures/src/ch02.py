@@ -70,7 +70,9 @@ def step_memory() -> Fig:
     fig.text(ax.px(0.5), ax.y + ax.h + 28, "رفت", 24, weight=700)
     fig.text(ax.px(1.5), ax.y + ax.h + 28, "برگشت", 24, weight=700)
     fig.arrow(ax.x, ax.y + ax.h + 66, ax.x + ax.w, ax.y + ax.h + 66, "gray", 1.5)
-    fig.text(ax.x + ax.w + 14, ax.y + ax.h + 66, "زمان", 22, "gray", align="left")
+    fig.text(
+        ax.x + ax.w + 14, ax.y + ax.h + 66, "ترتیب کارها", 22, "gray", align="left"
+    )
     return fig
 
 
