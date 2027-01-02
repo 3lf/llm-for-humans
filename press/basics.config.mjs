@@ -4,6 +4,7 @@ import { volumes } from './volumes.mjs';
 
 // Pictures that do not fit on the page of their paragraph. The build tells when this list needs a change.
 const floats = [
+  'vis-12-function-calling-sequence',
   'vis-19-defense-in-depth-lethal-trifecta',
   'vis-24-fine-tuning-roadmap',
 ];

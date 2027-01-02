@@ -462,6 +462,26 @@ class RealLangChainOutput(unittest.TestCase):
         self.assertEqual([r["tool_choice"] for r in self.requests], ["none"])
         self.assertNotIn("نتیجه ابزار", self.stdout.getvalue())
 
+    def test_guest_format_goes_with_the_request_and_shows_a_missing_answer(self):
+        from pydantic import ValidationError
+
+        code = find_python_block("class Guest(BaseModel)") + find_python_block("text_format=Guest")
+        refusal = message("", refused=True)
+        del refusal[1][0]["content"][0]  # a real refusal has no text part
+        no_text = "incomplete", [{"id": "rs_local", "type": "reasoning", "summary": []}]
+        for reply, shown in [
+            (message('{"name": "خاله", "count": null}'), "name='خاله' count=None"),
+            (refusal, "None"),
+            (no_text, "None"),
+        ]:
+            with self.subTest(shown=shown):
+                self.run_example(code, reply)
+                self.assertEqual(self.stdout.getvalue().splitlines()[-1], shown)
+                schema = self.requests[0]["text"]["format"]["schema"]
+                self.assertEqual(set(schema["required"]), {"name", "count"})
+        with self.assertRaises(ValidationError):
+            self.run_example(code, message('{"name": "خا', status="incomplete"))
+
     def test_weather_shows_the_tool_result_and_the_model_answer(self):
         for calls in [[], [weather_call("رشت")], [weather_call(), weather_call("شیراز", "b")]]:
             with self.subTest(calls=calls):
@@ -707,7 +727,7 @@ class AdditionalExamples(unittest.TestCase):
                         exec(code, {"__file__": str(script)})
                     self.assertFalse(out.getvalue())
 
-    def test_blank_titles_extra_fields_and_negative_ages_are_rejected(self):
+    def test_blank_titles_extra_fields_and_negative_counts_are_rejected(self):
         from pydantic import ValidationError
 
         ns = {}
@@ -720,15 +740,23 @@ class AdditionalExamples(unittest.TestCase):
         with self.assertRaises(ValidationError):
             todo(title="خرید", priority="low", colour="red")
 
-        code = find_python_block("class UserInfo(BaseModel)")
+        code, printed = find_python_with_output("class Guest(BaseModel)")
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            exec(code, {})
+        self.assertEqual(out.getvalue().splitlines(), printed)
 
-        for age in [0, 30, None]:
-            with self.subTest(age=age), contextlib.redirect_stdout(io.StringIO()) as out:
-                exec(code.replace('"age": 30', f'"age": {json.dumps(age)}'), {})
-                self.assertIn(f"علی {age} ['پایتون']", out.getvalue())
-        for bad in ('"age": -1, ', '"age": true, ', '"age": "30", ', ""):
+        aunt = ', "count": null'
+        self.assertEqual(code.count(aunt), 1)
+        for count in [0, 4, None]:
+            with self.subTest(count=count), contextlib.redirect_stdout(io.StringIO()) as out:
+                exec(code.replace(aunt, f', "count": {json.dumps(count)}'), {})
+                asked = "['خاله']" if count is None else "[]"
+                self.assertEqual(
+                    out.getvalue().splitlines(), [f"صندلی: {4 + (count or 0)}", f"دوباره بپرس از: {asked}"]
+                )
+        for bad in (', "count": -1', ', "count": true', ', "count": "4"', ""):
             with self.subTest(bad=bad), self.assertRaises(ValidationError):
-                exec(code.replace('"age": 30, ', bad), {})
+                exec(code.replace(aunt, bad), {})
 
 
 if __name__ == "__main__":

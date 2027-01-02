@@ -1,8 +1,10 @@
 """Pictures 12 to 18 of the practical book."""
 
-from shapes import Box
+import math
 
-from figlib import COLORS, INK, WHITE, Fig, canvas, figure, on
+from shapes import ICONS, Box
+
+from figlib import COLORS, INK, WHITE, Fig, canvas, figure
 
 DASHES = "11 9"
 
@@ -33,120 +35,137 @@ def thought(fig: Fig, cx: float, cy: float, k: float = 1, title: str = "") -> Bo
     return Box(cx - 90 * k, cy - 43 * k, 180 * k, 86 * k)
 
 
+def lit_lamp(fig: Fig, cx: float, cy: float, size: float) -> None:
+    """A lamp that is on: a full orange bulb with rays, so gray print shows it too."""
+    k, x, y = size / 24, cx - size / 2, cy - size / 2
+    fig.raw(
+        f'<path class="art" d="{ICONS["bulb"]}" fill="{COLORS["amber"][0]}" '
+        f'stroke="{INK}" stroke-width="1.7" stroke-linecap="round" '
+        f'stroke-linejoin="round" transform="translate({x:.1f} {y:.1f}) '
+        f'scale({k:.3f})"/>'
+    )
+    for turn in (-100, -62, -30, 30, 62, 100):
+        dx, dy = math.sin(math.radians(turn)), -math.cos(math.radians(turn))
+        start, end, middle = 9.6 * k, 13 * k, y + 9 * k
+        fig.raw(
+            f'<path class="art" d="M{cx + start * dx:.1f} {middle + start * dy:.1f}'
+            f'L{cx + end * dx:.1f} {middle + end * dy:.1f}" '
+            f'stroke="{INK}" stroke-width="3.4" stroke-linecap="round"/>'
+        )
+
+
 @figure("vis-12-function-calling-sequence")
 def sequence() -> Fig:
-    """The model only asks for the tool: the program checks the permission and runs the
-    function."""
+    """The model only asks. The lamp hangs behind the program, and only the program has
+    arrows to it and from it. The numbers are the four steps of the text."""
     fig = canvas(800)
-    user, model, app = 600, 360, 120
-    for x, color in ((user, "main"), (model, "amber"), (app, "main")):
-        fig.divide(x, 166, x, 776, COLORS[color][0])
-    fig.node(user - 90, 40, 180, 92, "کاربر", "", "user", "main", size=30)
-    fig.machine(model, 86, 66, "مدل", 30)
-    fig.node(app - 90, 40, 180, 92, "برنامه", "", "code", "main", size=30)
+    you, model, app = 636, 470, 172
+    ask, call, run, lamp, tell, answer = 252, 332, 372, 566, 682, 752
+    fig.node(you - 64, 42, 128, 80, "تو", size=32)
+    fig.machine(model, 82, 58, "مدل", 29)
+    fig.node(app - 88, 42, 176, 80, "برنامه", size=32)
+    box = fig.node(
+        app - 148, run, 296, 112, "اجازه داری؟\nفرمان به لامپ", "", None, "amber",
+        "solid", 29,
+    )  # fmt: skip
 
-    def badge(x, y, number, color):
-        fig.dot(x, y, 18, color)
-        fig.text(x, y + 1, number, 25, on(color), 800)
+    for x, top, bottom in (
+        (you, ask, answer - 92),  # the words of the messages interrupt this line
+        (you, answer - 12, 778),
+        (model, 152, 778),
+        (app, 134, run - 8),
+        (app, box.y + box.h + 8, 778),
+    ):
+        fig.divide(x, top, x, bottom, COLORS["main"][0])
 
-    steps = [
-        ("۱", 246, user, model, "", "chat", "main"),
-        ("۲", 352, model, app, "فراخوانی ابزار", "wrench", "amber"),
-        ("۴", 630, app, model, "نتیجه ابزار", "doc", "main"),
-        ("۵", 736, model, user, "جواب نهایی", "ok", "amber"),
-    ]
-    for number, y, start, end, name, icon, color in steps:
+    def badge(x, y, number):
+        fig.dot(x, y, 18, "main")
+        fig.text(x, y + 1, number, 25, WHITE, 800)
+
+    def message(y, start, end, words, size=26, number=""):
         way = 1 if end > start else -1
-        fig.route([(start + 16 * way, y), (end - 12 * way, y)], color, width=3.2)
-        if name:
-            fig.label((start + end) / 2, y - 36, name, icon, color, 26)
-        else:  # any text of the user
-            fig.icon(icon, 526, y - 36, 38, color)
-            fig.lines(494, y - 43, 84, 2, color, 15)
-        badge(start, y, number, color)
-    run = fig.node(app - 100, 416, 200, 138, kind="solid")
-    fig.icon("shield", app + 48, 464, 50, WHITE)
-    fig.route([(app + 14, 464), (app - 14, 464)], WHITE, width=3.2)
-    fig.icon("gear", app - 48, 464, 50, WHITE)
-    fig.text(app, 520, "اجرای تابع", 29, WHITE, 800)
-    badge(run.x + run.w + 32, run.cy, "۳", "main")
+        first = start + (22 * way if number else 0)
+        fig.route([(first, y), (end - 12 * way, y)], "main", width=3.2)
+        if number:
+            badge(start, y, number)
+        lines = words.count("\n")
+        middle = 594 if you in (start, end) else (start + end) / 2
+        fig.text(middle, y - 34 - lines * size * 1.5, words, size, INK, 700)
+
+    message(ask, you, model, "لامپ اتاق خواب\nرو روشن کن.")
+    message(call, model, app, 'turn_on_light("bedroom")', 24, "۱")
+    message(tell, app, model, "لامپ روشنه", number="۴")
+    message(answer, model, you, "لامپ اتاق خواب\nروشن شد.")
+    fig.route([(68, box.y + box.h + 6), (68, lamp - 46)], "main", width=3.2)
+    lit_lamp(fig, 68, lamp, 62)
+    fig.route([(112, lamp), (app - 10, lamp)], "main", width=3.2)
+    fig.text(74, lamp + 56, "روشنم.", 26, INK, 700)
+    badge(box.x + box.w + 32, box.cy, "۲")
+    badge(140, lamp + 56, "۳")
     return fig
 
 
 @figure("vis-13-mcp-architecture")
 def protocols() -> Fig:
-    """One host holds one client for each server; the talk between two agents is another
-    protocol."""
-    fig = canvas(590)
-    fig.panel(448, 24, 248, 382, color="main")
-    fig.label(572, 60, "Host", "screen", "main", 30)
-    for y, way, place, dash in (
-        (158, "Stdio", "محلی", None),
-        (322, "HTTP", "راه دور", DASHES),
-    ):
-        client = fig.node(
-            472, y - 58, 200, 116, "Client", "", "link", "main", "solid", 30
-        )
-        server = fig.node(24, y - 66, 248, 132, color="amber")
-        fig.text(server.cx, y - 28, "Server", 30, INK, 800)
-        fig.text(server.cx, y + 28, "ابزار و داده", 26, "gray", 600)
-        fig.icon("wrench", server.cx + 84, y + 27, 36, "amber")
-        fig.icon("doc", server.cx - 84, y + 27, 36, "amber")
-        fig.link(client, server, "l r", both=True, dash=dash, color=INK)
-        fig.text(360, y - 28, way, 28, INK, 700)
-        fig.text(360, y + 30, place, 26, "gray", 600)
-    fig.divide(24, 438, 696, 438, COLORS["gray"][0])
-    one = fig.node(448, 470, 248, 96, "ایجنت الف", "", "robot", "violet", size=28)
-    two = fig.node(24, 470, 248, 96, "ایجنت ب", "", "robot", "violet", size=28)
-    fig.link(one, two, "l r", both=True, color=INK)
-    fig.text(360, 490, "A2A", 28, INK, 700)
+    """You make the calendar server once, and two programs ask the same one."""
+    fig = canvas(400)
+    chat = fig.node(510, 24, 166, 96, "برنامه چت", size=27)
+    mail = fig.node(510, 280, 166, 96, "دستیار ایمیل", size=27)
+    middle = (chat.cy + mail.cy) / 2
+    fig.path(
+        [(686, chat.y), (698, chat.y), (698, mail.y + 96), (686, mail.y + 96)],
+        "gray",
+        2,
+    )
+    fig.path([(698, middle), (680, middle)], "gray", 2)
+    fig.text(593, middle, "میزبان (Host)", 26, "gray", 700)
+    fig.node(20, 24, 228, 352, color="amber", kind="solid")
+    fig.text(134, 76, "سرور تقویم", 34, INK, 800)
+    fig.text(134, 122, "(Server)", 28, INK, 700)
+    fig.text(134, 176, "ساعت‌های پر\nو خالی رو\nمی‌خونه", 26, INK, 600)
+    fig.rect(38, 302, 192, 50, INK, INK, 25, 0)
+    fig.text(134, 327, "یه بار ساختیش", 26, WHITE, 700)
+    for app in (chat, mail):
+        fig.route([(503, app.cy), (255, app.cy)], "main", width=3.2, both=True)
+    fig.text(379, chat.cy - 32, "پنجشنبه ۳ تا ۵ خالیه؟", 25, INK, 700)
+    fig.text(379, chat.cy + 34, "۴ تا ۵ قرار داری.", 25, INK, 700)
     return fig
 
 
 @figure("vis-14-structured-output-validation")
 def validation() -> Fig:
-    """Only a valid output passes; a broken one goes back to the model, three attempts
-    at most."""
-    fig = canvas(800)
-    schema = fig.node(372, 24, 324, 84, "Schema", "", "list", "amber", size=32)
-    text = fig.node(24, 24, 324, 84, color="main")
-    fig.icon("chat", 300, 66, 44, "main")
-    fig.lines(258, 50, 200, 3, "main", 16)
-    model = fig.machine(360, 238, 66, "مدل", 31)
-    for source in (schema, text):
-        fig.route([source.side("b"), (source.cx, 134), (360, 134), model.side("t")])
-    check = fig.diamond(360, 406, 216, 124, "اعتبارسنجی", "amber", 27)
-    left = fig.diamond(360, 606, 216, 144, "تلاش\nباقیه؟", "amber", 27)
-    small = {"size": 26, "stack": True, "icon_size": 44}
-    result = fig.node(
-        24, 348, 164, 116, "آبجکت نهایی", "", "ok", "teal", "solid", **small
+    """The wall is the list of the schema. Two answers stop at it, and the wrong one of
+    the list goes through. Your own words stay far from the wall."""
+    fig = canvas(652)
+    fig.node(
+        24, 24, 672, 72, "تو گفتی: پرداخت اجاره، اولویت بالا", kind="black", size=30
     )
-    error = fig.node(24, 548, 164, 116, "گزارش خطا", "", "warn", "red", **small)
-    again = fig.node(
-        532,
-        348,
-        164,
-        116,
-        "تلاش دوباره",
-        "",
-        "loop",
-        "amber",
-        "line",
-        dash=DASHES,
-        **small,
-    )
-    limit = fig.node(190, 718, 340, 58, "حداکثر ۳ تلاش در مجموع", color="gray", size=26)
-    fig.link(model, check)
-    fig.link(check, result, color="teal")
-    fig.link(check, left, color="red")
-    fig.link(left, error, color="red")
-    fig.link(left, again, "r b", color="amber", dash=DASHES)
-    fig.link(again, model, "t r", color="amber", dash=DASHES)
-    fig.link(limit, left, "t b")
-    fig.text(229, 374, "معتبر", 25, "teal", 700)
-    fig.text(412, 500, "نامعتبر", 26, "red", 700)
-    fig.text(222, 578, "نه", 26, "red", 700)
-    fig.text(520, 578, "بله", 26, "amber", 700)
+    wall, rows, hole = 352, (322, 438, 554), 28
+    fig.rect(wall - 140, 142, 280, 112, INK, INK, 13, 0)
+    fig.text(wall, 178, "توی فهرست هست؟", 28, WHITE, 800)
+    fig.text(wall, 219, "high، medium، low", 26, WHITE, 600)
+    for top, bottom in ((250, rows[2] - hole), (rows[2] + hole, 628)):
+        fig.rect(wall - 13, top, 26, bottom - top, INK, INK, 0, 0)
+    fig.text(594, 219, "جواب مدل", 27, "gray", 700)
+    for y, title, sub, result in zip(
+        rows,
+        ("super_high", "(بدون اولویت)", "low"),
+        ("(خیلی بالا)", "", "(پایین)"),
+        ("توی فهرست نیست", "جاش خالیه", "قبول شد!"),
+        strict=True,
+    ):
+        passes = y == rows[2]
+        fig.node(492, y - 46, 204, 92, title, sub, size=28, dash=None if sub else "8 7")
+        fig.route(
+            [(485, y), (291 if passes else wall + 14, y)],
+            "amber" if passes else "main",
+            width=3.6,
+        )
+        if passes:
+            fig.node(24, y - 46, 260, 92, color="amber", kind="solid")
+        fig.icon("check" if passes else "cross", 252, y - 3 * passes, 38, INK, 2.6)
+        size = 30 if passes else 26
+        fig.text(227, y - 3 * passes, result, size, INK, 700, "right")
     return fig
 
 
