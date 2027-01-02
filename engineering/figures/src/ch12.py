@@ -88,10 +88,10 @@ def splits() -> Fig:
     """The reader sees four different scores of one model on one dataset."""
     data = results.load("ch12_splits")["splits"]
     names = {
-        "by row": "ردیفی",
+        "by row": "ردیف",
         "by customer": "مشتری",
-        "by pattern, naive": "الگو، با نشت",
-        "by pattern, clean": "الگو، بدون نشت",
+        "by pattern, naive": "الگو، ساده",
+        "by pattern, clean": "الگو، تمیز",
     }
     fig = Fig(900, 540)
     ax = Axes(fig, 90, 80, 780, 370, (0, 4), (0, 1))
@@ -110,5 +110,6 @@ def splits() -> Fig:
         fig.text(x, ax.y + ax.h + 32, name, 24)
     level = ax.py(1 / len(LABELS))
     fig.line(ax.x, level, ax.x + ax.w, level, "gray", 2.5, "8 7")
-    fig.text(ax.px(1.5), level - 24, "انتخاب تصادفی", MIN_SIZE, "gray", 600, halo=True)
+    label = "قرعه بین پنج موضوع"
+    fig.text(ax.px(1.5), level - 24, label, MIN_SIZE, "gray", 600, halo=True)
     return fig
