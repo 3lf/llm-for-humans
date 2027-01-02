@@ -5,7 +5,7 @@
 <p align="center" dir="rtl">
 <a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book.pdf"><img src="../images/front/download-2-pdf.webp" width="408" align="top" dir="rtl" alt="دانلود PDF برای مطالعه، ۲۳٫۵ مگابایت"></a><!--
 --><a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book.epub"><img src="../images/front/download-2-epub.webp" width="408" align="top" dir="rtl" alt="دانلود EPUB برای گوشی و کتاب‌خوان، ۱۳٫۵ مگابایت"></a><!--
---><a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book-print.pdf"><img src="../images/front/download-2-print.webp" width="408" align="top" dir="rtl" alt="دانلود PDF برای چاپ، ۱۷ مگابایت"></a><!--
+--><a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book-print.pdf"><img src="../images/front/download-2-print.webp" width="408" align="top" dir="rtl" alt="دانلود PDF برای چاپ، ۱۷٫۵ مگابایت"></a><!--
 --><a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book-images.epub"><img src="../images/front/download-2-images.webp" width="408" align="top" dir="rtl" alt="دانلود EPUB با عکس فرمول‌ها، ۲۰ مگابایت"></a>
 </p>
 
@@ -17,7 +17,7 @@
 <summary>دکمه‌ها رو نمی‌بینی؟ لینک‌های مستقیم اینجان.</summary>
 <p dir="rtl"><a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book.pdf">PDF برای مطالعه</a> (۲۳٫۵&nbsp;مگابایت)<br>
 <a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book.epub">EPUB برای گوشی و کتاب‌خوان</a> (۱۳٫۵&nbsp;مگابایت)<br>
-<a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book-print.pdf">PDF برای چاپ</a> (۱۷&nbsp;مگابایت)<br>
+<a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book-print.pdf">PDF برای چاپ</a> (۱۷٫۵&nbsp;مگابایت)<br>
 <a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-engineering-for-humans-book-images.epub">EPUB با عکس فرمول‌ها</a> (۲۰&nbsp;مگابایت)<br>
 <sub>اگه فرمول‌ها رو درست نمی‌بینی، EPUB با عکس فرمول‌ها رو بگیر.</sub></p>
 </details>

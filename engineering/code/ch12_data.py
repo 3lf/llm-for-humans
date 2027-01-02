@@ -82,6 +82,10 @@ def signatures(sets: list[set[str]], orders: int, seed: int = 0) -> np.ndarray:
     return np.array([place[[index[x] for x in s]].min(axis=0) for s in sets])
 
 
+# endregion
+
+
+# region lsh
 def candidates(signature: np.ndarray, bands: int) -> set[tuple[int, int]]:
     """Pairs that agree on every row of at least one band."""
     pairs = set()

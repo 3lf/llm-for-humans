@@ -20,7 +20,6 @@ const floats = [
   'ch10-facts',
   'ch11-state',
   'ch11-capacity',
-  'ch12-minhash',
   'ch14-who-holds-what',
   'ch18-soft-targets',
   'ch18-kl-directions',

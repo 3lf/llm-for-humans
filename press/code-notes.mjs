@@ -63,6 +63,8 @@ export const codeNotes = {
   'ch12_data.py#minhash': [
     ['place = rng.random((len(index), orders))  # position of a shingle in an order', 'ترتیب تصادفی', 'هر تکه متن، توی هر ترتیب یه جای تصادفی می‌گیره.'],
     ['return np.array([place[[index[x] for x in s]].min(axis=0) for s in sets])', 'امضا', 'توی هر ترتیب، از هر متن فقط جای اولین تکه می‌مونه. سهم عددهای برابر، تقریباً شباهت دو متنه.'],
+  ],
+  'ch12_data.py#lsh': [
     ['buckets[key.tobytes()].append(item)', 'گروه‌بندی', 'اگه این تیکه از امضای دو متن یکی باشه، هر دو می‌رن توی یه گروه.'],
     ['pairs.update(combinations(members, 2))', 'جفت‌ها', 'از هر گروه، همهٔ جفت‌های ممکن رو برای مقایسه برمی‌داریم.'],
   ],
