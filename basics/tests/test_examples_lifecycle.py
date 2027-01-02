@@ -380,6 +380,7 @@ class BookExample(unittest.TestCase):
             "[]",
             '{"title": "بوف کور"}',
             json.dumps(dict(self.book, year="1315")),
+            json.dumps(dict(self.book, year=None)),
             json.dumps(dict(self.book, year=True)),
             json.dumps(dict(self.book, extra=1)),
         ]:
