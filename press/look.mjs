@@ -29,15 +29,13 @@ const BOOKS = {
 .diagram[data-name='vis-09-conversation-context-growth'] { --figure: 252u; }
 .diagram[data-name='vis-12-function-calling-sequence'] { --figure: 258u; }
 .diagram[data-name='vis-14-structured-output-validation'] { --figure: 276u; }
-.diagram[data-name='vis-15-agent-loop'] { --figure: 240u; }
-.diagram[data-name='vis-16-agent-architectures'] { --figure: 282u; }
+.diagram[data-name='vis-15-agent-loop'] { --figure: 234u; }
 .diagram[data-name='vis-18-prompt-injection-paths'] { --figure: 256u; }
 .diagram[data-name='vis-19-defense-in-depth-lethal-trifecta'] { --figure: 256u; }
 .diagram[data-name='vis-24-fine-tuning-roadmap'] { --figure: 266u; }
 .diagram[data-name='vis-25-fine-tuning-vs-rag-decision'] { --figure: 252u; }
 .diagram[data-name='vis-30-model-selection-path'] { --figure: 235u; }
 .diagram[data-name='vis-34-rag-evaluation'] { --figure: 260u; }
-.diagram[data-name='vis-37-safe-coding-agent-workflow'] { --figure: 277u; }
 .diagram[data-name='vis-45-closed-vs-open-weight-models'] { --figure: 250u; }
 /* Start each optional Python section on a new page. */
 .chapter h2[id^='بخش-عملی-فصل-'] { break-before: page; }

@@ -399,11 +399,7 @@ class RealLangChainOutput(unittest.TestCase):
     weather_code = find_python_block("def get_weather(city)").split("print(get_weather(")[0] + find_python_block(
         "def ask(history, choice):"
     )
-    currency_code = (EXAMPLES / "currency.py").read_text(encoding="utf-8")
-    raw_response = (
-        "from langchain_openai import ChatOpenAI\n"
-        'reply = ChatOpenAI(model="gpt-6-astra", output_version="responses/v1").invoke("نمونه")'
-    )
+    trip_code = (EXAMPLES / "trip.py").read_text(encoding="utf-8")
 
     def run_example(self, code, *responses):
         """Run an example with the real client and a local transport."""
@@ -527,149 +523,53 @@ class RealLangChainOutput(unittest.TestCase):
                 self.assertEqual(len(self.requests), 1)
                 self.assertNotIn("نتیجه ابزار", self.stdout.getvalue())
 
-    def run_agent(self, code, reply=None):
-        """Stub only the graph runner. Use the tools and real LangChain messages."""
+    def run_trip(self, *responses, code=None):
+        self.run_example(code or self.trip_code, *responses)
+        return self.stdout.getvalue().splitlines()
 
-        class GraphRecursionError(Exception):
-            pass
+    def trip_turn(self, name, call_id):
+        args = {"origin": "تهران", "destination": "مشهد", "day": "امشب"}
+        if name == "get_flight_status":
+            args = {"number": "123", "day": "فردا"}
+        return "completed", [tool_call(call_id, name, **args)]
 
-        invoke = Mock(return_value={"messages": [reply]})
-        if reply is None:
-            invoke.side_effect = GraphRecursionError
-        modules = {
-            "langchain.agents": NS(create_agent=Mock(return_value=NS(invoke=invoke))),
-            "langgraph.errors": NS(GraphRecursionError=GraphRecursionError),
-        }
-        with patch.dict("sys.modules", modules):
-            ns = self.run_example(code)
-        invoke.assert_called_once()
-        self.assertEqual(invoke.call_args.kwargs["config"]["recursion_limit"], 10)
-        return ns
+    def test_trip_program_in_the_book_is_the_file_that_the_reader_downloads(self):
+        code, printed = find_python_with_output("def search_buses(")
+        self.assertTrue(self.trip_code.endswith(code))
+        names = ["get_flight_status", "search_trains", "search_buses"]
+        turns = [self.trip_turn(name, name) for name in names]
+        answer = printed[-1].removeprefix("جواب ایجنت: ")
+        self.assertEqual(self.run_trip(*turns, message(answer)), printed)
+        self.assertEqual({tool["name"] for tool in self.requests[0]["tools"]}, set(names))
+        sent = json.dumps(self.requests[0]["input"], ensure_ascii=False)
+        self.assertIn("پرواز ۱۲۳ فردا از تهران به مشهد سر جاشه؟ باید تا ساعت ده صبح برسم.", sent)
+        results = [b["output"] for b in self.requests[-1]["input"] if b.get("type") == "function_call_output"]
+        self.assertEqual(results, [line.split(" ← ")[1] for line in printed[:3]])
 
-    def test_currency_agent_reports_an_unfinished_run_at_the_step_limit(self):
-        self.run_agent(self.currency_code)
-        self.assertIn("ناتمام", self.stdout.getvalue())
-        self.assertNotIn("جواب ایجنت", self.stdout.getvalue())
-
-    def tool_turn(self, ns, **calls):
-        from langchain_core.messages import AIMessage
-
-        request = AIMessage(
-            content="",
-            tool_calls=[{"id": str(i), "name": name, "args": args} for i, (name, args) in enumerate(calls.items())],
+    def test_trip_prints_only_the_steps_that_the_agent_took(self):
+        early = self.trip_code.replace("رسیدن ۱۱:۰۰", "رسیدن ۹:۰۰")
+        turns = [self.trip_turn("get_flight_status", "a"), self.trip_turn("search_trains", "b")]
+        lines = self.run_trip(*turns, message("با قطار می‌رسی"), code=early)
+        self.assertEqual(
+            lines,
+            [
+                "ابزار: get_flight_status ← لغو شده",
+                "ابزار: search_trains ← حرکت ۲۳:۳۰، رسیدن ۹:۰۰، جا داره",
+                "جواب ایجنت: با قطار می‌رسی",
+            ],
         )
-        results = [ns[c["name"]].invoke(c) for c in reversed(request.tool_calls)]
-        return [request, *results]
 
-    def display_agent(self, ns, history):
-        with contextlib.redirect_stdout(io.StringIO()) as out:
-            ns["show_result"](history)
-        return out.getvalue()
+    def test_trip_reports_an_unfinished_run_at_the_step_limit(self):
+        turns = [self.trip_turn("search_trains", f"r{turn}") for turn in range(5)]
+        self.assertEqual(self.run_trip(*turns), ["به سقف قدم‌ها رسیدیم. کار ناتمام موند."])
 
-    def run_currency(self, code, calls, answer):
-        """Run the tools with a local stub for the graph."""
-        from langchain_core.messages import AIMessage
-
-        def create_agent(llm, tools):
-            by_name = {t.name: t for t in tools}
-
-            def invoke(payload, config):
-                self.assertEqual(config["recursion_limit"], 10)
-                self.question = payload["messages"][0][1]
-                results = [
-                    by_name[name].invoke({"type": "tool_call", "id": str(i), "name": name, "args": args})
-                    for i, (name, args) in enumerate(calls)
-                ]
-                return {"messages": [*results, AIMessage(content=answer, response_metadata={"status": "completed"})]}
-
-            return NS(invoke=invoke)
-
-        with patch.dict("sys.modules", {"langchain.agents": NS(create_agent=create_agent)}):
-            self.run_example(code)
-        return self.stdout.getvalue()
-
-    def test_currency_shows_the_agent_answer_beside_our_own_product(self):
-        for amount, rate in [(150, 68500), (150, 70000), (2, 68500)]:
-            with self.subTest(amount=amount, rate=rate):
-                code = self.currency_code.replace('"USD": 68500', f'"USD": {rate}')
-                code = code.replace('150, "USD"', f'{amount}, "USD"')
-                output = self.run_currency(
-                    code,
-                    [
-                        ("get_exchange_rate", {"currency": "usd"}),
-                        ("multiply", {"a": 15, "b": rate}),
-                    ],
-                    "یه جواب غلط",
+    def test_trip_does_not_show_an_incomplete_answer(self):
+        first = self.trip_turn("get_flight_status", "a")
+        for reply in [message("نصفه", status="incomplete"), message("", refused=True), message(" ")]:
+            with self.subTest(reply=reply):
+                self.assertEqual(
+                    self.run_trip(first, reply), ["ابزار: get_flight_status ← لغو شده", "جواب کامل نگرفتیم."]
                 )
-                self.assertIn(f"{amount} USD", self.question)
-                self.assertIn(f"ابزار: get_exchange_rate success {rate}", output)
-                self.assertIn(f"ابزار: multiply success {15 * rate}", output)
-                self.assertIn("جواب ایجنت: یه جواب غلط", output)
-                self.assertIn(f"حساب خودمون: {amount * rate:,} تومان", output)
-
-    def test_yen_has_no_rate_even_when_the_tool_succeeds(self):
-        output = self.run_currency(
-            self.currency_code.replace('150, "USD"', '150, "JPY"'),
-            [("get_exchange_rate", {"currency": "JPY"})],
-            "نرخی برای ین نداریم",
-        )
-        self.assertIn("150 JPY", self.question)
-        self.assertIn("ابزار: get_exchange_rate success ارز پیدا نشد", output)
-        self.assertNotIn("حساب خودمون", output)
-
-    def test_currency_agent_runs_with_the_real_create_agent(self):
-        def rate_call(call_id):
-            return tool_call(call_id, "get_exchange_rate", currency="USD")
-
-        self.run_example(self.currency_code, ("completed", [rate_call("r1")]), message("یه جواب"))
-        self.assertEqual({tool["name"] for tool in self.requests[0]["tools"]}, {"multiply", "get_exchange_rate"})
-        self.assertIn("جواب ایجنت: یه جواب", self.stdout.getvalue())
-        loop = [("completed", [rate_call(f"r{turn}")]) for turn in range(5)]
-        self.run_example(self.currency_code, *loop)
-        self.assertIn("ناتمام", self.stdout.getvalue())
-        self.assertNotIn("جواب ایجنت", self.stdout.getvalue())
-
-    def test_currency_needs_a_new_turn_to_retry_a_failed_multiplication(self):
-        bad = tool_call("bad", "multiply", a="bad", b=7)
-        good = tool_call("good", "multiply", a=15, b=7)
-        retry = tool_call("retry", "multiply", a=15, b=7)
-        for calls in ([bad, good], [good, bad]):
-            with self.subTest(first=calls[0]["call_id"]):
-                turn = ("completed", calls)
-                self.run_example(self.currency_code, turn, message("105"))
-                output = self.stdout.getvalue()
-                self.assertIn("multiply error", output)
-                self.assertIn("multiply success 105", output)
-                self.assertNotIn("جواب ایجنت", output)
-                self.run_example(self.currency_code, turn, ("completed", [retry]), message("105"))
-                self.assertIn("جواب ایجنت: 105", self.stdout.getvalue())
-
-    def test_currency_agent_requires_successful_tools_and_a_complete_text_reply(self):
-        text = "متن فارسی با نیم‌فاصله"
-        reply = self.run_example(self.raw_response, message(text))["reply"]
-        self.assertIsInstance(reply.content, list)
-        invalid = [
-            self.run_example(self.raw_response, data)["reply"]
-            for data in [
-                message("partial", status="incomplete"),
-                message("refused", refused=True),
-                message(" "),
-                ("completed", [weather_call()]),
-            ]
-        ]
-        ns = self.run_agent(self.currency_code, reply)
-        self.assertIn(f"جواب ایجنت: {text}", self.stdout.getvalue())
-        turn = self.tool_turn(ns, multiply={"a": 15, "b": 7})
-        output = self.display_agent(ns, [*turn, reply])
-        self.assertIn(f"جواب ایجنت: {text}", output)
-        self.assertNotIn("{'type':", output)
-        self.assertIn("multiply success 105", output)
-        failed = turn[-1].model_copy(update={"status": "error"})
-        for history in [[turn[0], failed, reply], [turn[0], reply], turn, *[[*turn, item] for item in invalid]]:
-            with self.subTest(history=history):
-                output = self.display_agent(ns, history)
-                self.assertNotIn("جواب ایجنت", output)
-                self.assertTrue(output.strip())
 
 
 class AdditionalExamples(unittest.TestCase):

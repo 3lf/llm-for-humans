@@ -1,38 +1,10 @@
-"""Pictures 12 to 18 of the practical book."""
+"""Pictures 12 to 15 and 18 of the practical book."""
 
 import math
 
-from shapes import ICONS, Box
+from shapes import ICONS
 
 from figlib import COLORS, INK, WHITE, Fig, canvas, figure
-
-DASHES = "11 9"
-
-
-def thought(fig: Fig, cx: float, cy: float, k: float = 1, title: str = "") -> Box:
-    """A cloud with three dots: the model thinks. Two layers of the same shapes give one
-    outline."""
-    line, tint, ink = COLORS["violet"]
-    lobes = ((-58, 3, 28), (-14, -9, 34), (34, -4, 30), (64, 11, 25))
-    for style in (
-        f'fill="{line}" stroke="{line}" stroke-width="4.4"',
-        f'fill="{tint}"',
-    ):
-        fig.raw(
-            f'<rect class="art panel" x="{cx - 92 * k:.1f}" y="{cy + k:.1f}" '
-            f'width="{184 * k:.1f}" '
-            f'height="{42 * k:.1f}" rx="{21 * k:.1f}" {style}/>'
-        )
-        for dx, dy, r in lobes:
-            fig.raw(
-                f'<circle class="art" cx="{cx + dx * k:.1f}" '
-                f'cy="{cy + dy * k:.1f}" r="{r * k:.1f}" {style}/>'
-            )
-    gap, low, r = (22, 28 * k, 4) if title else (36, 10, 6)
-    fig.text(cx, cy - 6 * k, title, 32, "violet", 700)
-    for x in (cx - gap, cx, cx + gap):
-        fig.dot(x, cy + low, r, ink)
-    return Box(cx - 90 * k, cy - 43 * k, 180 * k, 86 * k)
 
 
 def lit_lamp(fig: Fig, cx: float, cy: float, size: float) -> None:
@@ -171,152 +143,53 @@ def validation() -> Fig:
 
 @figure("vis-15-agent-loop")
 def agent_loop() -> Fig:
-    """The agent goes round until it knows enough, or until it has no attempt left."""
-    fig = canvas(740)
-    ask = fig.node(24, 24, 672, 74, "سوال", "", "question", kind="black", size=32)
-    think = thought(fig, 580, 190, 1.22, "فکر")
-    act = fig.node(24, 148, 232, 84, "عمل", "", "wrench", "amber", size=32)
-    see = fig.node(24, 492, 232, 84, "مشاهده", "", "eye", "amber", size=32)
-    more = fig.diamond(580, 358, 232, 140, "تلاش\nمونده؟", "gray", 27)
-    enough = fig.diamond(580, 534, 232, 120, "کافیه؟", "gray", 30)
-    answer = fig.node(24, 640, 672, 76, "پاسخ نهایی", "", "ok", "teal", "solid", 32)
+    """One round of the trip: the train comes too late, so the thick arrow goes back for
+    the bus. The three questions are the three steps of the text."""
+    fig = canvas(760)
+    right, left, w = 392, 24, 304
+    goal = fig.node(
+        24, 24, 672, 72, "هدف: فردا تا ساعت ده مشهد باشم", kind="black", size=30
+    )
+
+    def step(x, y, question, answer, h=112):
+        box = fig.node(x, y, w, h)
+        fig.text(box.cx, y + 36, question, 28, INK, 800)
+        fig.text(box.cx, y + 77, answer, 24, INK, 500)
+        return box
+
+    need = step(right, 138, "۱. چی کم داریم؟", "پرواز لغو شده، راه دیگه چیه؟")
+    act = step(left, 138, "۲. چه کاری انجام بدیم؟", "قطارهای امشب رو بگرد")
+    learn = step(left, 476, "۳. چی فهمیدیم؟", "یازده صبح می‌رسه،", 148)
+    fig.text(learn.cx, 589, "یه ساعت دیر", 24, INK, 800)
+    late = fig.diamond(need.cx, 550, w - 8, 116, "تا ده می‌رسیم؟", size=29, kind="solid")
+    more = fig.diamond(need.cx, 386, w - 8, 108, "هنوز فرصت داریم؟", "gray", 26)
+    done = fig.node(
+        24,
+        664,
+        672,
+        72,
+        "با این می‌رسی. رزروش کنم؟",
+        color="teal",
+        kind="solid",
+        size=30,
+    )
     stop = fig.node(
-        206,
-        302,
-        176,
-        112,
-        "گزارش ناتمام",
-        "",
-        "flag",
-        "red",
-        size=26,
-        stack=True,
-        icon_size=42,
+        104, 338, 216, 96, "اتوبوس رو هنوز\nچک نکردم.", color="red", size=26
     )
-    fig.route([(580, ask.y + ask.h + 7), think.side("t")])
-    for one, two, sides in (
-        (think, act, "l r"),
-        (act, see, "b t"),
-        (see, enough, "r l"),
-        (enough, more, "t b"),
-        (more, think, "t b"),
-    ):
-        fig.link(one, two, sides, color="amber", width=3.4)
-    fig.link(more, stop, "l r", color="red", width=3.4)
-    fig.route([enough.side("b"), (580, answer.y - 7)], "teal", width=3.4)
-    fig.text(610, 266, "آره", 27, "amber", 700)
-    fig.text(607, 450, "نه", 27, "amber", 700)
-    fig.text(430, 330, "نه", 27, "red", 700)
-    fig.text(610, 616, "آره", 27, "teal", 700)
-    return fig
-
-
-@figure("vis-16-agent-architectures")
-def architectures() -> Fig:
-    """The simple loop goes back to the tool, ReAct goes back to a thought, the third
-    one goes back to its plan."""
-    fig = canvas(808)
-    simple, react, plan = 596, 360, 124
-    for x, name in (
-        (simple, "حلقه ساده"),
-        (react, "ReAct"),
-        (plan, "برنامه‌ریزی و اجرا"),
-    ):
-        fig.panel(x - 106, 18, 212, 772)
-        fig.text(x, 54, name, 26, INK, 800)
-        fig.dot(x, 106, 21, "main")
-        fig.icon("chat", x, 107, 24, WHITE, 2.6)
-        fig.dot(x, 748, 21, "teal")
-        fig.icon("check", x, 748, 24, WHITE, 3)
-    back = {"color": "amber", "width": 3.4}
-
-    fig.route([(simple, 134), (simple, 351)])
-    fig.node(simple - 94, 358, 188, 68, "ابزار", "", "wrench", "amber", size=27)
-    fig.route([(simple + 68, 433), (simple + 68, 553)])
-    fig.node(
-        simple - 94,
-        560,
-        188,
-        68,
-        "نتیجه ابزار",
-        "",
-        "doc",
-        "amber",
-        size=25,
-        icon_size=30,
-    )
-    fig.route([(simple - 68, 553), (simple - 68, 433)], **back)
-    fig.text(simple, 474, "هنوز ابزار\nلازمه", 25, "amber", 700)
-    fig.route([(simple, 635), (simple, 652)], "teal", head=False)
-    fig.text(simple, 672, "جواب آماده‌ست", 25, "teal", 700)
-    fig.route([(simple, 692), (simple, 720)], "teal")
-
-    fig.route([(react, 134), (react, 157)])
-    thought(fig, react, 207)
-    fig.route([(react + 40, 257), (react + 40, 339)])
-    fig.node(react - 14, 346, 108, 92, icon="wrench", color="amber", icon_size=54)
-    fig.route([(react + 40, 445), (react + 40, 553)])
-    fig.node(react - 94, 560, 188, 68, "مشاهده", "", "eye", "amber", size=27)
-    fig.route([(react - 68, 553), (react - 68, 257)], **back)
-    fig.route([(react, 635), (react, 720)], "teal")
-
-    fig.route([(plan, 134), (plan, 157)])
-    fig.node(plan - 94, 164, 188, 68, "نقشه", "", "list", "violet", size=27)
-    fig.route([(plan + 49, 239), (plan + 49, 269)])
-    fig.panel(plan - 46, 276, 140, 240, color="amber")
-    fig.text(plan - 14, 396, "اجرا", 25, "amber", 700)
-    steps = [
-        fig.node(
-            plan + 16, 289 + i * 80, 66, 54, icon=icon, color="amber", icon_size=34
-        )
-        for i, icon in enumerate(("target", "puzzle", "check"))
-    ]
-    for one, two in zip(steps, steps[1:], strict=False):
-        fig.link(one, two, "b t", gap=4, width=2.2)
-    fig.route([(plan + 49, 523), (plan + 49, 553)])
-    fig.node(plan - 94, 560, 188, 68, "بازبینی", "", "search", "violet", size=27)
-    fig.route([(plan - 68, 553), (plan - 68, 239)], **back)
-    fig.route([(plan, 635), (plan, 720)], "teal")
-    return fig
-
-
-@figure("vis-17-multi-agent-team")
-def team() -> Fig:
-    """Each agent has one job, and the editor sends the text back until it is good."""
-    fig = canvas(610)
-    boss = fig.node(220, 24, 280, 92, "مدیر پروژه", "", "robot", kind="black", size=32)
-    fig.route([boss.side("b"), (360, 150)], head=False)
-    split = fig.chip(360, 172, "تقسیم کار", "gray", 26)
-    roles = [
-        ("محقق", "search", "main"),
-        ("نویسنده", "pencil", "amber"),
-        ("ویرایشگر", "ok", "violet"),
-    ]
-    finder, writer, editor = (
-        fig.node(
-            512 - i * 244,
-            244,
-            184,
-            142,
-            name,
-            "",
-            icon,
-            color,
-            size=30,
-            stack=True,
-            icon_size=56,
-        )
-        for i, (name, icon, color) in enumerate(roles)
-    )
-    fig.route([(434, 172), (finder.cx, 172), finder.side("t")])
-    fig.route([(286, 172), (editor.cx, 172), editor.side("t")])
-    fig.link(split, writer)
-    fig.link(finder, writer, color=INK, width=3.4)
-    fig.link(writer, editor, color=INK, width=3.4)
-    fig.route([(152, 393), (152, 446), (360, 446), (360, 393)], "violet", DASHES, 3.4)
-    fig.label(456, 432, "بازخورد", "chat", "violet", 28)
-    output = fig.node(24, 504, 672, 82, "خروجی نهایی", "", "doc", "teal", "solid", 32)
-    fig.route([(80, 393), (80, output.y - 7)], "teal", width=3.4)
+    x = need.cx
+    fig.route([(x, goal.y + goal.h + 7), (x, need.y - 7)], "main", width=3.4)
+    fig.link(need, act, "l r", "main", width=3.4)
+    fig.route([(58, act.y + act.h + 7), (58, learn.y - 7)], "main", width=3.4)
+    fig.link(learn, late, "r l", "main", width=3.4)
+    fig.route([(x, late.y - 15), (x, more.y + more.h + 7)], "main", width=3.4)
+    fig.route([(x, late.y + late.h + 9), (x, done.y - 7)], "teal", width=3.4)
+    fig.link(more, stop, "l r", "red", width=3.4)
+    fig.route([(x, more.y - 17), (x, need.y + need.h + 7)], "main", width=8)
+    fig.text(x + 26, 292, "آره", 27, INK, 750, "left")
+    fig.text(x - 26, 292, "دور بعد: اتوبوس", 29, INK, 800, "right")
+    fig.text(x + 22, 466, "نه", 27, INK, 750, "left")
+    fig.text(x + 22, 636, "آره", 27, "teal", 750, "left")
+    fig.text(358, 356, "نه", 27, "red", 750)
     return fig
 
 

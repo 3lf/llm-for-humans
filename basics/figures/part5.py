@@ -1,31 +1,14 @@
-"""Pictures 35 to 42 of the practical book."""
+"""Pictures 35, 36 and 38 to 42 of the practical book."""
 
 from shapes import ICONS, Box
 
-from figlib import BLACK, COLORS, EDGE, INK, PANEL, WHITE, Fig, canvas, figure, on
+from figlib import BLACK, COLORS, EDGE, INK, PANEL, WHITE, Fig, canvas, fa, figure, on
 
 DASH = "10 8"
 # Icons that only these pictures need, in the same 24 x 24 box as the others.
 ICONS.update(
     {
         "cap": "M4 4h16M12 20.500V8.500M7 13.500l5-5 5 5",
-        "field": "M2.500 7h19v10h-19zM6 10v4",
-        "button": "M5 7h14a5 5 0 0 1 0 10H5a5 5 0 0 1 0-10zM8.500 12h7",
-        "plane": (
-            "M2.500 12c0-1 1-1.800 2.300-1.800h5L15 3h2.200l-2.600 "
-            "7.200H19l1.800-2.400h1.700L21.200 12l1.300 4.200h-1.700L19 13.800h-4.400"
-            "L17.200 21H15l-5.200-7.200h-5c-1.300 0-2.300-.800-2.300-1.800z"
-        ),
-        "map": (
-            "M3 6l6-2.500 6 2.500 6-2.500v14l-6 2.500-6-2.500-6 2.500zM9 3.500v14M15 "
-            "6v14"
-        ),
-        "bug": (
-            "M8.500 8a3.500 3.500 0 0 1 7 0M7 8.500h10v6a5 5 0 0 1-10 0zM12 8.500v11M7 "
-            "12.500H2.500M17 12.500h4.500M7.500 16.500L4 19.500M16.500 16.500l3.500 "
-            "3M7 9L4 6M17 9l3-3"
-        ),
-        "diff": "M3 4h18v16H3zM12 4v16M5.500 12h4M14.500 12h4M16.500 10v4",
         "phone": "M7 2.500h10v19H7zM11 18h2",
         "tilt": (
             "M12 4v16M7.500 20h9M5 9l14-4M5 9l-3 6.500a3 3 0 0 0 6 0zM19 5l-3 6.500a3 "
@@ -68,23 +51,6 @@ def gate(fig: Fig, cx, cy, w, h, title, color="amber", size=27) -> Box:
         y = cy + (i - (len(rows) - 1) / 2) * size * 1.36
         fig.text(cx, y, line, size, on(color), 750)
     return Box(cx - w / 2, cy - h / 2, w, h)
-
-
-def tile(fig: Fig, x, y, w, h, title, icon, color, size=27) -> Box:
-    """A box with its icon at a fixed height, so that one and two lines of text stay
-    aligned in a row."""
-    box = fig.node(x, y, w, h, color=color)
-    fig.icon(icon, box.cx, y + 37, 42, color)
-    for i, line in enumerate(rows := title.split("\n")):
-        fig.text(
-            box.cx,
-            y + h - 47 + (i - (len(rows) - 1) / 2) * size * 1.36,
-            line,
-            size,
-            color,
-            700,
-        )
-    return box
 
 
 def stop(fig: Fig, x, y) -> None:
@@ -151,164 +117,19 @@ def cost() -> Fig:
 
 @figure("vis-36-safe-generative-ui")
 def interface() -> Fig:
-    """The model gives only a definition: two safe ways lead to the interface, free code
-    is blocked."""
-    fig = canvas(876)
-    request = fig.node(
-        486, 32, 214, 104, "درخواست کاربر", "", "user", "main", size=27, stack=True
+    """Two cards of the same form. Nothing in the drawing tells that the cheap one goes
+    the wrong way: the reader must find it in the words."""
+    fig = canvas(372)
+    cards = (
+        (372, "تهران به یزد", "جمعه، ۷:۳۰", 2_400_000),
+        (24, "یزد به تهران", "جمعه، ۷:۱۰", 2_100_000),
     )
-    model = fig.machine(360, 84, 62, "مدل", 28)
-    definition = fig.node(
-        20, 32, 214, 104, "تعریف رابط", "", "layout", kind="black", size=27, stack=True
-    )
-    fig.link(request, model)
-    fig.link(model, definition)
-    # way 1: only the allowed components
-    describe = fig.node(
-        410, 222, 290, 82, "توصیف ساختاریافته", "", "list", "teal", size=26
-    )
-    allowed = fig.node(410, 344, 290, 132, color="teal", kind="solid")
-    fig.text(555, 374, "اجزای مجاز", 27, WHITE, 700)
-    for i, icon in enumerate(("doc", "table", "button", "field")):
-        x = 627 - i * 67
-        fig.rect(x, 402, 57, 56, WHITE, WHITE, 9, 0)
-        fig.icon(icon, x + 28.5, 430, 36, INK)
-    client = fig.node(410, 516, 290, 82, "رندر کلاینت", "", "screen", "teal", size=27)
-    # way 2: a finished app behind a fence with two gates
-    app = fig.node(20, 222, 214, 168, color="violet")
-    pale = COLORS["violet"][2]
-    fig.rect(79, 244, 96, 78, pale, "none", 9, 2.6)
-    fig.path([(79, 264), (175, 264)], pale, 2.6)
-    for x in (91, 101, 111):
-        fig.dot(x, 254, 1.6, pale)
-    fig.rect(90, 275, 28, 36, pale, "none", 4, 2.6)
-    fig.lines(164, 280, 34, 3, "violet", 13, 0.6, 3.4)
-    fig.text(127, 356, "اپ آماده", 27, INK, 750)
-    frame = fig.node(20, 430, 214, 168, color="violet")
-    fig.rect(38, 450, 178, 128, "violet", "none", 10, 2.4, "7 7")
-    for y in (450, 578):
-        fig.dot(127, y, 7, "violet")
-    fig.icon("lock", 127, 490, 42, "violet")
-    fig.text(127, 543, "iframe ایزوله", 26, INK, 750)
-    for a, b in ((describe, allowed), (allowed, client), (app, frame)):
-        fig.link(a, b)
-    # free code is not a way
-    fig.route([(127, 143), (127, 215)])
-    fig.route([(127, 178), (555, 178), (555, 215)])
-    fig.route([(322, 180), (322, 322)], "red")
-    fig.node(
-        258,
-        350,
-        128,
-        132,
-        "کد دلخواه",
-        "",
-        "code",
-        "red",
-        size=25,
-        stack=True,
-        icon_size=46,
-    )
-    stop(fig, 322, 350)
-    # the interface has the allowed components, and the user decides about the action
-    ui = fig.node(330, 660, 370, 192, color="teal")
-    fig.label(515, 692, "رابط تعاملی", "mouse", "teal", 27)
-    fig.rect(350, 722, 330, 56, WHITE, WHITE, 10, 0)
-    for x in (654, 376):
-        fig.icon("pin", x, 750, 34, INK)
-    for x in (400, 542):
-        fig.divide(x, 750, x + 88, 750, COLORS["gray"][0])
-    fig.icon("plane", 515, 750, 38, INK)
-    fig.rect(484, 790, 196, 42, WHITE, WHITE, 10, 0)
-    fig.path([(500, 806), (508, 815), (516, 806)], INK, 3)
-    fig.lines(662, 811, 84, 1)
-    fig.rect(350, 790, 122, 42, "teal", COLORS["teal"][0], 10, 0)
-    fig.icon("check", 411, 811, 28, WHITE, 3)
-    fig.link(client, ui, "b t.608")
-    fig.link(frame, ui, "b t.2", at=0.42)
-    confirm = fig.node(
-        136,
-        697,
-        156,
-        118,
-        "تأیید کاربر",
-        "",
-        "ok",
-        "main",
-        size=26,
-        stack=True,
-        icon_size=46,
-    )
-    fig.link(ui, confirm)
-    fig.dot(60, 756, 38, "teal")
-    fig.icon("send", 58, 758, 42, WHITE)
-    fig.route([(129, 756), (105, 756)])
-    return fig
-
-
-@figure("vis-37-safe-coding-agent-workflow")
-def coding_agent() -> Fig:
-    """Two lines of work, each with a check that can send it back; the end is always a
-    report."""
-    fig = canvas(876)
-
-    def line(y, steps, question):
-        """Three steps and one decision, from right to left."""
-        shapes = [
-            tile(fig, 568 - i * 176.7, y, 132, 148, *step, "main")
-            for i, step in enumerate(steps)
-        ]
-        shapes.append(fig.diamond(94, y + 74, 152, 132, question, "amber", 27))
-        for a, b in zip(shapes, shapes[1:], strict=False):
-            fig.link(a, b)
-        return shapes
-
-    first = ("دستور\nپروژه", "folder"), ("کاوش\nریپو", "map"), ("برنامه‌ریزی", "list")
-    *_, plan, _ = line(66, first, "بازبینی\nنقشه")
-    fig.route([(94, 67), (94, 30), (plan.cx, 30), (plan.cx, 59)], "red")
-    second = (
-        ("بازتولید\nمشکل", "bug"),
-        ("پیاده‌سازی", "diff"),
-        ("لینت\nو تست", "terminal"),
-    )
-    bug, build, test, _ = line(350, second, "همه\nسبز")
-    fig.route([(94, 213), (94, 244), (bug.cx, 244), (bug.cx, 343)])
-    fig.route([(94, 351), (94, 308), (build.cx, 308), (build.cx, 343)], "red")
-    fig.text(276, 279, "تا سقف تلاش", 26, "red", 700)
-    # a second pair of eyes
-    review = fig.node(
-        500,
-        592,
-        200,
-        152,
-        "بازبین مستقل",
-        "",
-        "search",
-        "gray",
-        size=26,
-        stack=True,
-        dash=DASH,
-        icon_size=50,
-    )
-    fig.route(
-        [(test.cx, 505), (test.cx, 546), (review.cx, 546), (review.cx, 585)],
-        "gray",
-        DASH,
-    )
-    fig.route([(build.cx, 505), (build.cx, 542)], "gray", DASH, head=False)
-    # two ways to an end
-    report = fig.node(94, 592, 354, 152, color="teal", kind="solid")
-    fig.text(report.cx, 627, "گزارش با شواهد", 29, WHITE, 800)
-    for x, icon in ((374, "check"), (306, "terminal")):
-        fig.rect(x, 661, 58, 62, WHITE, WHITE, 10, 0)
-        fig.icon(icon, x + 29, 692, 36, INK)
-    fig.node(110, 661, 186, 62, "بررسی‌نشده", "", "question", "red", size=24, r=10)
-    fig.link(review, report, dash=DASH)
-    fig.route([(132, 466), (132, 585)], "teal")
-    fig.text(166, 542, "آره", 26, "teal", 700)
-    fig.node(324, 786, 376, 66, "گزارش ناتمام", "", "warn", "red", size=28)
-    fig.route([(56, 466), (56, 819), (317, 819)], "red")
-    fig.text(186, 790, "سقف تلاش تموم شد", 25, "red", 700)
+    for x, way, time, price in cards:
+        card = fig.node(x, 24, 324, 324)
+        fig.text(card.cx, 66, way, 27, INK, 600)
+        fig.text(card.cx, 110, time, 25, "gray", 500)
+        fig.text(card.cx, 178, f"{fa(price)} تومن", 42, INK, 850)
+        fig.node(x + 24, 244, 276, 68, "رزرو", color="amber", kind="solid", size=28)
     return fig
 
 
