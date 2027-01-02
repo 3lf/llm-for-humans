@@ -268,53 +268,26 @@ def message_stack() -> Fig:
 
 @figure("vis-09-conversation-context-growth")
 def growth() -> Fig:
-    """The history grows with each turn; below are three ways to keep it small."""
-    fig = canvas(960)
-    fig.label(596, 44, "نوبت جدید", "chat", "amber", 28)
-    fig.label(136, 44, "توکن بیشتر", "trend", "red", 28)
-    fig.route([(484, 44), (258, 44)], "red", "4 9")
-    for x, count in ((510, 2), (275, 4), (40, 6)):
-        fig.route([(x + 85, 78), (x + 85, 418 - count * 50 - 2)], "amber")
-        for k in range(count):
-            top = k == count - 1
-            fig.rect(
-                x,
-                426 - (k + 1) * 50 + 6,
-                170,
-                40,
-                "amber" if top else "main",
-                COLORS["amber"][0] if top else None,
-                9,
-                2,
-            )
-    fig.brace(40, 210, 436, "کل تاریخچه", "main")
-    fig.divide(20, 516, 700, 516)
-    for x, title, color in (
-        (484, "پیام‌های اخیر", "main"),
-        (252, "خلاصه", "amber"),
-        (20, "حافظه خارجی", "violet"),
-    ):
-        fig.panel(x, 544, 216, 396, title, color, 27)
-    for k in range(5):
-        old = k > 1  # the newest is on top, as in the piles above
-        fig.rect(
-            524,
-            614 + k * 60,
-            140,
-            42,
-            "gray" if old else "main",
-            "none" if old else COLORS["main"][0],
-            9,
-            2,
-            "6 5" if old else None,
-        )
-    for k in range(3):
-        fig.rect(272, 614 + k * 54, 176, 40, "main", r=9)
-    fig.route([(360, 778), (360, 826)], "amber")
-    fig.rect(300, 838, 120, 50, "amber", COLORS["amber"][0], 10, 0)
-    fig.rect(58, 614, 140, 42, "main", r=9)
-    fig.route([(128, 664), (128, 706)], "violet")
-    fig.cylinder(48, 716, 160, 120, "", "violet")
-    fig.route([(128, 844), (128, 892)], "violet")
-    fig.icon("search", 128, 784, 44, "violet")
+    """The new message keeps its size: only the old messages make a request grow."""
+    fig = canvas(640)
+    fig.text(684, 40, "توکن ورودی هر درخواست", 26, "gray", 700, "right")
+    ground, width, strip, gap = 580, 132, 5, 4
+    scale = 460 / 24600  # the real strip is 2 px high: 5 px stay visible on a phone
+    columns = [("اول", 100), ("پنجم", 2100), ("بیستم", 9600), ("پنجاهم", 24600)]
+    for i, (name, tokens) in enumerate(columns):
+        x = 552 - i * 172
+        top = ground - max(strip + gap, tokens * scale)
+        fig.rect(x, top, width, strip, "amber", COLORS["amber"][0], 1, 0)
+        body = top + strip + gap
+        if body < ground:
+            fig.rect(x + 1, body, width - 2, ground - body, "main", WHITE, 2, 2.4)
+        fig.text(x + width / 2, top - 25, fa(tokens), 31, "main", 800)
+        fig.text(x + width / 2, 609, f"پیام {name}", 26, "main", 700)
+    fig.line(24, ground, 696, ground, "main", 3)
+    fig.text(x + width / 2, 330, "حرف‌های\nقبلی", 28, "main", 700)
+    # The last column is the tower: its strip gets the name.
+    y = top + strip / 2
+    fig.line(x + width + 9, y, x + width + 39, y, "amber", 2.6)
+    note = "دستور ثابت و «بعدش چی؟»، ۱۰۰ توکن"
+    fig.text(x + width + 50, y, note, 27, "amber", 700, "left")
     return fig

@@ -26,9 +26,7 @@ const BOOKS = {
 .diagram[data-name='vis-05-prompt-anatomy'] { --figure: 282u; }
 .diagram[data-name='vis-07-sampling-controls'] { --figure: 282u; }
 .diagram[data-name='vis-08-message-stack'] { --figure: 276u; }
-.diagram[data-name='vis-09-conversation-context-growth'] { --figure: 264u; }
-.diagram[data-name='vis-10-streaming-vs-buffered'] { --figure: 246u; }
-.diagram[data-name='vis-11-production-llm-architecture'] { --figure: 286u; }
+.diagram[data-name='vis-09-conversation-context-growth'] { --figure: 252u; }
 .diagram[data-name='vis-12-function-calling-sequence'] { --figure: 258u; }
 .diagram[data-name='vis-14-structured-output-validation'] { --figure: 276u; }
 .diagram[data-name='vis-15-agent-loop'] { --figure: 240u; }
@@ -41,8 +39,8 @@ const BOOKS = {
 .diagram[data-name='vis-34-rag-evaluation'] { --figure: 260u; }
 .diagram[data-name='vis-37-safe-coding-agent-workflow'] { --figure: 277u; }
 .diagram[data-name='vis-45-closed-vs-open-weight-models'] { --figure: 250u; }
-/* Start the optional Python examples on a new page. */
-.chapter:is([data-chapter='2'], [data-chapter='4']) h2[id^='بخش-عملی-فصل-'] { break-before: page; }
+/* Start each optional Python section on a new page. */
+.chapter h2[id^='بخش-عملی-فصل-'] { break-before: page; }
 .chapter[data-chapter='2'] h3[id^='جواب-تمرین-۲-'] + p { break-inside: avoid; }
 /* Leave space for the last lines on the same page. */
 .chapter[data-chapter='2'] h3[id^='مدل-کدوم-جمله-'] ~ p { line-height: 1.7; }
