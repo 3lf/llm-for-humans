@@ -130,11 +130,16 @@ class ReaderSetupTests(unittest.TestCase):
             "".join(f"\n{cell}" for cell in re.findall(r'<td width="1000">(.*?)</td>', table)).replace("<br>", "\n")
             for table in re.findall(r"^<table>\n.*?^</table>$", source, re.M | re.S)
         ]
+        # A one-cell box holds the whole prompt.
+        prompts += [
+            box.replace("<br>", "\n") for box in re.findall(r'^<table><tr><td width="1100">(.*?)</td>', source, re.M)
+        ]
         for label, fields, solved in [
-            ("متن", ["رنگ", "مزه"], 2),
+            ("خرج", ["دسته"], 2),
+            ("تیکت", ["جواب"], 2),
             ("تیکت", ["بخش", "اولویت", "حس"], 3),
         ]:
-            with self.subTest(label=label):
+            with self.subTest(label=label, fields=fields):
                 marker = f"\n{label}: "
                 (prompt,) = (p for p in prompts if marker in p and f"\n{fields[0]}: " in p)
                 inputs = prompt.split(marker)[1:]
