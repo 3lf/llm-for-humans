@@ -172,35 +172,6 @@ def meaning_map() -> Fig:
     return fig
 
 
-def token_bars(fig, right, top, values, keep, color, scale=170):
-    """Candidate tokens with their probability; what is cut stays as an empty
-    outline."""
-    for i, value in enumerate(values):
-        y, on = top + i * 46, i < keep
-        fig.rect(
-            right - 30,
-            y,
-            30,
-            30,
-            color if on else "red",
-            COLORS[color][0] if on else "none",
-            7,
-            2,
-            None if on else "5 4",
-        )
-        fig.rect(
-            right - 44 - scale * value,
-            y + 4,
-            scale * value,
-            22,
-            color if on else "red",
-            COLORS[color][0] if on else "none",
-            11,
-            0 if on else 2,
-            None if on else "5 4",
-        )
-
-
 def bracket(fig, x, top, bottom, color):
     """A vertical bracket; its tip points to the right."""
     fig.path([(x, top), (x + 12, top), (x + 12, bottom), (x, bottom)], color, 2.6)
@@ -208,73 +179,90 @@ def bracket(fig, x, top, bottom, color):
 
 @figure("vis-07-sampling-controls")
 def sampling() -> Fig:
-    """Show how temperature changes probabilities and how two filters remove options."""
-    fig = canvas(880)
-    fig.panel(20, 20, 680, 312, color="amber")
-    fig.text(360, 56, "Temperature", 30, "amber", 800)
-    fig.text(540, 56, "دمای ۱", 27, "gray", 700)
-    fig.text(180, 56, "دمای ۲", 27, "gray", 700)
-    # Both sides use the same scale. The percentages match the table in chapter 5.
-    rows = [("آدم", 90, 70.3), ("خونه", 9, 22.2), ("اتوبوس", 1, 7.4)]
-    for i, (word, before, after) in enumerate(rows):
-        y = 116 + i * 56
-        fig.text(360, y, word, 26, "main", 700)
-        fig.rect(420, y - 11, 2 * before, 22, "amber", COLORS["amber"][0], 5, 0)
-        fig.rect(
-            300 - 2 * after, y - 11, 2 * after, 22, "amber", COLORS["amber"][0], 5, 0
-        )
-        fig.text(674, y, "٪" + fa(before), 25, "main", 700, "right")
-        fig.text(46, y, "٪" + fa(after), 25, "main", 700, "left")
-    fig.label(360, 300, "تنوع خروجی", "sliders", "amber", 27)
-
-    for y, title, note, keep, color in (
-        (352, "Top-p", "جمع\nاحتمال", 2, "gray"),
-        (616, "Top-k", "تعداد\nثابت", 3, "violet"),
-    ):
-        fig.panel(20, y, 680, 244, color=color)
-        fig.text(360, y + 34, title, 30, color, 800)
-        token_bars(fig, 510, y + 52, [1, 0.8, 0.52, 0.34], keep, color, 200)
-        last = y + 52 + keep * 46 - 16
-        bracket(fig, 524, y + 52, last, color)
-        fig.text(612, (y + 52 + last) / 2 - 20, note, 27, color, 700)
-        fig.label(130, (y + 52 + last) / 2, "مجاز", "ok", color, 27)
-        fig.label(130, (last + 16 + y + 222) / 2, "حذف", "bad", "red", 27)
+    """The same breakfast with two sets of chances. The top_p line moves up with the
+    first option, and the top_k line stays."""
+    fig = canvas(560)
+    names = ["پنیر", "کره", "مربا", "گردو", "پیتزا"]
+    first, step, scale = 124, 92, 2.1
+    # First the breakfast table of chapter 5, then the same five options when the
+    # first one has 80 percent.
+    for right, shares in ((700, [55, 20, 15, 7, 3]), (344, [80, 9, 6, 3, 2])):
+        left = right - 324
+        title = f"پنیر {fa(shares[0])} درصد"
+        fig.panel(left, 20, 324, 520)
+        fig.text((left + right) / 2, 60, title, 29, "main", 800)
+        for i, (name, share) in enumerate(zip(names, shares, strict=True)):
+            y, w = first + i * step, share * scale
+            fig.text(right - 16, y, name, 27, "main", 750, "right")
+            bar = right - 82 - w, y - 12, w, 24
+            fig.rect(*bar, "gray", COLORS["gray"][0], min(4, w / 4), 0)
+            fig.text(left + 14, y, "٪" + fa(share), 25, "main", 700, "left")
+        # top_p keeps the first options that reach 75 percent together.
+        reach = next(n for n in range(1, 6) if sum(shares[:n]) >= 75)
+        for kept, label, color, dash in (
+            (reach, "top_p=0.75", "amber", None),
+            (3, "top_k=3", BLACK, "10 9"),
+        ):
+            y = first + (kept - 0.5) * step
+            fig.text(left + 30, y, label, 24, color, 700, "left", mono=True)
+            fig.line(left + 3, y, left + 20, y, color, 4)
+            after = left + 42 + 14.4 * len(label)
+            fig.line(right - 3, y, after, y, color, 4, dash)
     return fig
+
+
+def message(fig, x, y, w, sender, words, kind):
+    """One message of a chat: who says it, and below that the words."""
+    quiet, strong = {
+        "soft": ("gray", BLACK),
+        "black": ("#c3c7cf", WHITE),
+        "solid": (BLACK, BLACK),
+    }[kind]
+    h = 64 + 36 * len(words.split("\n"))
+    color = "amber" if kind == "solid" else "main"
+    box = fig.node(x, y, w, h, color=color, kind=kind)
+    fig.text(x + w - 14, y + 27, sender, 24, quiet, 500, "right")
+    fig.text(x + w - 14, y + 64, words, 25, strong, 550, "right")
+    return box
 
 
 @figure("vis-08-message-stack")
 def message_stack() -> Fig:
-    """The model gets the whole pile each time, and its answer goes on the pile."""
-    fig = canvas(640)
-    fig.panel(352, 22, 244, 596)
-    items = [
-        ("سیستم", "gear", "violet"),
-        ("کاربر", "user", "main"),
-        ("دستیار", "robot", "main"),
-        ("کاربر", "user", "main"),
-        ("دستیار", "robot", "main"),
-        ("پیام جدید", "chat", "amber"),
+    """All four messages go to the model each time, and its answer joins them."""
+    fig = canvas(600)
+    left, right, top = 258, 598, 22
+    messages = [
+        (
+            "سیستم پرامپت",
+            "اگه نمی‌دونی چی برای مسافر\nمهمه، اول یه سوال کوتاه بپرس.",
+            "soft",
+        ),
+        ("مسافر", "کِی برم استانبول؟", "soft"),
+        ("دستیار", "هوا برات مهم‌تره\nیا خلوت بودن شهر؟", "black"),
+        ("مسافر، پیام تازه", "دومی", "solid"),
     ]
-    for i, (name, icon, color) in enumerate(items):
-        fig.node(
-            368,
-            40 + i * 95,
-            212,
-            78,
-            name,
-            "",
-            icon,
-            color,
-            "solid" if icon in ("robot", "chat") else "soft",
-            28,
-        )
-    bracket(fig, 606, 135, 498, "gray")
-    fig.text(667, 316, "تاریخچه", 26, "gray", 700)
-    model = fig.machine(178, 172, 82, "مدل", 34)
-    fig.route([(344, 172), model.side("r", 10)], "amber", width=3.4)
-    answer = fig.node(74, 392, 208, 84, "جواب تازه", "", "robot", "main", "solid", 29)
-    fig.link(model, answer, "b t", gap=10)
-    fig.route([(290, 434), (318, 434), (318, 605), (344, 605)], "gray", "9 8")
+    stack, y = [], top
+    for sender, words, kind in messages:
+        stack.append(message(fig, left, y, right - left, sender, words, kind))
+        y += stack[-1].h + 14
+    bottom = y - 14
+    first, last = stack[1].y, stack[2].y + stack[2].h
+    bracket(fig, right + 9, first, last, "gray")
+    fig.text(669, (first + last) / 2, "تاریخچه", 24, "gray", 700)
+
+    # The bracket holds the whole column, so the arrow does not start at one message.
+    edge, middle = left - 21, (top + bottom) / 2
+    around = [(left - 9, top), (edge, top), (edge, bottom), (left - 9, bottom)]
+    fig.route(around, "amber", width=3.4, head=False, r=9)
+    model = fig.machine(115, middle + 32, 68, "مدل", 31)
+    fig.route([(edge, middle), (model.side("r")[0], middle)], "amber", width=3.4)
+    fig.text(edge - 9, middle - 62, "هر بار، همه با هم", 25, "amber", 750, "right")
+    words = "پس وسط زمستون\nبرو، خلوت‌تره."
+    answer = message(fig, 11, model.y + 178, 208, "جواب تازه", words, "black")
+    fig.link(model, answer, "b t")
+    x, y = answer.side("b", 8)
+    end = (left + right) / 2
+    fig.route([(x, y), (x, 584), (end, 584), (end, bottom + 8)], "gray", "10 8")
     return fig
 
 

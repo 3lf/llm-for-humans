@@ -41,7 +41,7 @@ source = "https://aistudio.google.com/docs/pricing#gemini-3.8-flash"
 
 [[watch]]
 page = "basics"
-text = 'این مدل اجازه می‌ده با <code dir="ltr">reasoning_effort="none"</code> حالت استدلالش رو برای این درخواست خاموش کنیم.'
+text = 'این مدل اجازه می‌ده با <code dir="ltr">reasoning_effort="none"</code> استدلالش رو برای این درخواست خاموش کنیم تا از ۵۰ توکن چیزی خرج استدلال نشه.'
 months = 3
 source = "https://developers.openai.com/api/docs/models/gpt-6-luna"
 
