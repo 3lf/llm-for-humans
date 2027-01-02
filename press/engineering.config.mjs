@@ -6,7 +6,6 @@ import { volumes } from './volumes.mjs';
 
 // Pictures that do not fit on the page of their paragraph. The build tells when this list needs a change.
 const floats = [
-  'ch01-pipeline',
   'ch01-sampling',
   'ch02-overfitting',
   'ch04-batch-limit',

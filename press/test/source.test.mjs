@@ -35,6 +35,9 @@ test('a math letter becomes a formula only in a sentence', async () => {
   assert.match(await press('متن.\n\n```python\n# sum over 𝑘\n```'), /# sum over 𝑘/u);
   assert.match(await press('مقدار `𝑘` اینه.'), /`𝑘`/u);
 });
+test('a token that begins with a space stays on the line of its quotation mark', async () => {
+  assert.match(await press('شانس « دو» و «توکن» رو ببین.'), /شانس «\u00a0دو» و «توکن» رو/u);
+});
 test('a picture keeps its caption', async () => {
   const caption = '\n\n<p align="center"><sub>زیر\nشکل</sub></p>';
   for (const figure of [FIGURE, '<p align="center"><img alt="شکل" src="../images/figure.webp" width="720" height="540"></p>']) {
