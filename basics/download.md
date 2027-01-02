@@ -4,7 +4,7 @@
 
 <p align="center" dir="rtl">
 <a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book.pdf"><img src="../images/front/download-1-pdf.webp" width="408" align="top" dir="rtl" alt="دانلود PDF برای مطالعه، ۱۱٫۵ مگابایت"></a><!--
---><a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book.epub"><img src="../images/front/download-1-epub.webp" width="408" align="top" dir="rtl" alt="دانلود EPUB برای گوشی و کتاب‌خوان، ۹ مگابایت"></a><!--
+--><a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book.epub"><img src="../images/front/download-1-epub.webp" width="408" align="top" dir="rtl" alt="دانلود EPUB برای گوشی و کتاب‌خوان، ۸٫۵ مگابایت"></a><!--
 --><a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book-print.pdf"><img src="../images/front/download-1-print.webp" width="408" align="top" dir="rtl" alt="دانلود PDF برای چاپ، ۹ مگابایت"></a>
 </p>
 
@@ -15,7 +15,7 @@
 <details dir="rtl">
 <summary>دکمه‌ها رو نمی‌بینی؟ لینک‌های مستقیم اینجان.</summary>
 <p dir="rtl"><a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book.pdf">PDF برای مطالعه</a> (۱۱٫۵&nbsp;مگابایت)<br>
-<a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book.epub">EPUB برای گوشی و کتاب‌خوان</a> (۹&nbsp;مگابایت)<br>
+<a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book.epub">EPUB برای گوشی و کتاب‌خوان</a> (۸٫۵&nbsp;مگابایت)<br>
 <a href="https://github.com/3lf/llm-for-humans/releases/latest/download/llm-for-humans-book-print.pdf">PDF برای چاپ</a> (۹&nbsp;مگابایت)</p>
 </details>
 

@@ -1,23 +1,10 @@
-"""Pictures 10 to 18 of the practical book."""
+"""Pictures 12 to 18 of the practical book."""
 
 from shapes import Box
 
-from figlib import COLORS, EDGE, INK, WHITE, Fig, canvas, figure, on
+from figlib import COLORS, INK, WHITE, Fig, canvas, figure, on
 
-DOTS, DASHES = "0 12", "11 9"
-
-
-def standby(fig: Fig, cx: float, cy: float, r: float, title: str, size: int) -> Box:
-    """The machine of a model that waits: only its outline, and a gray screen."""
-    gray = COLORS["gray"][0]
-    fig.rect(cx - r, cy - r, 2 * r, 2 * r, gray, "none", round(r * 0.3), 2.4, "7 6")
-    fig.raw(
-        f'<rect class="art" x="{cx - r * 0.8:.1f}" y="{cy - r * 0.8:.1f}" '
-        f'width="{r * 1.6:.1f}" height="{r * 1.16:.1f}" rx="{r * 0.15:.1f}" '
-        f'fill="{EDGE["gray"]}"/>'
-    )
-    fig.text(cx, fig.screen_y(cy, r), title, size, "gray", 800)
-    return Box(cx - r, cy - r, 2 * r, 2 * r)
+DASHES = "11 9"
 
 
 def thought(fig: Fig, cx: float, cy: float, k: float = 1, title: str = "") -> Box:
@@ -44,99 +31,6 @@ def thought(fig: Fig, cx: float, cy: float, k: float = 1, title: str = "") -> Bo
     for x in (cx - gap, cx, cx + gap):
         fig.dot(x, cy + low, r, ink)
     return Box(cx - 90 * k, cy - 43 * k, 180 * k, 86 * k)
-
-
-@figure("vis-10-streaming-vs-buffered")
-def streaming() -> Fig:
-    """Both answers end at the same line, but the streamed one starts to appear almost
-    at once."""
-    fig = canvas(672)
-    request = fig.node(220, 24, 280, 76, "درخواست", "", "send", kind="black", size=30)
-    right, left, width = 540, 180, 312
-    for x, name, color in ((right, "پاسخ یک‌جا", INK), (left, "استریمینگ", "amber")):
-        fig.route([request.side("b"), (360, 130), (x, 130), (x, 160)])
-        fig.text(x, 188, name, 30, color, 800)
-
-    def wait(x, y, count):  # one dot for each moment
-        fig.route(
-            [(x, y), (x, y + 12 * (count - 1) + 0.1)], "gray", DOTS, 4.5, head=False
-        )
-
-    # At the left the seven lines of the answer come one by one.
-    first, step, high = 250, 50, 38
-    wait(left, 226, 2)
-    fig.node(
-        left - width / 2,
-        first,
-        width,
-        high,
-        "اولین بخش",
-        color="amber",
-        kind="solid",
-        size=26,
-        r=10,
-    )
-    for i, share in enumerate((1, 0.86, 0.94, 0.78, 0.9, 0.5), 1):
-        y = first + i * step
-        wait(left, y - (step - high) / 2, 1)
-        fig.node(left - width / 2, y, width, high, r=10)
-        fig.lines(
-            left + width / 2 - 22, y + high / 2, (width - 44) * share, 1, "gray", last=1
-        )
-    # At the right nothing appears for a long time, then the same seven lines come
-    # together.
-    end = first + 6 * step + high
-    wait(right, 226, 6)
-    fig.icon("clock", right, 336, 54, "gray")
-    wait(right, 386, 5)
-    fig.node(right - width / 2, end - 134, width, 134)
-    fig.lines(right + width / 2 - 22, end - 109, width - 44, 7, "gray", 14, 0.5)
-    fig.route([(24, end + 17), (696, end + 17)], "main", DASHES, 3.2, head=False)
-    fig.label(360, end + 54, "پاسخ کامل", "flag", "main", 28)
-    return fig
-
-
-@figure("vis-11-production-llm-architecture")
-def gateway() -> Fig:
-    """Every request goes through the gateway: it holds the cache, the way to a model
-    and the logs."""
-    fig = canvas(672)
-    fig.panel(24, 24, 112, 624)
-    fig.icon("chart", 80, 286, 50, "gray")
-    fig.text(80, 340, "لاگ و\nارزیابی", 27, "gray", 700)
-    app = fig.node(486, 24, 210, 84, "اپ", "", "screen", "main", size=34)
-    cache = fig.node(196, 24, 210, 84, "کش معنایی", "", "database", "violet", size=26)
-    gate = fig.node(196, 164, 500, 108, "گیت‌وی", "", "server", "amber", "solid", 40)
-    fig.link(app, gate, "b t.79")
-    fig.link(cache, gate, "b t.21", both=True)
-    fig.link(cache, app, "r l", color="violet", dash=DASHES)
-    router = fig.diamond(446, 378, 236, 124, "مسیریاب", "amber", 28)
-    fig.link(gate, router)
-    main, spare = (
-        fig.machine(622, 555, 57, "مدل", 27),
-        standby(fig, 446, 555, 57, "مدل", 27),
-    )
-    engine = fig.node(
-        196,
-        498,
-        148,
-        150,
-        "موتور سرو",
-        "",
-        "gpu",
-        "amber",
-        size=26,
-        stack=True,
-        icon_size=52,
-    )
-    for model, name, color in ((main, "اصلی", INK), (spare, "پشتیبان", "gray")):
-        fig.text(model.cx, 637, name, 27, color, 700)
-    for target in (spare, main, engine):
-        fig.route([router.side("b"), (446, 466), (target.cx, 466), (target.cx, 491)])
-    fig.link(main, spare, "l r", dash=DASHES)
-    for y, target in ((218, gate), (378, router), (573, engine)):
-        fig.route([(target.x - 7, y), (143, y)], "gray", DOTS, 3.6)
-    return fig
 
 
 @figure("vis-12-function-calling-sequence")

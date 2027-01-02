@@ -8,7 +8,7 @@ import { epubVariants, volumes } from '../volumes.mjs';
 test('the study index resolves both links in all glossary rows and keeps chapter numbers', () => {
   const result = execFileSync(process.execPath, [join(import.meta.dirname, '../content.mjs'), 'study'], { encoding: 'utf8' });
   const rows = [...result.matchAll(/\[توضیح\]\(([^)]+)\) \| \[مثال\]\(([^)]+)\)/gu)];
-  for (const [book, total, shared] of [['basics', 84, 35], ['engineering', 247, 103]]) {
+  for (const [book, total, shared] of [['basics', 84, 36], ['engineering', 247, 103]]) {
     const entries = rows.filter(([, href]) => href.startsWith(book + '/'));
     assert.equal(entries.length, total);
     assert.equal(entries.filter(([, explanation, example]) => explanation === example).length, shared);
