@@ -293,6 +293,7 @@ thead { display: table-header-group; }
 /* One ground behind the head, so that no hair line shows between its cells. */
 thead tr { background: linear-gradient(90deg, transparent 14u, var(--head) 14u calc(100% - 14u), transparent 0); }
 thead th { padding: 7u 11u; background: var(--head); color: var(--on-head); font: 750 10.3u/1.6 var(--display); text-align: start; vertical-align: middle; }
+.chapter-body thead code { padding: 0; background: none; } /* the light box hides white letters */
 thead th:first-child { border-start-start-radius: 9u; }
 thead th:last-child { border-start-end-radius: 9u; }
 thead .icon { display: inline-block; width: 16u; height: 16u; margin-inline-end: 3u; vertical-align: -4u; }

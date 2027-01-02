@@ -19,7 +19,7 @@
 <p align="center" dir="ltr">
 <a id="volume-2"></a>
 <a href="engineering/README.md" title="جلد دوم"><img src="images/front/book-2-cover.webp" width="408" align="top" dir="rtl" alt="جلد دوم، مهندسی LLM به زبان آدمیزاد"></a><!--
---><a href="engineering/README.md#فهرست-مطالب" title="فهرست جلد دوم"><img src="images/front/book-2-overview.webp" width="408" align="top" dir="rtl" alt="فهرست جلد دوم، مهندسی LLM به زبان آدمیزاد، ۲۴ فصل، ۷۸۸ صفحه، پایتون پایه. ترنسفورمر، آموزش مدل، فاین‌تیون"></a><!--
+--><a href="engineering/README.md#فهرست-مطالب" title="فهرست جلد دوم"><img src="images/front/book-2-overview.webp" width="408" align="top" dir="rtl" alt="فهرست جلد دوم، مهندسی LLM به زبان آدمیزاد، ۲۴ فصل، ۷۹۳ صفحه، پایتون پایه. ترنسفورمر، آموزش مدل، فاین‌تیون"></a><!--
 --><a href="engineering/README.md" title="مطالعهٔ آنلاین جلد دوم"><img src="images/front/book-2-read.webp" width="408" align="top" dir="rtl" alt="مطالعهٔ آنلاین جلد دوم"></a><!--
 --><a id="pdf-2"></a><a href="engineering/download.md" title="دانلود جلد دوم"><img src="images/front/book-2-download.webp" width="408" align="top" dir="rtl" alt="دانلود کتاب، جلد دوم، PDF و EPUB"></a>
 </p>

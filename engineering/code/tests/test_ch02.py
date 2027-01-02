@@ -5,6 +5,7 @@ import torch
 import torch.nn.functional as F
 
 from ch02_how_models_learn import (
+    SENTENCE,
     TARGETS,
     AdamW,
     W,
@@ -20,6 +21,7 @@ from ch02_how_models_learn import (
     sample_windows,
     trace_step,
 )
+from llmeng.data import load_tokenizer
 from llmeng.model import GPT
 from llmeng.specs import NOKHODI
 
@@ -38,6 +40,13 @@ def test_sample_windows_with_one_possible_start():
     inputs, targets = sample_windows(ids, batch=2, time=3, rng=torch.Generator())
     assert inputs.tolist() == [[5, 9, 2], [5, 9, 2]]
     assert targets.tolist() == [[9, 2, 7], [9, 2, 7]]
+
+
+def test_sample_windows_with_the_chapter_sentence():
+    ids = torch.tensor(load_tokenizer().encode(SENTENCE)[:4])
+    inputs, targets = sample_windows(ids, batch=1, time=3, rng=torch.Generator())
+    assert inputs.tolist() == [[2032, 811, 998]]
+    assert targets.tolist() == [[811, 998, 685]]
 
 
 def test_sample_windows_needs_a_target_after_the_last_input():
