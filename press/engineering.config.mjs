@@ -9,8 +9,6 @@ const floats = [
   'ch01-sampling',
   'ch02-overfitting',
   'ch04-batch-limit',
-  'ch05-frontier',
-  'ch05-queue',
   'ch06-fit',
   'ch06-lifetime',
   'ch07-mask-cache',
